@@ -772,7 +772,7 @@
 
       <div class="featured-card">
         <button class="feat-cover-btn" type="button" data-open-book="1-1" aria-label="1-1호 상세 보기">
-          <span class="cover-live-badge">활동 3개</span>
+          <span class="cover-live-badge">활동 4개</span>
           <img src="cover_1_1.jpg" alt="수와 노는 아이 1-1호 표지" />
         </button>
 
@@ -826,6 +826,28 @@
               </span>
               <span class="act-go">열기 ▶</span>
             </a>
+
+            <div class="act-row">
+              <a class="act-link sixten" href="six-to-ten/">
+                <span class="act-num" style="background:#FEF3C7;color:#B45309;">4</span>
+                <span class="act-meta">
+                  <div class="act-name">6~10까지의 수 익히기</div>
+                  <div class="act-sub">눈 익히기(5+□) · 수 모으기 · 점으로 표현</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="song-btn" type="button" id="s678SongBtn" aria-label="육칠팔구십 송 수학송 재생">
+                <span class="song-ico">🎵</span>
+                <span class="song-lbl">수학송</span>
+              </button>
+            </div>
+            <div class="song-bar" id="s678SongBar">
+              <audio id="s678Audio" src="song_678910.mp3" preload="none"></audio>
+              <span class="song-bar-title">육칠팔구십 송</span>
+              <div class="song-progress" id="s678Prog"><div class="song-progress-fill" id="s678Fill"></div></div>
+              <span class="song-time" id="s678Time">0:00 / 0:43</span>
+              <button class="song-close" type="button" id="s678Close" aria-label="닫기">×</button>
+            </div>
 
 
           </div>
@@ -979,6 +1001,12 @@
               name: "같게 만들기 (저울산)",
               sub: "인형 덜어내기 · 몇 명 뺄까? · 방정식 저울산",
               url: "balance/"
+            },
+            {
+              cls: "sixten", num: "4",
+              name: "6~10까지의 수 익히기",
+              sub: "눈 익히기(5+□) · 수 모으기 · 점으로 표현",
+              url: "six-to-ten/"
             }
           ]
         });
@@ -1143,6 +1171,51 @@
   }
 
 })();
+
+  // Inline audio player for 육칠팔구십 송 (5 가르기)
+  (function() {
+    const btn = document.getElementById("s678SongBtn");
+    const bar = document.getElementById("s678SongBar");
+    const aud = document.getElementById("s678Audio");
+    const prog = document.getElementById("s678Prog");
+    const fill = document.getElementById("s678Fill");
+    const timeEl = document.getElementById("s678Time");
+    const closeBtn = document.getElementById("s678Close");
+    if (!btn || !bar || !aud) return;
+    const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+    btn.addEventListener("click", () => {
+      const opening = !bar.classList.contains("open");
+      if (opening) {
+        const other = document.getElementById("make5Audio");
+        const otherBar = document.getElementById("make5SongBar");
+        if (other && !other.paused) other.pause();
+        if (otherBar) otherBar.classList.remove("open");
+        bar.classList.add("open");
+        aud.play().catch(() => {});
+        btn.classList.add("playing");
+      } else {
+        if (aud.paused) { aud.play().catch(() => {}); btn.classList.add("playing"); }
+        else { aud.pause(); btn.classList.remove("playing"); }
+      }
+    });
+    closeBtn.addEventListener("click", () => {
+      aud.pause(); aud.currentTime = 0; fill.style.width = "0%";
+      bar.classList.remove("open"); btn.classList.remove("playing");
+    });
+    aud.addEventListener("timeupdate", () => {
+      const d = aud.duration || 42.62;
+      fill.style.width = `${Math.min(100, (aud.currentTime / d) * 100)}%`;
+      timeEl.textContent = `${fmt(aud.currentTime)} / ${fmt(d)}`;
+    });
+    aud.addEventListener("ended", () => {
+      btn.classList.remove("playing"); fill.style.width = "0%";
+    });
+    prog.addEventListener("click", e => {
+      const r = prog.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      aud.currentTime = ratio * (aud.duration || 42.62);
+    });
+  })();
 </script>
 </body>
 </html>
