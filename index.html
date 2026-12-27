@@ -638,6 +638,81 @@
     text-decoration: none;
     padding: 0 14px;
   }
+
+  .act-row-split {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .act-row-split .act-link { flex: 1 1 auto; min-width: 0; }
+  .song-btn {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 13px;
+    border-radius: 16px;
+    border: 1.5px solid #F6D88C;
+    background: #FFF9E6;
+    color: #9A5F08;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .song-btn .song-ico { font-size: 17px; line-height: 1.1; }
+  .song-btn:active { transform: scale(0.96); }
+  .song-btn.playing {
+    background: #FFC506;
+    border-color: #E0A800;
+    color: #3D2800;
+  }
+  .song-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: #FFF9E6;
+    border: 1.5px solid #F6D88C;
+    font-size: 12.5px;
+    color: #5C3D04;
+    font-weight: 600;
+  }
+  .song-bar.open { display: flex; }
+  .song-bar audio { display: none; }
+  .song-bar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .song-progress {
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: 999px;
+    background: #F1E0AA;
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 60px;
+  }
+  .song-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #E0A000;
+    border-radius: 999px;
+  }
+  .song-time { font-size: 11.5px; color: #8B6514; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .song-close {
+    border: none;
+    background: transparent;
+    color: #8B6514;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -719,14 +794,27 @@
               <span class="act-go">열기 ▶</span>
             </a>
 
-            <a class="act-link dot" href="dot-5/">
-              <span class="act-num">2</span>
-              <span class="act-meta">
-                <div class="act-name">5보수 (점활동)</div>
-                <div class="act-sub">점으로 표현 · 점 5 만들기 게임 · 빈칸 채우기(점 식 확인)</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row-split">
+              <a class="act-link dot" href="dot-5/">
+                <span class="act-num">2</span>
+                <span class="act-meta">
+                  <div class="act-name">5보수 (점활동)</div>
+                  <div class="act-sub">점으로 표현 · 점 5 만들기 · 빈칸 채우기</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="song-btn" type="button" id="make5SongBtn" aria-label="5 만들기 송 수학송 재생">
+                <span class="song-ico">🎵</span>
+                <span class="song-lbl">수학송</span>
+              </button>
+            </div>
+            <div class="song-bar" id="make5SongBar">
+              <audio id="make5Audio" src="song_make_5.mp3" preload="none"></audio>
+              <span class="song-bar-title">5 만들기 송</span>
+              <div class="song-progress" id="make5Prog"><div class="song-progress-fill" id="make5Fill"></div></div>
+              <span class="song-time" id="make5Time">0:00 / 0:51</span>
+              <button class="song-close" type="button" id="make5Close" aria-label="닫기">×</button>
+            </div>
           </div>
         </div>
       </div>
@@ -970,6 +1058,71 @@
   });
 
   renderStage(1);
+
+  // Inline Math Song player: 5 만들기 송 (50.88s, confirmed v3)
+  const audioEl = document.getElementById("make5Audio");
+  const songBtn = document.getElementById("make5SongBtn");
+  const songBar = document.getElementById("make5SongBar");
+  const songFill = document.getElementById("make5Fill");
+  const songTime = document.getElementById("make5Time");
+  const songProg = document.getElementById("make5Prog");
+  const songClose = document.getElementById("make5Close");
+
+  function fmtSec(s) {
+    if (!Number.isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    const r = Math.floor(s % 60);
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+  function syncSongUI() {
+    const playing = audioEl && !audioEl.paused;
+    if (songBtn) {
+      songBtn.classList.toggle("playing", playing);
+      songBtn.querySelector(".song-ico").textContent = playing ? "⏸" : "🎵";
+      songBtn.querySelector(".song-lbl").textContent = playing ? "정지" : "수학송";
+    }
+  }
+  if (songBtn && audioEl) {
+    songBtn.addEventListener("click", () => {
+      songBar.classList.add("open");
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+      syncSongUI();
+    });
+    audioEl.addEventListener("play", syncSongUI);
+    audioEl.addEventListener("pause", syncSongUI);
+    audioEl.addEventListener("ended", () => {
+      audioEl.currentTime = 0;
+      songFill.style.width = "0%";
+      songTime.textContent = `0:00 / ${fmtSec(audioEl.duration || 51)}`;
+      syncSongUI();
+    });
+    audioEl.addEventListener("timeupdate", () => {
+      const dur = audioEl.duration || 50.88;
+      const pct = Math.min(100, (audioEl.currentTime / dur) * 100);
+      songFill.style.width = `${pct}%`;
+      songTime.textContent = `${fmtSec(audioEl.currentTime)} / ${fmtSec(dur)}`;
+    });
+    if (songProg) {
+      songProg.addEventListener("click", (e) => {
+        const rect = songProg.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        audioEl.currentTime = ratio * (audioEl.duration || 50.88);
+      });
+    }
+    if (songClose) {
+      songClose.addEventListener("click", () => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        songBar.classList.remove("open");
+        syncSongUI();
+      });
+    }
+  }
+
 })();
 </script>
 </body>
