@@ -621,38 +621,7 @@
       autoTimer = setTimeout(() => {
         if (curStep !== 1) return;
         s1Idx = (s1Idx + 1) % S1_LIST.length;
-      
-  const celebOverlay = document.getElementById("celebOverlay");
-  function launchConfetti() {
-    const emojis = ["🎉", "✨", "⭐", "🎊", "🏅", "🌟", "🎈"];
-    for (let i = 0; i < 24; i++) {
-      const el = document.createElement("span");
-      el.className = "confetti-piece";
-      el.textContent = emojis[i % emojis.length];
-      el.style.left = (4 + Math.random() * 92) + "vw";
-      el.style.animationDelay = (Math.random() * 0.65) + "s";
-      el.style.animationDuration = (1.9 + Math.random() * 1.1) + "s";
-      celebOverlay.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-  }
-  function showCelebration() {
-    celebOverlay.classList.add("show");
-    launchConfetti();
-  }
-  function hideCelebration() {
-    celebOverlay.classList.remove("show");
-    celebOverlay.querySelectorAll(".confetti-piece").forEach(x => x.remove());
-  }
-  document.getElementById("celebCloseBtn").addEventListener("click", () => {
-    hideCelebration();
-  });
-  document.getElementById("celebRetryBtn").addEventListener("click", () => {
-    hideCelebration();
-    clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
-  });
-
-  renderS1(false);
+        renderS1(false);
       }, 1600);
     } else {
       btn.classList.add("wrong");
@@ -858,6 +827,37 @@
     }
   });
   document.getElementById("s3NextBtn").addEventListener("click", () => {
+    clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
+  });
+
+
+  const celebOverlay = document.getElementById("celebOverlay");
+  function launchConfetti() {
+    const emojis = ["🎉", "✨", "⭐", "🎊", "🏅", "🌟", "🎈"];
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement("span");
+      el.className = "confetti-piece";
+      el.textContent = emojis[i % emojis.length];
+      el.style.left = (4 + Math.random() * 92) + "vw";
+      el.style.animationDelay = (Math.random() * 0.6) + "s";
+      el.style.animationDuration = (1.9 + Math.random() * 1.1) + "s";
+      celebOverlay.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+  }
+  function showCelebration() {
+    celebOverlay.classList.add("show");
+    launchConfetti();
+  }
+  function hideCelebration() {
+    celebOverlay.classList.remove("show");
+    celebOverlay.querySelectorAll(".confetti-piece").forEach(x => x.remove());
+  }
+  document.getElementById("celebCloseBtn").addEventListener("click", () => {
+    hideCelebration();
+  });
+  document.getElementById("celebRetryBtn").addEventListener("click", () => {
+    hideCelebration();
     clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
   });
 
