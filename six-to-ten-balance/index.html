@@ -412,16 +412,23 @@
     return d;
   }
 
-  function renderBalanceSides(leftRow, rightRow, total, heavySide, solved, addVal) {
+  function renderBalanceSides(leftRow, rightRow, total, heavySide, solved, addVal, slotFirst = false) {
     leftRow.innerHTML = "";
     rightRow.innerHTML = "";
+    const fillPair = (row) => {
+      if (slotFirst) {
+        row.appendChild(makeSlotPeg(addVal, solved));
+        row.appendChild(makeFivePeg());
+      } else {
+        row.appendChild(makeFivePeg());
+        row.appendChild(makeSlotPeg(addVal, solved));
+      }
+    };
     if (heavySide === "left") {
       leftRow.appendChild(makeBigPeg(total));
-      rightRow.appendChild(makeFivePeg());
-      rightRow.appendChild(makeSlotPeg(addVal, solved));
+      fillPair(rightRow);
     } else {
-      leftRow.appendChild(makeFivePeg());
-      leftRow.appendChild(makeSlotPeg(addVal, solved));
+      fillPair(leftRow);
       rightRow.appendChild(makeBigPeg(total));
     }
   }
@@ -631,7 +638,8 @@
       s2Eq.innerHTML = `<span class="${slotCls}">${slotTxt}</span><span>+</span><span>5</span><span>=</span><span>${p.total}</span>`;
     }
     if (solved) {
-      renderBalanceSides(s2LeftRow, s2RightRow, p.total, p.pos === "b" ? "right" : "left", true, need);
+      // Match equation left-to-right: "5 + 2 = 7" -> [5][2] | [7], "2 + 5 = 7" -> [2][5] | [7]
+      renderBalanceSides(s2LeftRow, s2RightRow, p.total, "right", true, need, p.pos === "a");
       s2RevealCard.className = "seesaw-card balanced show-reveal";
     } else {
       s2RevealCard.className = "seesaw-card balanced hidden-reveal";
@@ -710,11 +718,11 @@
     } else {
       s3Eq.innerHTML = `<span class="${slotCls}">${slotTxt}</span><span>+</span><span>5</span><span>=</span><span>${p.total}</span>`;
     }
-    const tilt = solved ? 0 : (p.side === "left" ? -10 : 10);
+    const tilt = solved ? 0 : 10;
     s3Beam.style.transform = `translateX(-50%) rotate(${tilt}deg)`;
     s3Card.className = "seesaw-card " + (solved ? "balanced" : "yellow");
     s3Badge.className = "balance-badge" + (solved ? "" : " hidden");
-    renderBalanceSides(s3LeftRow, s3RightRow, p.total, p.side, solved, need);
+    renderBalanceSides(s3LeftRow, s3RightRow, p.total, "right", solved, need, p.pos === "a");
     if (!solved) {
       s3Feedback.textContent = "빈칸에 알맞은 숫자를 골라 보세요!";
       s3Feedback.className = "feedback";
