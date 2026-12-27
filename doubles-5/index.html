@@ -397,7 +397,7 @@
       chantTimer = setTimeout(() => { if (onDone) onDone(); }, 1500);
       return;
     }
-    // Wait 1120ms so snd_good.mp3 (0.900s) finishes cleanly with 0.22s breath before chant!
+    // Wait 1450ms so snd_good.mp3 (0.900s) finishes cleanly with 0.22s breath before chant!
     chantTimer = setTimeout(() => {
       const a = chants[n];
       activeChant = a;
@@ -407,7 +407,7 @@
       a.onerror = done;
       try { a.currentTime = 0; a.play().catch(() => setTimeout(done, 900)); } catch { setTimeout(done, 900); }
       setTimeout(done, 2700);
-    }, 1120);
+    }, 1450);
   }
   Object.values(sounds).forEach(a => { a.preload = "auto"; });
   let soundOn = true;
