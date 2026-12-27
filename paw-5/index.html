@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>1~5까지의 수 익히기</title>
 <style>
+  *, *::before, *::after { font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
   :root {
     --bg: #FCF9F4;
     --surface: #FFFFFF;
@@ -26,11 +28,15 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    min-min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--bg);
     color: var(--ink);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -70,7 +76,7 @@
   .brand-pill {
     background: var(--pink);
     color: #fff;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 13px;
     padding: 4px 9px;
     border-radius: 999px;
@@ -79,7 +85,7 @@
     flex-shrink: 0;
   }
   .brand-title {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(17px, 4.6vw, 21px);
     color: var(--ink);
     white-space: nowrap;
@@ -128,7 +134,7 @@
     background: transparent;
     border-radius: 12px;
     padding: 10px 6px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     color: var(--muted);
     cursor: pointer;
@@ -250,7 +256,7 @@
     position: absolute;
     inset: 0;
     place-items: center;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(56px, 14vw, 96px);
     color: var(--amber);
   }
@@ -285,7 +291,7 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.04);
   }
   .learn-word {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(32px, 7.5vw, 48px);
     color: var(--pink);
   }
@@ -295,7 +301,7 @@
     background: var(--border);
   }
   .learn-num {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(40px, 9vw, 56px);
     color: var(--ink);
   }
@@ -317,7 +323,7 @@
     background: var(--surface);
     border-radius: 18px;
     min-height: 58px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(24px, 5.5vw, 32px);
     color: var(--ink);
     cursor: pointer;
@@ -355,7 +361,7 @@
     border: none;
     border-radius: 16px;
     min-height: 50px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 18px;
     cursor: pointer;
     transition: transform 0.08s;
@@ -368,7 +374,7 @@
   /* Step 2 Feedback */
   .feedback {
     min-height: 28px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 20px;
     text-align: center;
     color: var(--ink);
@@ -378,13 +384,13 @@
 
   /* Step 3 Matching Choices */
   .plus-sign {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(32px, 7vw, 48px);
     color: var(--mint);
     flex-shrink: 0;
   }
   .eq-badge {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(24px, 5.5vw, 34px);
     color: var(--pink);
     background: var(--pink-soft);
@@ -430,7 +436,7 @@
     border: none;
     background: linear-gradient(180deg, #FFD366, #F1A92A);
     color: #533200;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 26px;
     box-shadow: 0 6px 0 #C47E0C, 0 10px 20px rgba(241,169,42,0.3);
     cursor: pointer;
@@ -443,7 +449,7 @@
   .bell-btn.ring { animation: pop 0.28s ease; }
 
   .sum-pill {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 18px;
     padding: 5px 14px;
     border-radius: 999px;
@@ -459,13 +465,13 @@
 
   /* Wide screen layout (tablets & electronic whiteboard) */
   @media (min-width: 780px) {
-    .app { padding: 18px 24px 20px; gap: 14px; }
-    .brand-title { font-size: 26px; }
-    .tab { font-size: 18px; padding: 12px 10px; }
-    .paw-card { width: 340px; height: 340px; max-width: none; max-height: 46dvh; }
-    .paw-card.sm { width: 250px; height: 250px; max-width: none; max-height: 36dvh; }
-    .num-btn { min-height: 70px; font-size: 34px; }
-    .choice-card { max-height: 150px; }
+    .app { padding: 12px 24px 20px; gap: 10px; }
+    .brand-title { font-size: 23px; }
+    .tab { font-size: 16px; padding: 10px 10px; }
+    .paw-card { width: min(300px, 38dvh); height: min(300px, 38dvh); max-width: none; max-height: 38dvh; }
+    .paw-card.sm { width: min(220px, 30dvh); height: min(220px, 30dvh); max-width: none; max-height: 30dvh; }
+    .num-btn { min-height: 58px; font-size: 28px; }
+    .choice-card { max-height: 130px; }
   }
 
   @keyframes pop {
@@ -479,9 +485,7 @@
     75% { transform: translateX(8px); }
   }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 
 <style>
@@ -490,7 +494,7 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    padding: 6px 12px 0;
+    padding: 8px 14px 0;
     background: transparent;
   }
   .portal-back-btn {
@@ -505,7 +509,7 @@
     text-decoration: none;
     font-family: Pretendard, sans-serif;
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 700;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .portal-back-btn:hover { background: #FFF5EE; }
@@ -936,10 +940,15 @@
       s2Locked = true;
       btn.classList.add("correct");
       s2Feedback.className = "feedback ok";
-      s2Feedback.textContent = `정답! ${WORDS[n]}(${n}) 맞아요! ⭐`;
+      s2Feedback.textContent = `정답! ${WORDS[n]}, ${n}! ⭐`;
       playGood();
       addStar(1);
-      setTimeout(() => { if (curStep === 2) startFlashRound(); }, 950);
+      setTimeout(() => {
+        if (curStep !== 2) return;
+        speakWord(n, () => {
+          if (curStep === 2) startFlashRound();
+        });
+      }, 520);
     } else {
       btn.classList.add("wrong");
       s2Feedback.className = "feedback no";
