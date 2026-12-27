@@ -243,6 +243,16 @@
   .btn-mint { background: var(--mint); color: #fff; }
   .btn-blue { background: var(--blue); color: #fff; }
 
+  
+  .eq-slot-610 {
+    display: inline-grid; place-items: center; min-width: 54px; height: 48px; padding: 0 10px;
+    border-radius: 14px; border: 3px dashed #2F86C9; background: var(--blue-soft); color: var(--blue);
+    vertical-align: middle; margin-left: 6px;
+  }
+  .eq-slot-610.filled { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+  .dot-stage.hidden-reveal { display: none; }
+  .dot-stage.show-reveal { animation: popReveal 0.28s ease; }
+  @keyframes popReveal { 0%{transform:scale(0.94);opacity:0.3} 100%{transform:scale(1);opacity:1} }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -277,7 +287,7 @@
   <nav class="tabs" aria-label="학습 단계">
     <button class="tab active" data-step="1" type="button">1. 눈 익히기</button>
     <button class="tab" data-step="2" type="button">2. 수 모으기</button>
-    <button class="tab" data-step="3" type="button">3. 점으로 표현</button>
+    <button class="tab" data-step="3" type="button">3. 빈칸 채우기</button>
   </nav>
 
   <!-- STEP 1: See 5 + (1~5) -->
@@ -337,25 +347,31 @@
     </div>
   </section>
 
-  <!-- STEP 3: Double 5-dot frame (exact dice position check!) -->
+  <!-- STEP 3: Equation quiz (5 + 4 = □) -> reveal dot visual on correct! -->
   <section class="panel" id="panel-3">
     <div class="subbar">
-      <span class="hint">오른쪽 빈 틀에 알맞은 위치로 점을 찍어 식을 완성해요!</span>
+      <div class="seg" id="s3OrderSeg">
+        <button data-order="seq" class="active" type="button">순서대로</button>
+        <button data-order="mix" type="button">섞어서</button>
+      </div>
       <span class="hint" id="s3Progress">1 / 5</span>
     </div>
 
-    <div class="eq-header" id="s3Eq">5 + 1 = 6</div>
-
-    <div class="dot-stage">
-      <div class="dot-frame" id="s3FixedFrame" aria-label="고정 5점"></div>
-      <span class="plus-sym">+</span>
-      <div class="dot-frame interactive" id="s3UserFrame" aria-label="직접 찍는 점 틀"></div>
+    <div class="eq-header" id="s3Eq">
+      <span id="s3EqText">5 + 1 =</span>
+      <span class="eq-slot-610" id="s3AnsSlot">□</span>
     </div>
 
-    <div class="feedback" id="s3Feedback">오른쪽 점 1개를 가운데에 톡! 눌러 보세요</div>
+    <div class="dot-stage hidden-reveal" id="s3RevealStage">
+      <div class="dot-frame" id="s3FixedFrame" aria-label="고정 5점"></div>
+      <span class="plus-sym">+</span>
+      <div class="dot-frame ok" id="s3AnswerFrame" aria-label="정답 점 그림"></div>
+    </div>
 
-    <div class="action-row">
-      <button class="btn btn-ghost" id="s3ClearBtn" type="button">지우기</button>
+    <div class="feedback" id="s3Feedback">아래에서 □에 들어갈 숫자를 골라 보세요!</div>
+    <div class="choice-pad" id="s3Pad"></div>
+
+    <div class="action-row" style="grid-template-columns:1fr;">
       <button class="btn btn-blue" id="s3NextBtn" type="button">다음 식 ▶</button>
     </div>
   </section>
@@ -549,6 +565,177 @@
       if (curStep !== 1) return;
       s1Idx = (s1Idx + 1) % 5;
       renderS1();
+    });
+  });
+  document.getElementById("s1PrevBtn").addEventListener("click", () => { cancelS1Auto(); s1Idx = (s1Idx + 4) % 5; play("tap"); renderS1(); });
+  document.getElementById("s1NextBtn").addEventListener("click", () => { cancelS1Auto(); s1Idx = (s1Idx + 1) % 5; play("tap"); renderS1(); });
+
+  // ==========================================================
+  // STEP 2: Number bond (includes flipped order 2+5)
+  // ==========================================================
+  const BOND_PROBLEMS = [
+    { a: 5, b: 1 },
+    { a: 5, b: 2 },
+    { a: 5, b: 3 },
+    { a: 5, b: 4 },
+    { a: 5, b: 5 },
+    { a: 2, b: 5 },
+  ];
+  let s2Idx = 0;
+  let s2Locked = false;
+  const s2LeftCard = document.getElementById("s2LeftCard");
+  const s2RightCard = document.getElementById("s2RightCard");
+  const s2Result = document.getElementById("s2Result");
+  const s2Progress = document.getElementById("s2Progress");
+  const s2Feedback = document.getElementById("s2Feedback");
+  const s2Pad = document.getElementById("s2Pad");
+
+  for (let n = 6; n <= 10; n++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pad-btn"; b.textContent = String(n);
+    b.addEventListener("click", () => handleS2Guess(n, b));
+    s2Pad.appendChild(b);
+  }
+
+  function renderS2() {
+    const p = BOND_PROBLEMS[s2Idx];
+    s2Progress.textContent = `${s2Idx + 1} / ${BOND_PROBLEMS.length}`;
+    s2LeftCard.innerHTML = pawCardSVG(p.a);
+    s2RightCard.innerHTML = pawCardSVG(p.b);
+    s2Result.textContent = "?";
+    s2Result.className = "bond-result";
+    s2Feedback.textContent = "아래에서 알맞은 숫자를 골라 보세요!";
+    s2Feedback.className = "feedback";
+    s2Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+    s2Locked = false;
+  }
+
+  function handleS2Guess(n, btn) {
+    if (s2Locked) return;
+    const p = BOND_PROBLEMS[s2Idx];
+    const ans = p.a + p.b;
+    if (n === ans) {
+      s2Locked = true;
+      btn.classList.add("correct");
+      s2Result.textContent = String(ans);
+      s2Result.className = "bond-result filled";
+      s2Feedback.textContent = `딩동댕! ${p.a}와 ${p.b}를 모으면 ${ans}(${KO_WORDS[ans]}) ⭐`;
+      s2Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 2) return;
+        s2Idx = (s2Idx + 1) % BOND_PROBLEMS.length;
+        renderS2();
+      }, 1350);
+    } else {
+      btn.classList.add("wrong");
+      s2Feedback.textContent = "다시 한번 모아 볼까요?";
+      s2Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  }
+  document.getElementById("s2NextBtn").addEventListener("click", () => {
+    clearAuto(); s2Idx = (s2Idx + 1) % BOND_PROBLEMS.length; play("tap"); renderS2();
+  });
+
+  // ==========================================================
+  // STEP 3: Equation quiz (5 + r = □) -> reveal double dot frame!
+  // ==========================================================
+  const S3_SEQ = [1, 2, 3, 4, 5];
+  const S3_MIX = [4, 1, 5, 2, 3];
+  let s3Order = "seq";
+  let s3Idx = 0;
+  let s3Locked = false;
+
+  const s3Progress = document.getElementById("s3Progress");
+  const s3EqText = document.getElementById("s3EqText");
+  const s3AnsSlot = document.getElementById("s3AnsSlot");
+  const s3RevealStage = document.getElementById("s3RevealStage");
+  const s3FixedFrame = document.getElementById("s3FixedFrame");
+  const s3AnswerFrame = document.getElementById("s3AnswerFrame");
+  const s3Feedback = document.getElementById("s3Feedback");
+  const s3Pad = document.getElementById("s3Pad");
+
+  function fillDotFrame(el, count) {
+    el.innerHTML = "";
+    const onSet = new Set(PAW_LAYOUTS[count] || []);
+    for (let i = 0; i < 5; i++) {
+      const d = document.createElement("div");
+      d.className = `dot-slot pos-${i} fixed` + (onSet.has(i) ? " on" : "");
+      el.appendChild(d);
+    }
+  }
+  fillDotFrame(s3FixedFrame, 5);
+
+  for (let n = 6; n <= 10; n++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pad-btn"; b.textContent = String(n);
+    b.addEventListener("click", () => handleS3Guess(n, b));
+    s3Pad.appendChild(b);
+  }
+
+  document.getElementById("s3OrderSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      clearAuto();
+      s3Order = btn.dataset.order; s3Idx = 0;
+      document.getElementById("s3OrderSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      play("tap"); renderS3();
+    });
+  });
+
+  function renderS3() {
+    const list = s3Order === "seq" ? S3_SEQ : S3_MIX;
+    const r = list[s3Idx];
+    s3Progress.textContent = `${s3Idx + 1} / ${list.length}`;
+    s3EqText.textContent = `5 + ${r} =`;
+    s3AnsSlot.textContent = "□";
+    s3AnsSlot.className = "eq-slot-610";
+    s3RevealStage.className = "dot-stage hidden-reveal";
+    s3Feedback.textContent = "아래에서 □에 들어갈 숫자를 골라 보세요!";
+    s3Feedback.className = "feedback";
+    s3Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+    s3Locked = false;
+  }
+
+  function handleS3Guess(n, btn) {
+    if (s3Locked) return;
+    const list = s3Order === "seq" ? S3_SEQ : S3_MIX;
+    const r = list[s3Idx];
+    const ans = 5 + r;
+    if (n === ans) {
+      s3Locked = true;
+      btn.classList.add("correct");
+      s3AnsSlot.textContent = String(ans);
+      s3AnsSlot.className = "eq-slot-610 filled";
+      fillDotFrame(s3AnswerFrame, r);
+      s3RevealStage.className = "dot-stage show-reveal";
+      s3Feedback.textContent = `딩동댕! 5 + ${r} = ${ans} (${KO_WORDS[ans]}) ⭐`;
+      s3Feedback.className = "feedback ok";
+      play("good");
+      addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 3) return;
+        s3Idx = (s3Idx + 1) % list.length;
+        renderS3();
+      }, 2200);
+    } else {
+      btn.classList.add("wrong");
+      s3Feedback.textContent = "땡! 다시 한번 생각해 볼까요?";
+      s3Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  }
+
+  document.getElementById("s3NextBtn").addEventListener("click", () => {
+    clearAuto();
+    const list = s3Order === "seq" ? S3_SEQ : S3_MIX;
+    s3Idx = (s3Idx + 1) % list.length;
+    play("tap"); renderS3();
+  });
+
+  renderS1();
     });
   });
   document.getElementById("s1PrevBtn").addEventListener("click", () => { cancelS1Auto(); s1Idx = (s1Idx + 4) % 5; play("tap"); renderS1(); });
