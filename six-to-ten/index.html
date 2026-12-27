@@ -192,7 +192,8 @@
   .eq-header {
     background: var(--surface); border: 3px solid var(--border); border-radius: 20px;
     padding: 12px 22px; text-align: center;
-    font-size: clamp(28px, 6.2vw, 40px); font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: clamp(28px, 6.2vw, 40px); font-weight: 700; line-height: 1;
     max-width: 440px; width: 100%; margin: 0 auto;
   }
   .dot-stage {
@@ -245,9 +246,10 @@
 
   
   .eq-slot-610 {
-    display: inline-grid; place-items: center; min-width: 54px; height: 48px; padding: 0 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 56px; height: 50px; padding: 0 10px;
     border-radius: 14px; border: 3px dashed #2F86C9; background: var(--blue-soft); color: var(--blue);
-    vertical-align: middle; margin-left: 6px;
+    line-height: 1; font-size: clamp(26px, 5.5vw, 34px); margin-left: 0;
   }
   .eq-slot-610.filled { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
   .dot-stage.hidden-reveal { display: none; }
@@ -359,7 +361,7 @@
 
     <div class="eq-header" id="s3Eq">
       <span id="s3EqText">5 + 1 =</span>
-      <span class="eq-slot-610" id="s3AnsSlot">□</span>
+      <span class="eq-slot-610" id="s3AnsSlot">?</span>
     </div>
 
     <div class="dot-stage hidden-reveal" id="s3RevealStage">
@@ -689,7 +691,7 @@
     const r = list[s3Idx];
     s3Progress.textContent = `${s3Idx + 1} / ${list.length}`;
     s3EqText.textContent = `5 + ${r} =`;
-    s3AnsSlot.textContent = "□";
+    s3AnsSlot.textContent = "?";
     s3AnsSlot.className = "eq-slot-610";
     s3RevealStage.className = "dot-stage hidden-reveal";
     s3Feedback.textContent = "아래에서 □에 들어갈 숫자를 골라 보세요!";
