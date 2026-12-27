@@ -376,6 +376,39 @@
     wrong: new Audio("snd_wrong.mp3"),
     fanfare: new Audio("snd_fanfare.mp3"),
   };
+  const chants = {
+    1: new Audio("dbl_1.mp3"),
+    2: new Audio("dbl_2.mp3"),
+    3: new Audio("dbl_3.mp3"),
+    4: new Audio("dbl_4.mp3"),
+    5: new Audio("dbl_5.mp3"),
+  };
+  Object.values(chants).forEach(a => { a.preload = "auto"; });
+  let activeChant = null;
+  let chantTimer = null;
+  function stopChant() {
+    if (chantTimer) { clearTimeout(chantTimer); chantTimer = null; }
+    if (activeChant) { try { activeChant.pause(); activeChant.currentTime = 0; } catch {} activeChant = null; }
+  }
+  function playGoodThenChant(n, onDone) {
+    stopChant();
+    play("good");
+    if (!soundOn || !chants[n]) {
+      chantTimer = setTimeout(() => { if (onDone) onDone(); }, 1500);
+      return;
+    }
+    // Wait 1120ms so snd_good.mp3 (0.900s) finishes cleanly with 0.22s breath before chant!
+    chantTimer = setTimeout(() => {
+      const a = chants[n];
+      activeChant = a;
+      let finished = false;
+      const done = () => { if (finished) return; finished = true; activeChant = null; if (onDone) onDone(); };
+      a.onended = () => setTimeout(done, 450);
+      a.onerror = done;
+      try { a.currentTime = 0; a.play().catch(() => setTimeout(done, 900)); } catch { setTimeout(done, 900); }
+      setTimeout(done, 2700);
+    }, 1120);
+  }
   Object.values(sounds).forEach(a => { a.preload = "auto"; });
   let soundOn = true;
   try { if (localStorage.getItem("sn_dbl5_sound") === "0") soundOn = false; } catch {}
@@ -409,7 +442,7 @@
 
   let curStep = 1;
   let autoTimer = null;
-  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+  function clearAuto() { stopChant(); if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
 
   document.querySelectorAll(".tab").forEach(tab => {
     tab.addEventListener("click", () => {
@@ -469,12 +502,12 @@
       renderS1(true);
       s1Feedback.textContent = `딩동댕! ${n} + ${n} = ${v} ⭐`;
       s1Feedback.className = "feedback ok";
-      play("good"); addStar(1);
-      autoTimer = setTimeout(() => {
+      addStar(1);
+      playGoodThenChant(n, () => {
         if (curStep !== 1) return;
         s1Idx = (s1Idx + 1) % S1_LIST.length;
         renderS1(false);
-      }, 1500);
+      });
     } else {
       btn.classList.add("wrong");
       s1Feedback.textContent = "땡! 두 주사위의 점을 다시 세어 볼까요?";
@@ -522,12 +555,12 @@
       renderS2(true);
       s2Feedback.textContent = `딩동댕! ${n}과 ${n}을 모으면 ${v} ⭐`;
       s2Feedback.className = "feedback ok";
-      play("good"); addStar(1);
-      autoTimer = setTimeout(() => {
+      addStar(1);
+      playGoodThenChant(n, () => {
         if (curStep !== 2) return;
         s2Idx = (s2Idx + 1) % S2_LIST.length;
         renderS2(false);
-      }, 1450);
+      });
     } else {
       btn.classList.add("wrong");
       s2Feedback.textContent = "땡! 다시 한번 모아 볼까요?";
@@ -586,12 +619,12 @@
           showCelebration();
         }, 650);
       } else {
-        play("good"); addStar(1);
-        autoTimer = setTimeout(() => {
+        addStar(1);
+        playGoodThenChant(n, () => {
           if (curStep !== 3) return;
           s3Idx = (s3Idx + 1) % s3Deck.length;
           renderS3(false);
-        }, 1200);
+        });
       }
     } else {
       btn.classList.add("wrong");
