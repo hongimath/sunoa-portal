@@ -453,22 +453,36 @@
     </svg>`;
   }
 
+  // Proportional peg size map for visual number sense (1 tiny -> 5 medium -> 10 largest!)
+  const PEG_W = { 1: 42, 2: 49, 3: 56, 4: 63, 5: 70, 6: 76, 7: 82, 8: 88, 9: 94, 10: 100 };
+  function applyPegSize(el, n) {
+    const w = PEG_W[n] || 70;
+    const h = Math.round(w * 1.18);
+    el.style.width = `${w}px`;
+    el.style.height = `${h}px`;
+    const lbl = el.querySelector(".peg-label");
+    if (lbl) lbl.style.fontSize = `${Math.max(15, Math.round(w * 0.31))}px`;
+  }
   function makeBigPeg(num) {
     const d = document.createElement("div");
     d.className = "peg-big";
     d.innerHTML = pegSVG(false, "#FFFFFF", "#4E453C") + `<span class="peg-label">${num}</span>`;
+    applyPegSize(d, num);
     return d;
   }
   function makeFivePeg() {
     const d = document.createElement("div");
     d.className = "peg-five";
     d.innerHTML = pegSVG(false, "#FFFFFF", "#4E453C") + `<span class="peg-label">5</span>`;
+    applyPegSize(d, 5);
     return d;
   }
   function makeSlotPeg(val, filled) {
     const d = document.createElement("div");
     d.className = "peg-slot" + (filled ? " filled" : "");
     d.innerHTML = pegSVG(!filled, filled ? "#E8F8F2" : "#F8FBFF", filled ? "#1F9D75" : "#2563EB") + `<span class="peg-label">${filled ? val : "?"}</span>`;
+    // Keep unsolved '?' neutral medium-small (so it doesn't give away the answer!), then snap to exact true size when solved!
+    applyPegSize(d, filled ? val : 3);
     return d;
   }
 
