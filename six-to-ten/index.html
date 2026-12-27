@@ -116,7 +116,25 @@
     width: clamp(92px, 25vw, 126px);
     padding: 6px; border-radius: 18px;
   }
+  .paw-card { display: flex; align-items: center; justify-content: center; }
   .paw-card svg { width: 100%; height: 100%; display: block; }
+  .twin-card {
+    display: flex; align-items: stretch; justify-content: center;
+    background: #FFFDF9; border: 3.5px solid #E58BA8; border-radius: 26px;
+    box-shadow: 0 5px 0 #F2CFD9; overflow: hidden;
+    cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease;
+    padding: 0;
+  }
+  .twin-card:active { transform: translateY(3px) scale(0.985); box-shadow: 0 2px 0 #F2CFD9; }
+  .twin-card.speaking { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(232,91,142,0.18), 0 5px 0 #E6ABC0; }
+  .twin-half {
+    width: clamp(120px, 34vw, 174px);
+    aspect-ratio: 5 / 6;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px; flex-shrink: 0;
+  }
+  .twin-half + .twin-half { border-left: 2px dashed #ECC3D1; }
+  .twin-half svg { width: 100%; height: 100%; display: block; }
   .plus-sym { font-size: clamp(24px, 5vw, 34px); font-weight: 700; color: var(--muted); flex-shrink: 0; }
 
   .word-banner {
@@ -269,15 +287,14 @@
         <button data-order="seq" class="active" type="button">순서대로</button>
         <button data-order="mix" type="button">섞어서</button>
       </div>
-      <span class="hint">5발바닥 + 나머지 발바닥을 한눈에 익혀요!</span>
+      <span class="hint">카드를 톡! 누르면 소리 나고 넘어가요!</span>
     </div>
 
     <div class="pair-stage">
-      <div class="pair-row">
-        <div class="paw-card" id="s1LeftCard"></div>
-        <span class="plus-sym">+</span>
-        <div class="paw-card alt" id="s1RightCard"></div>
-      </div>
+      <button type="button" class="twin-card" id="s1TwinCard" aria-label="발바닥 카드 눌러서 소리 듣기">
+        <span class="twin-half" id="s1LeftCard"></span>
+        <span class="twin-half" id="s1RightCard"></span>
+      </button>
       <div class="word-banner">
         <span class="word-ko" id="s1Word">여섯</span>
         <span class="word-num" id="s1Num">6</span>
@@ -350,11 +367,11 @@
 
   // Dice position coordinates (0=TL, 1=TR, 2=C, 3=BL, 4=BR)
   const PAW_COORDS = {
-    0: [28, 22],
-    1: [72, 22],
-    2: [50, 50],
-    3: [28, 78],
-    4: [72, 78],
+    0: [28, 29],
+    1: [72, 29],
+    2: [50, 60],
+    3: [28, 91],
+    4: [72, 91],
   };
   const PAW_LAYOUTS = {
     1: [2],
@@ -392,6 +409,45 @@
     good: new Audio("snd_good.mp3"),
     wrong: new Audio("snd_wrong.mp3"),
   };
+  const voices = {};
+  for (let n = 6; n <= 10; n++) {
+    const a = new Audio(`voice_${n}.mp3`);
+    a.preload = "auto";
+    voices[n] = a;
+  }
+  let curVoice = null;
+  let s1AutoTimer = null;
+  function stopVoice() {
+    if (curVoice) { try { curVoice.pause(); curVoice.currentTime = 0; } catch {} curVoice = null; }
+  }
+  function cancelS1Auto() {
+    if (s1AutoTimer) { clearTimeout(s1AutoTimer); s1AutoTimer = null; }
+    stopVoice();
+    const tc = document.getElementById("s1TwinCard");
+    if (tc) tc.classList.remove("speaking");
+  }
+  function speakWord(n, onDone) {
+    stopVoice();
+    if (!soundOn) {
+      if (onDone) s1AutoTimer = setTimeout(onDone, 900);
+      return;
+    }
+    const a = voices[n];
+    if (!a) { if (onDone) s1AutoTimer = setTimeout(onDone, 900); return; }
+    curVoice = a;
+    a.currentTime = 0;
+    let finished = false;
+    const doneOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (onDone) s1AutoTimer = setTimeout(onDone, 550);
+    };
+    a.onended = doneOnce;
+    a.onerror = doneOnce;
+    a.play().catch(() => { doneOnce(); });
+    // Safety fallback in case mobile browser suppresses onended
+    s1AutoTimer = setTimeout(() => { if (!finished) doneOnce(); }, 2200);
+  }
   Object.values(sounds).forEach(a => { a.preload = "auto"; });
 
   let soundOn = true;
@@ -430,7 +486,7 @@
 
   document.querySelectorAll(".tab").forEach(tab => {
     tab.addEventListener("click", () => {
-      clearAuto();
+      clearAuto(); cancelS1Auto();
       curStep = Number(tab.dataset.step);
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
@@ -457,7 +513,7 @@
 
   document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
-      s1Order = btn.dataset.order; s1Idx = 0;
+      cancelS1Auto(); s1Order = btn.dataset.order; s1Idx = 0;
       document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
       play("tap"); renderS1();
     });
@@ -478,12 +534,25 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "num-pill" + (i === s1Idx ? " active" : "");
       b.textContent = String(val);
-      b.addEventListener("click", () => { s1Idx = i; play("tap"); renderS1(); });
+      b.addEventListener("click", () => { cancelS1Auto(); s1Idx = i; play("tap"); renderS1(); });
       s1Pills.appendChild(b);
     });
   }
-  document.getElementById("s1PrevBtn").addEventListener("click", () => { s1Idx = (s1Idx + 4) % 5; play("tap"); renderS1(); });
-  document.getElementById("s1NextBtn").addEventListener("click", () => { s1Idx = (s1Idx + 1) % 5; play("tap"); renderS1(); });
+  const s1TwinCard = document.getElementById("s1TwinCard");
+  s1TwinCard.addEventListener("click", () => {
+    cancelS1Auto();
+    const list = s1Order === "seq" ? SEQ_LIST : MIX_LIST;
+    const n = list[s1Idx];
+    s1TwinCard.classList.add("speaking");
+    speakWord(n, () => {
+      s1TwinCard.classList.remove("speaking");
+      if (curStep !== 1) return;
+      s1Idx = (s1Idx + 1) % 5;
+      renderS1();
+    });
+  });
+  document.getElementById("s1PrevBtn").addEventListener("click", () => { cancelS1Auto(); s1Idx = (s1Idx + 4) % 5; play("tap"); renderS1(); });
+  document.getElementById("s1NextBtn").addEventListener("click", () => { cancelS1Auto(); s1Idx = (s1Idx + 1) % 5; play("tap"); renderS1(); });
 
   // ==========================================================
   // STEP 2: Number bond (includes flipped order 2+5)
