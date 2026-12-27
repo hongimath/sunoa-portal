@@ -157,7 +157,7 @@
 
   .peg-row {
     width: 100%; display: flex; align-items: flex-end; justify-content: center;
-    gap: 8px; padding-bottom: 2px;
+    gap: 8px; padding-bottom: 0; margin-bottom: -1px;
   }
   .peg-big {
     width: clamp(68px, 14vw, 86px); height: clamp(84px, 17vw, 102px);
@@ -173,7 +173,7 @@
   }
   .peg-big svg, .peg-five svg, .peg-slot svg { width: 100%; height: 100%; display: block; }
   .peg-label {
-    position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%);
+    position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%);
     font-size: clamp(22px, 4.4vw, 28px); font-weight: 700; color: #24201B; line-height: 1;
   }
   .peg-five .peg-label { font-size: clamp(19px, 3.8vw, 24px); }
@@ -447,7 +447,7 @@
 (() => {
   function pegSVG(dashed = false, fill = "#FFFFFF", stroke = "#4E453C") {
     const dash = dashed ? 'stroke-dasharray="5 4"' : "";
-    return `<svg viewBox="0 0 80 96" aria-hidden="true">
+    return `<svg viewBox="8 5 64 86" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path d="M40 8 C26 8, 19 18, 20 29 C21 36, 25 40, 27 43 C15 50, 10 62, 11 76 C12 85, 21 89, 40 89 C59 89, 68 85, 69 76 C70 62, 65 50, 53 43 C55 40, 59 36, 60 29 C61 18, 54 8, 40 8 Z"
             fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round" ${dash}/>
     </svg>`;
@@ -457,7 +457,7 @@
   const PEG_W = { 1: 42, 2: 49, 3: 56, 4: 63, 5: 70, 6: 76, 7: 82, 8: 88, 9: 94, 10: 100 };
   function applyPegSize(el, n) {
     const w = PEG_W[n] || 70;
-    const h = Math.round(w * 1.18);
+    const h = Math.round(w * 1.32);
     el.style.width = `${w}px`;
     el.style.height = `${h}px`;
     const lbl = el.querySelector(".peg-label");
