@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>수와 노는 아이 학습 포털</title>
 <style>
+  *, *::before, *::after { font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
   :root {
     --bg: #FFFBF5;
     --surface: #FFFFFF;
@@ -78,7 +80,7 @@
     white-space: nowrap;
   }
   .brand-name {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 19px;
     line-height: 1.1;
     white-space: nowrap;
@@ -112,7 +114,7 @@
   }
   .hero-title {
     margin: 0;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(24px, 5.6vw, 34px);
     line-height: 1.24;
     color: var(--ink);
@@ -141,7 +143,7 @@
     box-shadow: 0 2px 8px rgba(74, 52, 32, 0.04);
   }
   .metric-val {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 22px;
     line-height: 1.1;
     color: var(--ink);
@@ -166,7 +168,7 @@
   }
   .sec-title {
     margin: 0;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 21px;
     line-height: 1.2;
     color: var(--ink);
@@ -231,7 +233,7 @@
     background: rgba(43, 165, 122, 0.94);
     color: #FFF;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 4px 8px;
     border-radius: 999px;
   }
@@ -247,7 +249,7 @@
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--coral-deep);
     background: var(--coral-soft);
     padding: 4px 10px;
@@ -256,7 +258,7 @@
   }
   .feat-title {
     margin: 6px 0 4px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 22px;
     line-height: 1.25;
   }
@@ -292,7 +294,7 @@
     width: 30px; height: 30px;
     border-radius: 10px;
     display: grid; place-items: center;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     flex: none;
   }
@@ -300,7 +302,7 @@
   .act-link.dot .act-num { background: #2BA57A; color: #FFF; }
   .act-meta { min-width: 0; flex: 1; }
   .act-name {
-    font-weight: 800;
+    font-weight: 700;
     font-size: 14.5px;
     line-height: 1.25;
   }
@@ -311,7 +313,7 @@
   }
   .act-go {
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--coral-deep);
     white-space: nowrap;
   }
@@ -333,7 +335,7 @@
     background: transparent;
     border-radius: 12px;
     padding: 10px 6px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 14.5px;
     color: var(--muted);
     cursor: pointer;
@@ -405,7 +407,7 @@
   .stage-2 .placeholder-top { background: #FEC506; }
   .stage-3 .placeholder-top { background: #B0D356; }
   .placeholder-code {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 26px;
     color: var(--ink);
     opacity: 0.78;
@@ -426,7 +428,7 @@
     background: rgba(43, 165, 122, 0.94);
     color: #FFF;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 3px 8px;
     border-radius: 999px;
   }
@@ -434,7 +436,7 @@
     padding: 11px 12px 12px;
   }
   .book-code {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 16px;
     line-height: 1.2;
   }
@@ -469,7 +471,7 @@
   }
   .tool-card:active { transform: scale(0.985); }
   .tool-badge {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 13px;
     font-weight: 400;
     padding: 8px 10px;
@@ -479,9 +481,9 @@
   }
   .tool-badge.ten { background: #FFF2E0; color: #B86200; }
   .tool-badge.tetra { background: #EDF3FF; color: #2D5BB8; }
-  .tool-title { font-weight: 800; font-size: 15px; }
+  .tool-title { font-weight: 700; font-size: 15px; }
   .tool-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .tool-arrow { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .tool-arrow { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
   /* Build Log / Story Timeline */
   .story-box {
@@ -502,12 +504,12 @@
   .story-item:first-child { padding-top: 2px; }
   .story-date {
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--coral-deep);
   }
   .story-item.plan .story-date { color: var(--muted); }
   .story-title {
-    font-weight: 800;
+    font-weight: 700;
     font-size: 14px;
     color: var(--ink);
   }
@@ -532,7 +534,7 @@
   }
   .cta-text h3 {
     margin: 0;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 18px;
   }
   .cta-text p {
@@ -588,7 +590,7 @@
   }
   .modal-title {
     margin: 0;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 22px;
   }
   .close-btn {
@@ -597,7 +599,7 @@
     border: 1.5px solid var(--border);
     background: var(--bg);
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ink);
     cursor: pointer;
   }
@@ -616,7 +618,7 @@
     background: #FAF5EE;
     flex: none;
     display: grid; place-items: center;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 20px;
   }
   .modal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -631,7 +633,7 @@
     background: var(--coral-soft);
     border: 1.5px solid #F7C2B4;
     color: var(--coral-deep);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 14px;
     text-decoration: none;
     padding: 0 14px;
@@ -639,7 +641,6 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 </head>
 <body>
