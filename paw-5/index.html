@@ -65,31 +65,37 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
   .brand-pill {
     background: var(--pink);
     color: #fff;
     font-family: Jua, Pretendard, sans-serif;
-    font-size: 14px;
-    padding: 4px 10px;
+    font-size: 13px;
+    padding: 4px 9px;
     border-radius: 999px;
     letter-spacing: 0.2px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .brand-title {
     font-family: Jua, Pretendard, sans-serif;
-    font-size: 21px;
+    font-size: clamp(17px, 4.6vw, 21px);
     color: var(--ink);
+    white-space: nowrap;
   }
   .header-right {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
   .score-chip {
     background: var(--amber-soft);
     color: #9A5F08;
     font-weight: 700;
     font-size: 13px;
+    white-space: nowrap;
     padding: 6px 10px;
     border-radius: 999px;
     border: 1.5px solid #F2D29A;
@@ -479,15 +485,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 
 <style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 0;
+    background: transparent;
+  }
   .portal-back-btn {
-    position: fixed;
-    left: 10px;
-    top: 10px;
-    z-index: 9999;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 11px;
+    gap: 5px;
+    padding: 5px 11px;
     border-radius: 999px;
     background: rgba(255,255,255,0.92);
     border: 1.5px solid #E5DDD0;
@@ -496,15 +506,14 @@
     font-family: Pretendard, sans-serif;
     font-size: 12.5px;
     font-weight: 800;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .portal-back-btn:hover { background: #FFF5EE; }
-  header, .topbar, .app > header { padding-left: 74px !important; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
 </style>
 </head>
 <body>
-<a class="portal-back-btn" href="../">← 포털</a>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
 <div class="app">
   <header>
     <div class="brand">
@@ -727,19 +736,35 @@
   function playGood() { playFile("good"); }
   function playBell() { playFile("bell"); }
   function playWrong() { playFile("wrong"); }
-  function speakWord(n) {
-    if (!soundOn) return;
+  function speakWord(n, onDone) {
+    if (!soundOn) {
+      if (onDone) setTimeout(onDone, 900);
+      return;
+    }
     const v = voices[n];
-    if (!v) return;
+    if (!v) {
+      if (onDone) setTimeout(onDone, 900);
+      return;
+    }
+    let finished = false;
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (onDone) onDone();
+    };
     try {
       if (curVoice) {
-        try { curVoice.pause(); curVoice.currentTime = 0; } catch {}
+        try { curVoice.onended = null; curVoice.pause(); curVoice.currentTime = 0; } catch {}
       }
       curVoice = v;
       v.currentTime = 0;
       v.volume = 1.0;
-      v.play().catch(() => {});
-    } catch {}
+      v.onended = () => setTimeout(finishOnce, 550);
+      v.play().catch(() => setTimeout(finishOnce, 1200));
+      setTimeout(finishOnce, 2200);
+    } catch {
+      setTimeout(finishOnce, 1200);
+    }
   }
 
   // Stars
@@ -817,7 +842,17 @@
     return c;
   }
 
-  function showS1(withSound = false) {
+  let s1AutoToken = 0;
+  function cancelS1Auto() {
+    s1AutoToken += 1;
+    if (curVoice) {
+      try { curVoice.onended = null; } catch {}
+    }
+  }
+
+  function showS1(withSound = false, autoAdvance = false) {
+    cancelS1Auto();
+    const myToken = s1AutoToken;
     const n = s1Seq[s1Idx];
     renderPaws(s1Grid, n);
     s1Word.textContent = WORDS[n];
@@ -827,7 +862,11 @@
     });
     pulse(s1Card, "pop");
     if (withSound) {
-      speakWord(n);
+      speakWord(n, autoAdvance ? () => {
+        if (myToken !== s1AutoToken) return;
+        s1Idx = (s1Idx + 1) % s1Seq.length;
+        showS1(false, false);
+      } : null);
     }
   }
 
@@ -841,7 +880,7 @@
     });
   });
 
-  s1Card.addEventListener("click", () => showS1(true));
+  s1Card.addEventListener("click", () => showS1(true, true));
   document.getElementById("s1PrevBtn").addEventListener("click", () => {
     s1Idx = (s1Idx - 1 + s1Seq.length) % s1Seq.length;
     showS1(false);

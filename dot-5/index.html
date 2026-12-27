@@ -449,15 +449,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 
 <style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 0;
+    background: transparent;
+  }
   .portal-back-btn {
-    position: fixed;
-    left: 10px;
-    top: 10px;
-    z-index: 9999;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 11px;
+    gap: 5px;
+    padding: 5px 11px;
     border-radius: 999px;
     background: rgba(255,255,255,0.92);
     border: 1.5px solid #E5DDD0;
@@ -466,15 +470,14 @@
     font-family: Pretendard, sans-serif;
     font-size: 12.5px;
     font-weight: 800;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .portal-back-btn:hover { background: #FFF5EE; }
-  header, .topbar, .app > header { padding-left: 74px !important; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
 </style>
 </head>
 <body>
-<a class="portal-back-btn" href="../">← 포털</a>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
 <div class="app">
   <header>
     <div class="brand">
