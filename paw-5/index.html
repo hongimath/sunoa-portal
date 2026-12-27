@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>1~5까지의 수 익히기</title>
+<style>
+  :root {
+    --bg: #FCF9F4;
+    --surface: #FFFFFF;
+    --ink: #24303C;
+    --muted: #6C7785;
+    --pink: #EC5D87;
+    --pink-soft: #FDEBF1;
+    --mint: #2DA87F;
+    --mint-soft: #E5F6EF;
+    --amber: #E8A644;
+    --amber-soft: #FFF5E1;
+    --border: #E8E1D6;
+    --shadow: 0 8px 24px rgba(36, 48, 60, 0.08);
+    --radius: 22px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EAE3D7 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 12px;
+    gap: 10px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-pill {
+    background: var(--pink);
+    color: #fff;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+  .brand-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 21px;
+    color: var(--ink);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-chip {
+    background: var(--amber-soft);
+    color: #9A5F08;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #F2D29A;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #F1ECE3;
+    padding: 4px;
+    border-radius: 16px;
+    flex-shrink: 0;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 15px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, transform 0.1s;
+    min-height: 44px;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 3px 10px rgba(36,48,60,0.08);
+  }
+  .tab.active[data-step="1"] { color: var(--pink); }
+  .tab.active[data-step="2"] { color: #C97A10; }
+  .tab.active[data-step="3"] { color: var(--mint); }
+  .tab:active { transform: scale(0.97); }
+
+  /* Panel container */
+  .panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel.active { display: flex; }
+
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .hint {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .seg {
+    display: inline-flex;
+    background: #EFE9DE;
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+  }
+
+  /* Main Stage */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* Big Paw Card */
+  .paw-card {
+    position: relative;
+    width: min(72vw, 310px);
+    height: min(72vw, 310px);
+    max-height: 44dvh;
+    max-width: 44dvh;
+    background: var(--surface);
+    border-radius: 28px;
+    border: 4px solid var(--pink);
+    box-shadow: var(--shadow);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .paw-card.mint { border-color: var(--mint); }
+  .paw-card.amber { border-color: var(--amber); }
+  .paw-card.sm {
+    width: min(40vw, 220px);
+    height: min(40vw, 220px);
+    max-height: 30dvh;
+    max-width: 30dvh;
+    border-width: 3.5px;
+    border-radius: 24px;
+  }
+  .paw-card:active { transform: scale(0.96); }
+  .paw-card.pop { animation: pop 0.34s ease; }
+  .paw-card.shake { animation: shake 0.32s ease; }
+  .paw-card.hidden-face {
+    background: linear-gradient(145deg, #FFF7E8, #FCE9F0);
+    border-color: var(--amber);
+  }
+  .paw-card.hidden-face .paw-grid { opacity: 0; pointer-events: none; }
+  .paw-card .qmark {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(56px, 14vw, 96px);
+    color: var(--amber);
+  }
+  .paw-card.hidden-face .qmark { display: grid; }
+
+  .paw-grid {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: opacity 0.12s ease;
+  }
+  .paw-dot {
+    position: absolute;
+    width: 27%;
+    height: 27%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+  }
+  .paw-dot svg { width: 100%; height: 100%; }
+
+  /* Label strip in Step 1 */
+  .learn-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 26px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  .learn-word {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(32px, 7.5vw, 48px);
+    color: var(--pink);
+  }
+  .learn-divider {
+    width: 2px;
+    height: 36px;
+    background: var(--border);
+  }
+  .learn-num {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(40px, 9vw, 56px);
+    color: var(--ink);
+  }
+
+  /* Bottom Controls */
+  .controls {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .num-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .num-btn {
+    border: 2.5px solid var(--border);
+    background: var(--surface);
+    border-radius: 18px;
+    min-height: 58px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(24px, 5.5vw, 32px);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 4px 0 #E5DDD0;
+    transition: transform 0.08s, box-shadow 0.08s, background 0.14s, border-color 0.14s;
+  }
+  .num-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #E5DDD0;
+  }
+  .num-btn.active {
+    background: var(--pink-soft);
+    border-color: var(--pink);
+    color: var(--pink);
+    box-shadow: 0 4px 0 #E6ABC0;
+  }
+  .num-btn.correct {
+    background: var(--mint-soft);
+    border-color: var(--mint);
+    color: var(--mint);
+    box-shadow: 0 4px 0 #9CD8C1;
+  }
+  .num-btn.wrong {
+    background: #FDECEC;
+    border-color: #DF5A5A;
+    color: #C93A3A;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    min-height: 50px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.08s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--pink); color: #fff; box-shadow: 0 4px 0 #C9446C; }
+  .btn-mint { background: var(--mint); color: #fff; box-shadow: 0 4px 0 #218261; }
+  .btn-soft { background: var(--surface); color: var(--ink); border: 2px solid var(--border); box-shadow: 0 4px 0 #E5DDD0; }
+
+  /* Step 2 Feedback */
+  .feedback {
+    min-height: 28px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 20px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: #D14A4A; }
+
+  /* Step 3 Matching Choices */
+  .plus-sign {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(32px, 7vw, 48px);
+    color: var(--mint);
+    flex-shrink: 0;
+  }
+  .eq-badge {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(24px, 5.5vw, 34px);
+    color: var(--pink);
+    background: var(--pink-soft);
+    border: 2.5px solid #F3BBD0;
+    border-radius: 16px;
+    padding: 6px 14px;
+    flex-shrink: 0;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .choice-card {
+    aspect-ratio: 1 / 1;
+    max-height: 112px;
+    margin: 0 auto;
+    width: 100%;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 4px 0 #E5DDD0;
+    transition: transform 0.08s, border-color 0.14s, background 0.14s;
+  }
+  .choice-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #E5DDD0; }
+  .choice-card.correct { background: var(--mint-soft); border-color: var(--mint); box-shadow: 0 4px 0 #9CD8C1; }
+  .choice-card.wrong { background: #FDECEC; border-color: #DF5A5A; animation: shake 0.3s ease; }
+
+  /* Step 3 Bell Mode */
+  .bell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .bell-btn {
+    width: min(56vw, 220px);
+    min-height: 66px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(180deg, #FFD366, #F1A92A);
+    color: #533200;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 26px;
+    box-shadow: 0 6px 0 #C47E0C, 0 10px 20px rgba(241,169,42,0.3);
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .bell-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #C47E0C;
+  }
+  .bell-btn.ring { animation: pop 0.28s ease; }
+
+  .sum-pill {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 18px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--muted);
+  }
+  .sum-pill.five {
+    background: var(--mint-soft);
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+
+  /* Wide screen layout (tablets & electronic whiteboard) */
+  @media (min-width: 780px) {
+    .app { padding: 18px 24px 20px; gap: 14px; }
+    .brand-title { font-size: 26px; }
+    .tab { font-size: 18px; padding: 12px 10px; }
+    .paw-card { width: 340px; height: 340px; max-width: none; max-height: 46dvh; }
+    .paw-card.sm { width: 250px; height: 250px; max-width: none; max-height: 36dvh; }
+    .num-btn { min-height: 70px; font-size: 34px; }
+    .choice-card { max-height: 150px; }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.09); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  .portal-back-btn {
+    position: fixed;
+    left: 10px;
+    top: 10px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    border: 1.5px solid #E5DDD0;
+    color: #2A241E;
+    text-decoration: none;
+    font-family: Pretendard, sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    backdrop-filter: blur(4px);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  header, .topbar, .app > header { padding-left: 74px !important; }
+</style>
+</head>
+<body>
+<a class="portal-back-btn" href="../">← 포털</a>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-1</span>
+      <span class="brand-title">1~5까지의 수 익히기</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-step="1" role="tab">1. 눈 익히기</button>
+    <button class="tab" data-step="2" role="tab">2. 수 맞히기</button>
+    <button class="tab" data-step="3" role="tab">3. 5 만들기</button>
+  </nav>
+
+  <!-- STEP 1: Learn dice-dot paw patterns 1..5 -->
+  <section class="panel active" id="panel-1">
+    <div class="subbar">
+      <span class="hint">카드를 눌러 소리·모양을 익혀요</span>
+      <div class="seg" id="s1OrderSeg">
+        <button data-order="seq" class="active">순서대로</button>
+        <button data-order="mix">섞어서</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="paw-card" id="s1Card" role="button" aria-label="발바닥 카드">
+        <div class="paw-grid" id="s1Grid"></div>
+      </div>
+      <div class="learn-label">
+        <span class="learn-word" id="s1Word">하나</span>
+        <span class="learn-divider"></span>
+        <span class="learn-num" id="s1Num">1</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="num-pad" id="s1Pad"></div>
+      <div class="action-row">
+        <button class="btn btn-soft" id="s1PrevBtn">◀ 이전</button>
+        <button class="btn btn-primary" id="s1NextBtn">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: Always-visible Paw Count Quiz -->
+  <section class="panel" id="panel-2">
+    <div class="subbar">
+      <span class="hint">발바닥 위치를 보고 수를 바로 맞혀요!</span>
+    </div>
+
+    <div class="stage">
+      <div class="paw-card amber" id="s2Card" role="button" aria-label="발바닥 문제 카드">
+        <div class="paw-grid" id="s2Grid"></div>
+      </div>
+      <div class="feedback" id="s2Feedback">그림 수를 맞춰 보세요!</div>
+    </div>
+
+    <div class="controls">
+      <div class="num-pad" id="s2Pad"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="s2NextBtn">다음 문제 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: Solo Halli Galli / Make 5 Matching -->
+  <section class="panel" id="panel-3">
+    <div class="subbar">
+      <span class="hint" id="s3Hint">합이 딱 5가 되는 짝을 골라요!</span>
+      <div class="seg" id="s3ModeSeg">
+        <button data-mode="match" class="active">짝 맞추기</button>
+        <button data-mode="bell">종 치기</button>
+      </div>
+    </div>
+
+    <!-- Match Mode -->
+    <div class="stage" id="s3MatchStage">
+      <div class="card-row">
+        <div class="paw-card sm" id="s3LeftCard">
+          <div class="paw-grid" id="s3LeftGrid"></div>
+        </div>
+        <span class="plus-sign">+</span>
+        <div class="paw-card sm mint hidden-face" id="s3RightSlot">
+          <div class="paw-grid" id="s3RightGrid"></div>
+          <span class="qmark" style="color: var(--mint);">?</span>
+        </div>
+      </div>
+      <div class="feedback" id="s3MatchFeedback">발바닥이 모두 5개가 되게 짝을 찾아요!</div>
+    </div>
+
+    <div class="controls" id="s3MatchControls">
+      <div class="choice-grid" id="s3Choices"></div>
+      <div class="action-row">
+        <button class="btn btn-mint" id="s3MatchNextBtn">새 문제 ▶</button>
+      </div>
+    </div>
+
+    <!-- Bell Mode (Solo Halli Galli) -->
+    <div class="stage" id="s3BellStage" style="display:none;">
+      <div class="card-row">
+        <div class="paw-card sm" id="s3BellA">
+          <div class="paw-grid" id="s3BellAGrid"></div>
+        </div>
+        <span class="plus-sign">+</span>
+        <div class="paw-card sm mint" id="s3BellB">
+          <div class="paw-grid" id="s3BellBGrid"></div>
+        </div>
+      </div>
+      <div class="feedback" id="s3BellFeedback">합이 딱 5가 되면 종을 띵!</div>
+      <div class="bell-wrap">
+        <button class="bell-btn" id="s3BellBtn">🔔 띵! (5다!)</button>
+      </div>
+    </div>
+
+    <div class="controls" id="s3BellControls" style="display:none;">
+      <div class="action-row">
+        <button class="btn btn-soft" id="s3BellToggleBtn">⏸ 멈추기</button>
+        <button class="btn btn-mint" id="s3BellFlipBtn">카드 넘기기 ▶</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // Exact dice-dot coordinates matching Sunoa 1-1 workbook page
+  const DOTS = {
+    1: [[50, 50]],
+    2: [[25, 25], [75, 75]],
+    3: [[23, 23], [50, 50], [77, 77]],
+    4: [[25, 25], [75, 25], [25, 75], [75, 75]],
+    5: [[24, 24], [76, 24], [50, 50], [24, 76], [76, 76]]
+  };
+  const WORDS = { 1: "하나", 2: "둘", 3: "셋", 4: "넷", 5: "다섯" };
+
+  // Cute cat paw print SVG (golden rim + soft pink pads)
+  function pawSVG() {
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <ellipse cx="22" cy="36" rx="11" ry="14" transform="rotate(-20 22 36)" fill="#F6D59D" stroke="#6E4E2E" stroke-width="4.5"/>
+      <ellipse cx="42" cy="21" rx="10.5" ry="13.5" transform="rotate(-7 42 21)" fill="#F6D59D" stroke="#6E4E2E" stroke-width="4.5"/>
+      <ellipse cx="62" cy="21" rx="10.5" ry="13.5" transform="rotate(7 62 21)" fill="#F6D59D" stroke="#6E4E2E" stroke-width="4.5"/>
+      <ellipse cx="81" cy="37" rx="11" ry="14" transform="rotate(20 81 37)" fill="#F6D59D" stroke="#6E4E2E" stroke-width="4.5"/>
+      <path d="M24 66 C24 47, 76 47, 76 66 C76 80, 64 87, 50 84 C36 87, 24 80, 24 66 Z" fill="#F6D59D" stroke="#6E4E2E" stroke-width="4.5"/>
+      <ellipse cx="22" cy="37" rx="5.5" ry="7.2" transform="rotate(-20 22 37)" fill="#F39BB3"/>
+      <ellipse cx="42" cy="22" rx="5" ry="6.8" transform="rotate(-7 42 22)" fill="#F39BB3"/>
+      <ellipse cx="62" cy="22" rx="5" ry="6.8" transform="rotate(7 62 22)" fill="#F39BB3"/>
+      <ellipse cx="81" cy="38" rx="5.5" ry="7.2" transform="rotate(20 81 38)" fill="#F39BB3"/>
+      <path d="M35 66 C35 55, 65 55, 65 66 C65 75, 58 78, 50 76 C42 78, 35 75, 35 66 Z" fill="#F39BB3"/>
+    </svg>`;
+  }
+
+  function renderPaws(el, n) {
+    const pts = DOTS[n] || [];
+    el.innerHTML = pts.map(([x, y]) =>
+      `<div class="paw-dot" style="left:${x}%;top:${y}%;">${pawSVG()}</div>`
+    ).join("");
+  }
+
+  // Safe localStorage helpers
+  function loadNum(k, def = 0) {
+    try { const v = Number(localStorage.getItem(k)); return Number.isFinite(v) ? v : def; } catch { return def; }
+  }
+  function saveKey(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch {}
+  }
+
+  // Real embedded audio files (works reliably inside Android/iOS WebView)
+  const sounds = {
+    tap: new Audio("snd_tap.mp3"),
+    good: new Audio("snd_good.mp3"),
+    bell: new Audio("snd_bell.mp3"),
+    wrong: new Audio("snd_wrong.mp3"),
+  };
+  const voices = {
+    1: new Audio("voice_1.mp3"),
+    2: new Audio("voice_2.mp3"),
+    3: new Audio("voice_3.mp3"),
+    4: new Audio("voice_4.mp3"),
+    5: new Audio("voice_5.mp3"),
+  };
+  Object.values(sounds).forEach(a => { a.preload = "auto"; });
+  Object.values(voices).forEach(a => { a.preload = "auto"; });
+  let curVoice = null;
+
+  function playFile(name) {
+    if (!soundOn) return;
+    const base = sounds[name];
+    if (!base) return;
+    try {
+      const a = base.cloneNode();
+      a.volume = name === "tap" ? 0.65 : 0.9;
+      a.play().catch(() => {
+        try { base.currentTime = 0; base.play().catch(() => {}); } catch {}
+      });
+    } catch {
+      try { base.currentTime = 0; base.play().catch(() => {}); } catch {}
+    }
+  }
+
+  let soundOn = true;
+  try {
+    const saved = localStorage.getItem("sn_paw_sound");
+    if (saved === "0") soundOn = false;
+  } catch {}
+  const soundBtn = document.getElementById("soundBtn");
+  function updateSoundUI() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+  updateSoundUI();
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    saveKey("sn_paw_sound", soundOn ? "1" : "0");
+    updateSoundUI();
+    if (soundOn) playFile("tap");
+  });
+
+  function beep() { playFile("tap"); }
+  function playGood() { playFile("good"); }
+  function playBell() { playFile("bell"); }
+  function playWrong() { playFile("wrong"); }
+  function speakWord(n) {
+    if (!soundOn) return;
+    const v = voices[n];
+    if (!v) return;
+    try {
+      if (curVoice) {
+        try { curVoice.pause(); curVoice.currentTime = 0; } catch {}
+      }
+      curVoice = v;
+      v.currentTime = 0;
+      v.volume = 1.0;
+      v.play().catch(() => {});
+    } catch {}
+  }
+
+  // Stars
+  let stars = loadNum("sn_paw_stars", 0);
+  const starChip = document.getElementById("starChip");
+  function addStar(delta = 1) {
+    stars += delta;
+    saveKey("sn_paw_stars", stars);
+    starChip.textContent = `⭐ ${stars}`;
+  }
+  starChip.textContent = `⭐ ${stars}`;
+
+  // Tab switching
+  const tabs = document.querySelectorAll(".tab");
+  const panels = {
+    1: document.getElementById("panel-1"),
+    2: document.getElementById("panel-2"),
+    3: document.getElementById("panel-3"),
+  };
+  let curStep = 1;
+  tabs.forEach(t => {
+    t.addEventListener("click", () => {
+      const s = Number(t.dataset.step);
+      curStep = s;
+      tabs.forEach(x => x.classList.toggle("active", x === t));
+      Object.entries(panels).forEach(([k, p]) => p.classList.toggle("active", Number(k) === s));
+      if (s === 2) startFlashRound();
+      if (s === 3) {
+        if (s3Mode === "match") nextMatchRound();
+        else startBellAuto();
+      } else {
+        stopBellAuto();
+      }
+      beep(500 + s * 60, 0.06);
+    });
+  });
+
+  function pulse(el, cls = "pop") {
+    el.classList.remove("pop", "shake");
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  // ==========================================================
+  // STEP 1: Eye Learning
+  // ==========================================================
+  let s1Order = "seq";
+  let s1Idx = 0;
+  let s1Seq = [1, 2, 3, 4, 5];
+  const s1Card = document.getElementById("s1Card");
+  const s1Grid = document.getElementById("s1Grid");
+  const s1Word = document.getElementById("s1Word");
+  const s1Num = document.getElementById("s1Num");
+  const s1Pad = document.getElementById("s1Pad");
+
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement("button");
+    b.className = "num-btn";
+    b.textContent = i;
+    b.dataset.n = i;
+    b.addEventListener("click", () => {
+      const idx = s1Seq.indexOf(i);
+      s1Idx = idx >= 0 ? idx : 0;
+      showS1(false);
+    });
+    s1Pad.appendChild(b);
+  }
+
+  function shuffleArr(a) {
+    const c = a.slice();
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  function showS1(withSound = false) {
+    const n = s1Seq[s1Idx];
+    renderPaws(s1Grid, n);
+    s1Word.textContent = WORDS[n];
+    s1Num.textContent = n;
+    s1Pad.querySelectorAll(".num-btn").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.n) === n);
+    });
+    pulse(s1Card, "pop");
+    if (withSound) {
+      speakWord(n);
+    }
+  }
+
+  document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      s1Order = btn.dataset.order;
+      document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === btn));
+      s1Seq = s1Order === "seq" ? [1, 2, 3, 4, 5] : shuffleArr([1, 2, 3, 4, 5]);
+      s1Idx = 0;
+      showS1(false);
+    });
+  });
+
+  s1Card.addEventListener("click", () => showS1(true));
+  document.getElementById("s1PrevBtn").addEventListener("click", () => {
+    s1Idx = (s1Idx - 1 + s1Seq.length) % s1Seq.length;
+    showS1(false);
+  });
+  document.getElementById("s1NextBtn").addEventListener("click", () => {
+    s1Idx = (s1Idx + 1) % s1Seq.length;
+    showS1(false);
+  });
+
+  showS1(false);
+
+  // ==========================================================
+  // STEP 2: Always-visible Paw Count Quiz
+  // ==========================================================
+  let s2Answer = 1;
+  let s2Locked = false;
+  const s2Card = document.getElementById("s2Card");
+  const s2Grid = document.getElementById("s2Grid");
+  const s2Feedback = document.getElementById("s2Feedback");
+  const s2Pad = document.getElementById("s2Pad");
+
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement("button");
+    b.className = "num-btn";
+    b.textContent = i;
+    b.dataset.n = i;
+    b.addEventListener("click", () => handleS2Guess(i, b));
+    s2Pad.appendChild(b);
+  }
+
+  function clearS2Buttons() {
+    s2Pad.querySelectorAll(".num-btn").forEach(b => b.classList.remove("correct", "wrong", "active"));
+  }
+
+  function startFlashRound(keepSame = false) {
+    s2Locked = false;
+    clearS2Buttons();
+    if (!keepSame) {
+      let next = s2Answer;
+      while (next === s2Answer) next = 1 + Math.floor(Math.random() * 5);
+      s2Answer = next;
+    }
+    renderPaws(s2Grid, s2Answer);
+    pulse(s2Card, "pop");
+    s2Feedback.className = "feedback";
+    s2Feedback.textContent = "그림 수를 맞춰 보세요!";
+    beep();
+  }
+
+  function handleS2Guess(n, btn) {
+    if (s2Locked) return;
+    if (n === s2Answer) {
+      s2Locked = true;
+      btn.classList.add("correct");
+      s2Feedback.className = "feedback ok";
+      s2Feedback.textContent = `정답! ${WORDS[n]}(${n}) 맞아요! ⭐`;
+      playGood();
+      addStar(1);
+      setTimeout(() => { if (curStep === 2) startFlashRound(); }, 950);
+    } else {
+      btn.classList.add("wrong");
+      s2Feedback.className = "feedback no";
+      s2Feedback.textContent = "그림을 다시 보고 눌러 볼까요?";
+      pulse(s2Card, "shake");
+      playWrong();
+      setTimeout(() => { btn.classList.remove("wrong"); }, 450);
+    }
+  }
+
+  s2Card.addEventListener("click", () => {
+    pulse(s2Card, "pop");
+    beep();
+  });
+  document.getElementById("s2NextBtn").addEventListener("click", () => startFlashRound());
+
+  // ==========================================================
+  // STEP 3: Solo Make-5 (Match Mode & Bell Mode)
+  // ==========================================================
+  let s3Mode = "match";
+  const s3Hint = document.getElementById("s3Hint");
+  const s3MatchStage = document.getElementById("s3MatchStage");
+  const s3MatchControls = document.getElementById("s3MatchControls");
+  const s3BellStage = document.getElementById("s3BellStage");
+  const s3BellControls = document.getElementById("s3BellControls");
+
+  document.getElementById("s3ModeSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      s3Mode = btn.dataset.mode;
+      document.getElementById("s3ModeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === btn));
+      const isMatch = s3Mode === "match";
+      s3MatchStage.style.display = isMatch ? "flex" : "none";
+      s3MatchControls.style.display = isMatch ? "flex" : "none";
+      s3BellStage.style.display = isMatch ? "none" : "flex";
+      s3BellControls.style.display = isMatch ? "none" : "flex";
+      s3Hint.textContent = isMatch ? "합이 딱 5가 되는 짝을 골라요!" : "카드 합이 딱 5가 되면 종을 띵!";
+      if (isMatch) {
+        stopBellAuto();
+        nextMatchRound();
+      } else {
+        nextBellCards();
+        startBellAuto();
+      }
+    });
+  });
+
+  // Match Mode
+  let s3Left = 2;
+  let s3MatchLocked = false;
+  const s3LeftCard = document.getElementById("s3LeftCard");
+  const s3LeftGrid = document.getElementById("s3LeftGrid");
+  const s3RightSlot = document.getElementById("s3RightSlot");
+  const s3RightGrid = document.getElementById("s3RightGrid");
+  const s3Choices = document.getElementById("s3Choices");
+  const s3MatchFeedback = document.getElementById("s3MatchFeedback");
+
+  function nextMatchRound() {
+    s3MatchLocked = false;
+    let next = s3Left;
+    while (next === s3Left) next = 1 + Math.floor(Math.random() * 4);
+    s3Left = next;
+    const need = 5 - s3Left;
+
+    renderPaws(s3LeftGrid, s3Left);
+    s3RightSlot.classList.add("hidden-face");
+    s3RightGrid.innerHTML = "";
+    s3MatchFeedback.className = "feedback";
+    s3MatchFeedback.textContent = `${s3Left}에 몇을 더하면 5가 될까요?`;
+
+    const opts = shuffleArr([1, 2, 3, 4]);
+    s3Choices.innerHTML = "";
+    opts.forEach(val => {
+      const c = document.createElement("button");
+      c.className = "choice-card";
+      c.setAttribute("aria-label", `발바닥 ${val}개`);
+      c.innerHTML = `<div class="paw-grid"></div>`;
+      renderPaws(c.querySelector(".paw-grid"), val);
+      c.addEventListener("click", () => {
+        if (s3MatchLocked) return;
+        if (val === need) {
+          s3MatchLocked = true;
+          c.classList.add("correct");
+          s3RightSlot.classList.remove("hidden-face");
+          renderPaws(s3RightGrid, need);
+          pulse(s3RightSlot, "pop");
+          s3MatchFeedback.className = "feedback ok";
+          s3MatchFeedback.textContent = `딩동댕! ${s3Left} + ${need} = 5 ⭐`;
+          playGood();
+          addStar(1);
+          setTimeout(() => { if (curStep === 3 && s3Mode === "match") nextMatchRound(); }, 1050);
+        } else {
+          c.classList.add("wrong");
+          s3MatchFeedback.className = "feedback no";
+          s3MatchFeedback.textContent = `${s3Left} + ${val} = ${s3Left + val}이에요. 딱 5를 찾아요!`;
+          playWrong();
+          setTimeout(() => c.classList.remove("wrong"), 380);
+        }
+      });
+      s3Choices.appendChild(c);
+    });
+    pulse(s3LeftCard, "pop");
+  }
+  document.getElementById("s3MatchNextBtn").addEventListener("click", nextMatchRound);
+
+  // Bell Mode (Solo Halli Galli)
+  let bA = 1, bB = 4;
+  let bellTimer = null;
+  let bellPaused = false;
+  let bellAnswered = false;
+  let nonFiveStreak = 0;
+  const s3BellAGrid = document.getElementById("s3BellAGrid");
+  const s3BellBGrid = document.getElementById("s3BellBGrid");
+  const s3BellA = document.getElementById("s3BellA");
+  const s3BellB = document.getElementById("s3BellB");
+  const s3BellFeedback = document.getElementById("s3BellFeedback");
+  const s3BellBtn = document.getElementById("s3BellBtn");
+  const s3BellToggleBtn = document.getElementById("s3BellToggleBtn");
+
+  const BELL_INTERVAL = 3200;
+
+  function scheduleNextBell() {
+    stopBellAuto();
+    if (bellPaused || curStep !== 3 || s3Mode !== "bell") return;
+    bellTimer = setTimeout(() => {
+      if (!bellPaused && curStep === 3 && s3Mode === "bell") {
+        nextBellCards();
+      }
+    }, BELL_INTERVAL);
+  }
+
+  function nextBellCards() {
+    bellAnswered = false;
+    // Guarantee fun pacing: ~58% chance of 5, never more than 2 misses in a row
+    if (nonFiveStreak >= 2 || Math.random() < 0.58) {
+      bA = 1 + Math.floor(Math.random() * 4);
+      bB = 5 - bA;
+      nonFiveStreak = 0;
+    } else {
+      do {
+        bA = 1 + Math.floor(Math.random() * 4);
+        bB = 1 + Math.floor(Math.random() * 4);
+      } while (bA + bB === 5);
+      nonFiveStreak += 1;
+    }
+    renderPaws(s3BellAGrid, bA);
+    renderPaws(s3BellBGrid, bB);
+    pulse(s3BellA, "pop");
+    pulse(s3BellB, "pop");
+    s3BellFeedback.className = "feedback";
+    s3BellFeedback.textContent = "합이 딱 5가 되면 종을 띵!";
+    beep();
+    scheduleNextBell();
+  }
+
+  function startBellAuto() {
+    stopBellAuto();
+    bellPaused = false;
+    s3BellToggleBtn.textContent = "⏸ 멈추기";
+    scheduleNextBell();
+  }
+  function stopBellAuto() {
+    if (bellTimer) { clearTimeout(bellTimer); bellTimer = null; }
+  }
+
+  s3BellBtn.addEventListener("click", () => {
+    pulse(s3BellBtn, "ring");
+    if (bellAnswered) return;
+    const sum = bA + bB;
+    if (sum === 5) {
+      bellAnswered = true;
+      stopBellAuto();
+      s3BellFeedback.className = "feedback ok";
+      s3BellFeedback.textContent = `딩동댕! ${bA} + ${bB} = 5 정답! ⭐`;
+      playGood();
+      addStar(1);
+      bellTimer = setTimeout(() => {
+        if (!bellPaused && curStep === 3 && s3Mode === "bell") nextBellCards();
+      }, 1200);
+    } else {
+      s3BellFeedback.className = "feedback no";
+      s3BellFeedback.textContent = `앗! ${bA} + ${bB} = ${sum}이에요. 딱 5일 때 쳐요!`;
+      playWrong();
+      pulse(s3BellA, "shake");
+      pulse(s3BellB, "shake");
+    }
+  });
+
+  s3BellToggleBtn.addEventListener("click", () => {
+    bellPaused = !bellPaused;
+    s3BellToggleBtn.textContent = bellPaused ? "▶ 다시 시작" : "⏸ 멈추기";
+    if (bellPaused) stopBellAuto();
+    else scheduleNextBell();
+  });
+  document.getElementById("s3BellFlipBtn").addEventListener("click", () => nextBellCards());
+})();
+</script>
+</body>
+</html>

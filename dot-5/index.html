@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>5보수 (점활동)</title>
+<style>
+  :root {
+    --bg: #FCF9F4;
+    --surface: #FFFFFF;
+    --ink: #24303C;
+    --muted: #6C7785;
+    --pink: #EC5D87;
+    --pink-bg: #FDEEF3;
+    --blue: #2DA3E0;
+    --blue-bg: #EAF6FD;
+    --mint: #2DA87F;
+    --mint-soft: #E5F6EF;
+    --red: #E52222;
+    --dot-off: #D9DFE8;
+    --border: #E8E1D6;
+    --shadow: 0 8px 24px rgba(36, 48, 60, 0.07);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EAE3D7 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1; min-height: 0;
+    width: 100%; max-width: 980px;
+    margin: 0 auto;
+    display: flex; flex-direction: column;
+    padding: 12px 14px; gap: 10px;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-pill {
+    background: var(--pink); color: #fff;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 14px; padding: 4px 10px; border-radius: 999px;
+  }
+  .brand-title { font-family: Jua, Pretendard, sans-serif; font-size: 20px; }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .score-chip {
+    background: #FFF5E1; color: #9A5F08;
+    font-weight: 700; font-size: 13px;
+    padding: 6px 10px; border-radius: 999px;
+    border: 1.5px solid #F2D29A;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 18px; display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Tabs */
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 6px; background: #F1ECE3; padding: 4px;
+    border-radius: 16px; flex-shrink: 0;
+  }
+  .tab {
+    border: none; background: transparent; border-radius: 12px;
+    padding: 10px 4px; min-height: 44px;
+    font-family: Jua, Pretendard, sans-serif; font-size: 14px;
+    color: var(--muted); cursor: pointer;
+  }
+  .tab.active {
+    background: var(--surface); color: var(--pink);
+    box-shadow: 0 3px 10px rgba(36,48,60,0.08);
+  }
+  .tab.active[data-mode="game"] { color: var(--mint); }
+  .tab.active[data-mode="all"] { color: var(--blue); }
+
+  .panel { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 10px; }
+  .panel.active { display: flex; }
+
+  .subbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-shrink: 0;
+  }
+  .hint { font-size: 14px; color: var(--muted); font-weight: 600; }
+
+  .seg {
+    display: inline-flex; background: #EFE9DE; border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; min-height: 30px;
+  }
+  .seg button.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+  }
+
+  /* Step 1 Single Number Pills */
+  .num-pills {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 6px; flex-shrink: 0;
+  }
+  .num-pill {
+    border: 2px solid var(--border); background: var(--surface);
+    border-radius: 14px; min-height: 44px;
+    font-family: Jua, Pretendard, sans-serif; font-size: 20px;
+    color: var(--muted); cursor: pointer; position: relative;
+  }
+  .num-pill.active { background: var(--pink-bg); border-color: var(--pink); color: var(--pink); }
+  .num-pill.done::after {
+    content: "✓"; position: absolute; top: -6px; right: -4px;
+    background: var(--mint); color: #fff; font-size: 10px;
+    width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+
+  /* Stages */
+  .stage {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+  }
+
+  .single-banner {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 3.5px solid var(--pink);
+    border-radius: 22px;
+    padding: 8px 28px;
+    box-shadow: var(--shadow);
+  }
+  .single-word { font-family: Jua, Pretendard, sans-serif; font-size: clamp(28px, 6.5vw, 40px); color: var(--pink); }
+  .single-div { width: 2px; height: 30px; background: var(--border); }
+  .single-num { font-family: Jua, Pretendard, sans-serif; font-size: clamp(36px, 8.5vw, 52px); color: var(--ink); }
+
+  .big-dot-frame {
+    width: min(58vw, 240px);
+    height: min(76vw, 316px);
+    max-height: 44dvh;
+    background: var(--surface);
+    border: 4px solid var(--pink);
+    border-radius: 28px;
+    position: relative;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, transform 0.12s;
+  }
+  .big-dot-frame.ok { border-color: var(--mint); }
+  .big-dot-frame.shake { animation: shake 0.3s ease; border-color: #D94848; }
+
+  .big-dot-btn {
+    position: absolute;
+    width: 30%; height: 22%;
+    transform: translate(-50%, -50%);
+    border: none; background: transparent; padding: 0;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .big-dot-circle {
+    width: clamp(44px, 11vw, 58px);
+    height: clamp(44px, 11vw, 58px);
+    border-radius: 50%;
+    background: var(--dot-off);
+    transition: background 0.12s, transform 0.12s;
+  }
+  .big-dot-btn:active .big-dot-circle { transform: scale(0.86); }
+  .big-dot-btn.on .big-dot-circle { background: var(--red); transform: scale(1.06); }
+
+  .count-tag {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 16px; color: var(--muted);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 999px; padding: 2px 12px;
+  }
+  .count-tag.ok { color: var(--mint); border-color: var(--mint); background: var(--mint-soft); }
+
+  /* Step 2: Dot Make-5 Game Cards */
+  .card-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; width: 100%; max-width: 720px;
+  }
+  .game-card {
+    position: relative;
+    width: clamp(128px, 37vw, 200px);
+    height: clamp(168px, 49vw, 260px);
+    max-height: 36dvh;
+    background: var(--surface);
+    border: 4px solid var(--pink);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+  .game-card.mint { border-color: var(--mint); }
+  .game-card.hidden-face {
+    background: linear-gradient(145deg, #FFF7E8, #FCE9F0);
+    border-color: var(--mint);
+  }
+  .game-card .qmark {
+    display: none; position: absolute; inset: 0;
+    place-items: center;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(54px, 13vw, 88px);
+    color: var(--mint);
+  }
+  .game-card.hidden-face .qmark { display: grid; }
+  .game-card.pop { animation: pop 0.3s ease; }
+  .game-card.shake { animation: shake 0.3s ease; border-color: #D94848; }
+
+  .gdot {
+    position: absolute;
+    width: 24%; height: 18%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--dot-off);
+  }
+  .gdot.on { background: var(--red); }
+
+  .plus-sign {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(32px, 7.5vw, 48px);
+    color: var(--mint); flex-shrink: 0;
+  }
+
+  .choice-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .choice-card {
+    aspect-ratio: 0.78 / 1;
+    max-height: 120px; width: 100%; margin: 0 auto;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 18px;
+    position: relative; cursor: pointer;
+    box-shadow: 0 4px 0 #E5DDD0;
+    transition: transform 0.08s, border-color 0.14s, background 0.14s;
+  }
+  .choice-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #E5DDD0; }
+  .choice-card.correct { background: var(--mint-soft); border-color: var(--mint); box-shadow: 0 4px 0 #9CD8C1; }
+  .choice-card.wrong { background: #FDECEC; border-color: #DF5A5A; animation: shake 0.3s ease; }
+
+  .bell-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  .bell-btn {
+    width: min(58vw, 230px); min-height: 66px;
+    border-radius: 999px; border: none;
+    background: linear-gradient(180deg, #FFD366, #F1A92A);
+    color: #533200;
+    font-family: Jua, Pretendard, sans-serif; font-size: 26px;
+    box-shadow: 0 6px 0 #C47E0C, 0 10px 20px rgba(241,169,42,0.3);
+    cursor: pointer;
+  }
+  .bell-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #C47E0C; }
+  .bell-btn.ring { animation: pop 0.28s ease; }
+
+  .feedback {
+    min-height: 28px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 19px; text-align: center;
+  }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: #D14A4A; }
+
+  .controls { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+  .action-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; border: none; border-radius: 16px; min-height: 50px;
+    font-family: Jua, Pretendard, sans-serif; font-size: 17px; cursor: pointer;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--pink); color: #fff; box-shadow: 0 4px 0 #C9446C; }
+  .btn-mint { background: var(--mint); color: #fff; box-shadow: 0 4px 0 #218261; }
+  .btn-soft { background: var(--surface); color: var(--ink); border: 2px solid var(--border); box-shadow: 0 4px 0 #E5DDD0; }
+
+  /* Step 3: All 6 Equations Workbook View */
+  .all-list {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-rows: repeat(6, 1fr); gap: 7px;
+  }
+  .mini-row {
+    display: grid; grid-template-columns: 32% 1fr;
+    border-radius: 16px; overflow: hidden;
+    border: 2.5px solid var(--pink); background: var(--pink-bg);
+  }
+  .mini-row.blue { border-color: var(--blue); background: var(--blue-bg); }
+  .mini-eq {
+    background: var(--surface); display: grid; place-items: center;
+    font-family: Jua, Pretendard, sans-serif; font-size: clamp(18px, 4.4vw, 28px);
+    border-right: 2.5px solid var(--pink);
+  }
+  .mini-row.blue .mini-eq { border-right-color: var(--blue); }
+  .mini-frames {
+    display: flex; align-items: center; justify-content: center; gap: clamp(6px, 2vw, 18px);
+    padding: 4px 8px;
+  }
+  .mini-card {
+    height: 86%; aspect-ratio: 0.72 / 1;
+    background: var(--surface); border: 2px solid var(--pink);
+    border-radius: 9px; position: relative;
+  }
+  .mini-row.blue .mini-card { border-color: var(--blue); }
+  .mini-dot {
+    position: absolute; width: 22%; height: 16%;
+    border-radius: 50%; transform: translate(-50%, -50%);
+    background: var(--dot-off);
+  }
+  .mini-dot.on-red { background: var(--red); }
+  .mini-op { font-family: Jua, Pretendard, sans-serif; font-size: clamp(16px, 4vw, 24px); }
+
+  /* Step 3: Fill-the-Blank Equation -> Dot Equation Reveal */
+  .blank-eq {
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(8px, 2.5vw, 16px);
+    background: var(--surface);
+    border: 4px solid var(--blue);
+    border-radius: 26px;
+    padding: 16px clamp(16px, 5vw, 34px);
+    box-shadow: var(--shadow);
+  }
+  .beq-num, .beq-op {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(36px, 9vw, 56px);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .beq-op { color: var(--blue); }
+  .beq-box {
+    width: clamp(54px, 14vw, 76px);
+    height: clamp(54px, 14vw, 76px);
+    border-radius: 16px;
+    border: 3.5px dashed var(--blue);
+    background: var(--blue-bg);
+    color: var(--blue);
+    display: grid; place-items: center;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(34px, 8.5vw, 52px);
+    transition: all 0.2s;
+  }
+  .beq-box.filled {
+    border-style: solid;
+    border-color: var(--mint);
+    background: var(--mint-soft);
+    color: var(--mint);
+    animation: pop 0.3s ease;
+  }
+
+  .reveal-wrap {
+    width: 100%; max-width: 560px;
+    min-height: clamp(118px, 24vw, 152px);
+    border-radius: 22px;
+    border: 3px dashed var(--border);
+    background: rgba(255,255,255,0.65);
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(8px, 2.5vw, 16px);
+    padding: 12px 14px;
+    transition: all 0.22s;
+  }
+  .reveal-wrap.shown {
+    border-style: solid;
+    border-color: var(--mint);
+    background: var(--mint-soft);
+    box-shadow: var(--shadow);
+    animation: pop 0.32s ease;
+  }
+  .reveal-placeholder {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 16px; color: var(--muted); text-align: center;
+  }
+  .rev-card {
+    width: clamp(66px, 19vw, 96px);
+    height: clamp(88px, 25vw, 126px);
+    background: var(--surface);
+    border: 3px solid var(--blue);
+    border-radius: 16px;
+    position: relative;
+  }
+  .rev-card.blank-side { border-color: var(--mint); }
+  .rev-op {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(22px, 5.5vw, 34px);
+    color: var(--ink);
+  }
+  .rev-dot {
+    position: absolute;
+    width: 24%; height: 18%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--dot-off);
+  }
+  .rev-dot.on { background: var(--red); }
+
+  .num-pad {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .pad-btn {
+    border: 3px solid var(--border);
+    background: var(--surface);
+    border-radius: 16px;
+    min-height: 58px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: clamp(24px, 6vw, 34px);
+    color: var(--ink);
+    box-shadow: 0 4px 0 #E5DDD0;
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.14s, background 0.14s;
+  }
+  .pad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #E5DDD0; }
+  .pad-btn.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); box-shadow: 0 4px 0 #9CD8C1; }
+  .pad-btn.wrong { background: #FDECEC; border-color: #DF5A5A; color: #C93A3A; animation: shake 0.3s ease; }
+
+  @media (min-width: 760px) {
+    .app { padding: 18px 24px; gap: 12px; }
+    .brand-title { font-size: 25px; }
+    .tab { font-size: 17px; }
+    .big-dot-frame { width: 260px; height: 344px; }
+    .big-dot-circle { width: 62px; height: 62px; }
+    .game-card { width: 220px; height: 286px; }
+    .choice-card { max-height: 155px; }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  .portal-back-btn {
+    position: fixed;
+    left: 10px;
+    top: 10px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    border: 1.5px solid #E5DDD0;
+    color: #2A241E;
+    text-decoration: none;
+    font-family: Pretendard, sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    backdrop-filter: blur(4px);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  header, .topbar, .app > header { padding-left: 74px !important; }
+</style>
+</head>
+<body>
+<a class="portal-back-btn" href="../">← 포털</a>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-1</span>
+      <span class="brand-title">5보수 (점활동)</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-mode="single">1. 점으로 표현</button>
+    <button class="tab" data-mode="game">2. 점 5 만들기</button>
+    <button class="tab" data-mode="all">3. 빈칸 채우기</button>
+  </nav>
+
+  <!-- STEP 1: Represent 1..5 directly on the 5-dot frame -->
+  <section class="panel active" id="panel-single">
+    <div class="subbar">
+      <span class="hint">1~5를 주사위 위치로 직접 찍어 봐요!</span>
+      <div class="seg" id="s1OrderSeg">
+        <button data-order="seq" class="active">순서대로</button>
+        <button data-order="mix">섞어서</button>
+      </div>
+    </div>
+
+    <div class="num-pills" id="s1Pills"></div>
+
+    <div class="stage">
+      <div class="single-banner">
+        <span class="single-word" id="s1Word">하나</span>
+        <span class="single-div"></span>
+        <span class="single-num" id="s1Num">1</span>
+      </div>
+
+      <div class="big-dot-frame" id="s1Frame"></div>
+      <div class="count-tag" id="s1Cnt">0개</div>
+      <div class="feedback" id="s1Feedback">회색 점을 눌러 수만큼 빨간 점을 찍어 주세요!</div>
+    </div>
+
+    <div class="controls">
+      <div class="action-row">
+        <button class="btn btn-soft" id="s1ClearBtn">지우기</button>
+        <button class="btn btn-soft" id="s1HintBtn">힌트 보기</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-soft" id="s1PrevBtn">◀ 이전</button>
+        <button class="btn btn-primary" id="s1NextBtn">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: Dot Make-5 Game (Match + Bell) -->
+  <section class="panel" id="panel-game">
+    <div class="subbar">
+      <span class="hint" id="gHint">합이 딱 5가 되는 점 카드를 골라요!</span>
+      <div class="seg" id="gModeSeg">
+        <button data-gmode="match" class="active">짝 맞추기</button>
+        <button data-gmode="bell">종 치기</button>
+      </div>
+    </div>
+
+    <!-- Match Mode -->
+    <div class="stage" id="gMatchStage">
+      <div class="card-row">
+        <div class="game-card" id="gLeftCard"></div>
+        <span class="plus-sign">+</span>
+        <div class="game-card mint hidden-face" id="gRightSlot">
+          <div class="g-inner" id="gRightInner"></div>
+          <span class="qmark">?</span>
+        </div>
+      </div>
+      <div class="feedback" id="gMatchFeedback">점이 모두 5개가 되게 짝을 찾아요!</div>
+    </div>
+
+    <div class="controls" id="gMatchControls">
+      <div class="choice-grid" id="gChoices"></div>
+      <div class="action-row">
+        <button class="btn btn-mint" id="gMatchNextBtn">새 문제 ▶</button>
+      </div>
+    </div>
+
+    <!-- Bell Mode (Solo Halli Galli with Dots) -->
+    <div class="stage" id="gBellStage" style="display:none;">
+      <div class="card-row">
+        <div class="game-card" id="gBellA"></div>
+        <span class="plus-sign">+</span>
+        <div class="game-card mint" id="gBellB"></div>
+      </div>
+      <div class="feedback" id="gBellFeedback">합이 딱 5가 되면 종을 띵!</div>
+      <div class="bell-wrap">
+        <button class="bell-btn" id="gBellBtn">🔔 띵! (5다!)</button>
+      </div>
+    </div>
+
+    <div class="controls" id="gBellControls" style="display:none;">
+      <div class="action-row">
+        <button class="btn btn-soft" id="gBellToggleBtn">⏸ 멈추기</button>
+        <button class="btn btn-mint" id="gBellFlipBtn">카드 넘기기 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: Fill-the-Blank Equation -> Reveal Dot Equation -->
+  <section class="panel" id="panel-all">
+    <div class="subbar">
+      <span class="hint">5를 만드는 빈칸 수를 고르면 점 식이 짠!</span>
+      <div class="seg" id="bModeSeg">
+        <button data-bmode="second" class="active">뒤에 빈칸</button>
+        <button data-bmode="mix">섞어서</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="blank-eq" id="bEqBox"></div>
+      <div class="reveal-wrap" id="bReveal">
+        <span class="reveal-placeholder">아래에서 알맞은 수를 고르면<br/>점으로 식을 확인해 볼 수 있어요!</span>
+      </div>
+      <div class="feedback" id="bFeedback">□ 안에 어떤 수가 들어가면 5가 될까요?</div>
+    </div>
+
+    <div class="controls">
+      <div class="num-pad" id="bPad"></div>
+      <div class="action-row">
+        <button class="btn btn-mint" id="bNextBtn">다음 문제 ▶</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const POS = [
+    [26, 18], // 0: top-left
+    [74, 18], // 1: top-right
+    [50, 50], // 2: center
+    [26, 82], // 3: bottom-left
+    [74, 82], // 4: bottom-right
+  ];
+
+  const PATTERN = {
+    0: [],
+    1: [2],
+    2: [0, 4],
+    3: [0, 2, 4],
+    4: [0, 1, 3, 4],
+    5: [0, 1, 2, 3, 4],
+  };
+
+  // Exact position rules: 1=center, 2=either diagonal, 3=either diagonal+center, 4=4 corners, 5=all 5
+  const VALID_PATTERNS = {
+    0: [[]],
+    1: [[2]],
+    2: [[0, 4], [1, 3]],
+    3: [[0, 2, 4], [1, 2, 3]],
+    4: [[0, 1, 3, 4]],
+    5: [[0, 1, 2, 3, 4]],
+  };
+
+  function matchesPattern(set, n) {
+    const options = VALID_PATTERNS[n] || [];
+    return options.some(req => set.size === req.length && req.every(i => set.has(i)));
+  }
+
+  const WORDS = { 1: "하나", 2: "둘", 3: "셋", 4: "넷", 5: "다섯" };
+
+  const EQS = [
+    { a: 4, b: 1, c: 5, color: "pink" },
+    { a: 3, b: 2, c: 5, color: "blue" },
+    { a: 2, b: 3, c: 5, color: "pink" },
+    { a: 1, b: 4, c: 5, color: "blue" },
+    { a: 5, b: 0, c: 5, color: "pink" },
+    { a: 0, b: 5, c: 5, color: "blue" },
+  ];
+
+  // Sounds
+  const sounds = {
+    tap: new Audio("snd_tap.mp3"),
+    good: new Audio("snd_good.mp3"),
+    wrong: new Audio("snd_wrong.mp3"),
+  };
+  Object.values(sounds).forEach(a => { a.preload = "auto"; });
+
+  let soundOn = true;
+  try { if (localStorage.getItem("sn_dot_sound") === "0") soundOn = false; } catch {}
+  const soundBtn = document.getElementById("soundBtn");
+  const updateSoundUI = () => { soundBtn.textContent = soundOn ? "🔊" : "🔇"; };
+  updateSoundUI();
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("sn_dot_sound", soundOn ? "1" : "0"); } catch {}
+    updateSoundUI();
+    if (soundOn) playSnd("tap");
+  });
+
+  function playSnd(name) {
+    if (!soundOn) return;
+    const base = sounds[name];
+    if (!base) return;
+    try {
+      const a = base.cloneNode();
+      a.volume = name === "tap" ? 0.65 : 0.9;
+      a.play().catch(() => { try { base.currentTime = 0; base.play().catch(() => {}); } catch {} });
+    } catch {}
+  }
+
+  function pulse(el, cls = "pop") {
+    el.classList.remove("pop", "shake");
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function shuffleArr(a) {
+    const c = a.slice();
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  function fillDotCard(el, n) {
+    const on = new Set(PATTERN[n]);
+    el.innerHTML = POS.map(([x, y], i) =>
+      `<span class="gdot${on.has(i) ? " on" : ""}" style="left:${x}%;top:${y}%;"></span>`
+    ).join("");
+  }
+
+  // Stars
+  let stars = 0;
+  try { stars = Number(localStorage.getItem("sn_dot_stars")) || 0; } catch {}
+  const starChip = document.getElementById("starChip");
+  const renderStars = () => { starChip.textContent = `⭐ ${stars}`; };
+  renderStars();
+  function addStar() {
+    stars += 1;
+    try { localStorage.setItem("sn_dot_stars", String(stars)); } catch {}
+    renderStars();
+  }
+
+  let s1Done = {};
+  try { s1Done = JSON.parse(localStorage.getItem("sn_dot_s1_done") || "{}") || {}; } catch {}
+
+  // Tabs
+  let curTab = "single";
+  const tabs = document.querySelectorAll(".tab");
+  const panels = {
+    single: document.getElementById("panel-single"),
+    game: document.getElementById("panel-game"),
+    all: document.getElementById("panel-all"),
+  };
+  function switchTab(mode) {
+    curTab = mode;
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+    Object.entries(panels).forEach(([k, p]) => p.classList.toggle("active", k === mode));
+    if (mode === "game") {
+      if (gMode === "match") nextMatchRound();
+      else { nextBellCards(); startBellAuto(); }
+    } else {
+      stopBellAuto();
+    }
+    if (mode === "all") { nextBlankRound(); }
+    else { clearBlankTimer(); }
+  }
+  tabs.forEach(t => t.addEventListener("click", () => { switchTab(t.dataset.mode); playSnd("tap"); }));
+
+  // ==========================================================
+  // STEP 1: Represent 1..5 directly on 5-dot frame
+  // ==========================================================
+  let s1Seq = [1, 2, 3, 4, 5];
+  let s1Idx = 0;
+  let s1Set = new Set();
+  let s1Locked = false;
+  let s1AutoTimer = null;
+
+  function clearS1Timer() {
+    if (s1AutoTimer) { clearTimeout(s1AutoTimer); s1AutoTimer = null; }
+  }
+
+  const s1Pills = document.getElementById("s1Pills");
+  const s1Word = document.getElementById("s1Word");
+  const s1Num = document.getElementById("s1Num");
+  const s1Frame = document.getElementById("s1Frame");
+  const s1Cnt = document.getElementById("s1Cnt");
+  const s1Feedback = document.getElementById("s1Feedback");
+
+  function renderS1Pills() {
+    s1Pills.innerHTML = "";
+    const curTarget = s1Seq[s1Idx];
+    s1Seq.forEach((n, i) => {
+      const b = document.createElement("button");
+      b.className = "num-pill" + (n === curTarget ? " active" : "") + (s1Done[n] ? " done" : "");
+      b.textContent = n;
+      b.addEventListener("click", () => { loadS1(i); playSnd("tap"); });
+      s1Pills.appendChild(b);
+    });
+  }
+
+  function renderS1Frame() {
+    const target = s1Seq[s1Idx];
+    s1Frame.classList.remove("ok", "shake");
+    s1Frame.innerHTML = "";
+    POS.forEach(([x, y], i) => {
+      const btn = document.createElement("button");
+      btn.className = "big-dot-btn" + (s1Set.has(i) ? " on" : "");
+      btn.style.left = `${x}%`;
+      btn.style.top = `${y}%`;
+      btn.setAttribute("aria-label", `점 ${i + 1}`);
+      btn.innerHTML = `<span class="big-dot-circle"></span>`;
+      btn.addEventListener("click", () => {
+        if (s1Locked) return;
+        if (s1Set.has(i)) s1Set.delete(i);
+        else s1Set.add(i);
+        renderS1Frame();
+        if (s1Set.size === target) checkS1Auto();
+        else playSnd("tap");
+      });
+      s1Frame.appendChild(btn);
+    });
+    const cnt = s1Set.size;
+    s1Cnt.textContent = `${cnt}개`;
+    s1Cnt.classList.toggle("ok", matchesPattern(s1Set, target));
+  }
+
+  function checkS1Auto() {
+    const target = s1Seq[s1Idx];
+    s1Frame.classList.remove("ok", "shake");
+    void s1Frame.offsetWidth;
+    if (matchesPattern(s1Set, target)) {
+      s1Locked = true;
+      s1Frame.classList.add("ok");
+      s1Feedback.className = "feedback ok";
+      s1Feedback.textContent = `딩동댕! ${WORDS[target]}(${target}) 위치도 딱 맞아요! ⭐`;
+      playSnd("good");
+      if (!s1Done[target]) {
+        s1Done[target] = 1;
+        try { localStorage.setItem("sn_dot_s1_done", JSON.stringify(s1Done)); } catch {}
+        addStar();
+        renderS1Pills();
+      }
+      clearS1Timer();
+      s1AutoTimer = setTimeout(() => {
+        if (curTab === "single") loadS1(s1Idx + 1);
+      }, 1100);
+    } else {
+      s1Locked = true;
+      s1Frame.classList.add("shake");
+      s1Feedback.className = "feedback no";
+      s1Feedback.textContent = "땡! 다시 생각해 볼까요?";
+      playSnd("wrong");
+      clearS1Timer();
+      s1AutoTimer = setTimeout(() => {
+        s1Locked = false;
+        s1Set.clear();
+        s1Feedback.className = "feedback";
+        s1Feedback.textContent = `${WORDS[target]}(${target}) 위치를 다시 찍어 봐요!`;
+        renderS1Frame();
+      }, 700);
+    }
+  }
+
+  function loadS1(idx) {
+    clearS1Timer();
+    s1Locked = false;
+    s1Idx = (idx + s1Seq.length) % s1Seq.length;
+    const target = s1Seq[s1Idx];
+    s1Set = new Set();
+    s1Word.textContent = WORDS[target];
+    s1Num.textContent = target;
+    s1Feedback.className = "feedback";
+    s1Feedback.textContent = `${WORDS[target]}(${target})만큼 빨간 점을 찍어 주세요!`;
+    renderS1Pills();
+    renderS1Frame();
+  }
+
+  document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === btn));
+      s1Seq = btn.dataset.order === "seq" ? [1, 2, 3, 4, 5] : shuffleArr([1, 2, 3, 4, 5]);
+      loadS1(0);
+      playSnd("tap");
+    });
+  });
+  document.getElementById("s1ClearBtn").addEventListener("click", () => {
+    clearS1Timer(); s1Locked = false; s1Set.clear();
+    s1Feedback.className = "feedback";
+    s1Feedback.textContent = "깨끗하게 지웠어요. 다시 찍어 볼까요?";
+    playSnd("tap");
+    renderS1Frame();
+  });
+  document.getElementById("s1HintBtn").addEventListener("click", () => {
+    clearS1Timer(); s1Locked = false;
+    const target = s1Seq[s1Idx];
+    s1Set = new Set(PATTERN[target]);
+    s1Feedback.className = "feedback";
+    s1Feedback.textContent = `힌트! ${WORDS[target]}(${target})은 주사위에서 이 위치예요!`;
+    playSnd("tap");
+    renderS1Frame();
+  });
+  document.getElementById("s1PrevBtn").addEventListener("click", () => { loadS1(s1Idx - 1); playSnd("tap"); });
+  document.getElementById("s1NextBtn").addEventListener("click", () => { loadS1(s1Idx + 1); playSnd("tap"); });
+
+  // ==========================================================
+  // STEP 2: Dot Make-5 Game (Match & Bell)
+  // ==========================================================
+  let gMode = "match";
+  const gHint = document.getElementById("gHint");
+  const gMatchStage = document.getElementById("gMatchStage");
+  const gMatchControls = document.getElementById("gMatchControls");
+  const gBellStage = document.getElementById("gBellStage");
+  const gBellControls = document.getElementById("gBellControls");
+
+  document.getElementById("gModeSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      gMode = btn.dataset.gmode;
+      document.getElementById("gModeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === btn));
+      const isMatch = gMode === "match";
+      gMatchStage.style.display = isMatch ? "flex" : "none";
+      gMatchControls.style.display = isMatch ? "flex" : "none";
+      gBellStage.style.display = isMatch ? "none" : "flex";
+      gBellControls.style.display = isMatch ? "none" : "flex";
+      gHint.textContent = isMatch ? "합이 딱 5가 되는 점 카드를 골라요!" : "카드 합이 딱 5가 되면 종을 띵!";
+      if (isMatch) { stopBellAuto(); nextMatchRound(); }
+      else { nextBellCards(); startBellAuto(); }
+      playSnd("tap");
+    });
+  });
+
+  // Match Mode
+  let gLeft = 2;
+  let gMatchLocked = false;
+  const gLeftCard = document.getElementById("gLeftCard");
+  const gRightSlot = document.getElementById("gRightSlot");
+  const gRightInner = document.getElementById("gRightInner");
+  const gChoices = document.getElementById("gChoices");
+  const gMatchFeedback = document.getElementById("gMatchFeedback");
+
+  function nextMatchRound() {
+    gMatchLocked = false;
+    let next = gLeft;
+    while (next === gLeft) next = 1 + Math.floor(Math.random() * 4);
+    gLeft = next;
+    const need = 5 - gLeft;
+
+    fillDotCard(gLeftCard, gLeft);
+    gRightSlot.classList.add("hidden-face");
+    gRightInner.innerHTML = "";
+    gMatchFeedback.className = "feedback";
+    gMatchFeedback.textContent = `${gLeft}에 몇을 더하면 5가 될까요?`;
+
+    const opts = shuffleArr([1, 2, 3, 4]);
+    gChoices.innerHTML = "";
+    opts.forEach(val => {
+      const c = document.createElement("button");
+      c.className = "choice-card";
+      c.setAttribute("aria-label", `점 ${val}개`);
+      fillDotCard(c, val);
+      c.addEventListener("click", () => {
+        if (gMatchLocked) return;
+        if (val === need) {
+          gMatchLocked = true;
+          c.classList.add("correct");
+          gRightSlot.classList.remove("hidden-face");
+          fillDotCard(gRightInner, need);
+          pulse(gRightSlot, "pop");
+          gMatchFeedback.className = "feedback ok";
+          gMatchFeedback.textContent = `딩동댕! ${gLeft} + ${need} = 5 ⭐`;
+          playSnd("good");
+          addStar();
+          setTimeout(() => { if (curTab === "game" && gMode === "match") nextMatchRound(); }, 1100);
+        } else {
+          c.classList.add("wrong");
+          gMatchFeedback.className = "feedback no";
+          gMatchFeedback.textContent = `땡! ${gLeft} + ${val} = ${gLeft + val}이에요. 딱 5를 찾아요!`;
+          playSnd("wrong");
+          setTimeout(() => c.classList.remove("wrong"), 400);
+        }
+      });
+      gChoices.appendChild(c);
+    });
+    pulse(gLeftCard, "pop");
+  }
+  document.getElementById("gMatchNextBtn").addEventListener("click", () => { nextMatchRound(); playSnd("tap"); });
+
+  // Bell Mode (Solo Halli Galli with Dots, steady 3.2s rhythm)
+  let bA = 1, bB = 4;
+  let bellTimer = null;
+  let bellPaused = false;
+  let bellAnswered = false;
+  let nonFiveStreak = 0;
+  const BELL_INTERVAL = 3200;
+
+  const gBellA = document.getElementById("gBellA");
+  const gBellB = document.getElementById("gBellB");
+  const gBellFeedback = document.getElementById("gBellFeedback");
+  const gBellBtn = document.getElementById("gBellBtn");
+  const gBellToggleBtn = document.getElementById("gBellToggleBtn");
+
+  function stopBellAuto() {
+    if (bellTimer) { clearTimeout(bellTimer); bellTimer = null; }
+  }
+  function scheduleNextBell() {
+    stopBellAuto();
+    if (bellPaused || curTab !== "game" || gMode !== "bell") return;
+    bellTimer = setTimeout(() => {
+      if (!bellPaused && curTab === "game" && gMode === "bell") nextBellCards();
+    }, BELL_INTERVAL);
+  }
+  function nextBellCards() {
+    bellAnswered = false;
+    if (nonFiveStreak >= 2 || Math.random() < 0.58) {
+      bA = 1 + Math.floor(Math.random() * 4);
+      bB = 5 - bA;
+      nonFiveStreak = 0;
+    } else {
+      do {
+        bA = 1 + Math.floor(Math.random() * 4);
+        bB = 1 + Math.floor(Math.random() * 4);
+      } while (bA + bB === 5);
+      nonFiveStreak += 1;
+    }
+    fillDotCard(gBellA, bA);
+    fillDotCard(gBellB, bB);
+    pulse(gBellA, "pop");
+    pulse(gBellB, "pop");
+    gBellFeedback.className = "feedback";
+    gBellFeedback.textContent = "합이 딱 5가 되면 종을 띵!";
+    playSnd("tap");
+    scheduleNextBell();
+  }
+  function startBellAuto() {
+    stopBellAuto();
+    bellPaused = false;
+    gBellToggleBtn.textContent = "⏸ 멈추기";
+    scheduleNextBell();
+  }
+
+  gBellBtn.addEventListener("click", () => {
+    pulse(gBellBtn, "ring");
+    if (bellAnswered) return;
+    const sum = bA + bB;
+    if (sum === 5) {
+      bellAnswered = true;
+      stopBellAuto();
+      gBellFeedback.className = "feedback ok";
+      gBellFeedback.textContent = `딩동댕! ${bA} + ${bB} = 5 정답! ⭐`;
+      playSnd("good");
+      addStar();
+      bellTimer = setTimeout(() => {
+        if (!bellPaused && curTab === "game" && gMode === "bell") nextBellCards();
+      }, 1200);
+    } else {
+      gBellFeedback.className = "feedback no";
+      gBellFeedback.textContent = `앗! ${bA} + ${bB} = ${sum}이에요. 딱 5일 때 쳐요!`;
+      playSnd("wrong");
+      pulse(gBellA, "shake");
+      pulse(gBellB, "shake");
+    }
+  });
+  gBellToggleBtn.addEventListener("click", () => {
+    bellPaused = !bellPaused;
+    gBellToggleBtn.textContent = bellPaused ? "▶ 다시 시작" : "⏸ 멈추기";
+    if (bellPaused) stopBellAuto();
+    else scheduleNextBell();
+  });
+  document.getElementById("gBellFlipBtn").addEventListener("click", () => nextBellCards());
+
+  // ==========================================================
+  // STEP 3: Fill-the-Blank Equation -> Reveal Dot Equation
+  // ==========================================================
+  let bMode = "second"; // "second" (a + □ = 5) or "mix" (also □ + b = 5)
+  let bTimer = null;
+  let bLocked = false;
+  let bCur = { a: 1, b: 4, hide: "b" };
+  let bLastKey = "";
+
+  const bEqBox = document.getElementById("bEqBox");
+  const bReveal = document.getElementById("bReveal");
+  const bFeedback = document.getElementById("bFeedback");
+  const bPad = document.getElementById("bPad");
+
+  function clearBlankTimer() {
+    if (bTimer) { clearTimeout(bTimer); bTimer = null; }
+  }
+
+  document.getElementById("bModeSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      bMode = btn.dataset.bmode;
+      document.getElementById("bModeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === btn));
+      nextBlankRound();
+      playSnd("tap");
+    });
+  });
+
+  function makeRevCard(n, isBlankSide) {
+    const on = new Set(PATTERN[n]);
+    const dots = POS.map(([x, y], i) =>
+      `<span class="rev-dot${on.has(i) ? " on" : ""}" style="left:${x}%;top:${y}%;"></span>`
+    ).join("");
+    return `<div class="rev-card${isBlankSide ? " blank-side" : ""}">${dots}</div>`;
+  }
+
+  function renderBlankEq(filled) {
+    const aHtml = (bCur.hide === "a")
+      ? `<span class="beq-box${filled ? " filled" : ""}">${filled ? bCur.a : "□"}</span>`
+      : `<span class="beq-num">${bCur.a}</span>`;
+    const bHtml = (bCur.hide === "b")
+      ? `<span class="beq-box${filled ? " filled" : ""}">${filled ? bCur.b : "□"}</span>`
+      : `<span class="beq-num">${bCur.b}</span>`;
+    bEqBox.innerHTML = `${aHtml}<span class="beq-op">+</span>${bHtml}<span class="beq-op">=</span><span class="beq-num">5</span>`;
+  }
+
+  function nextBlankRound() {
+    clearBlankTimer();
+    bLocked = false;
+    let pick;
+    let key = bLastKey;
+    let guard = 0;
+    while (key === bLastKey && guard < 20) {
+      const a = Math.floor(Math.random() * 6); // 0..5
+      const b = 5 - a;
+      const hide = (bMode === "mix" && Math.random() < 0.5) ? "a" : "b";
+      pick = { a, b, hide };
+      key = `${a}-${b}-${hide}`;
+      guard++;
+    }
+    bCur = pick;
+    bLastKey = key;
+
+    renderBlankEq(false);
+    bReveal.className = "reveal-wrap";
+    bReveal.innerHTML = `<span class="reveal-placeholder">아래에서 알맞은 수를 고르면<br/>점으로 식을 확인해 볼 수 있어요!</span>`;
+    bFeedback.className = "feedback";
+    bFeedback.textContent = "□ 안에 어떤 수가 들어가면 5가 될까요?";
+
+    const answer = bCur.hide === "a" ? bCur.a : bCur.b;
+    bPad.innerHTML = "";
+    for (let n = 0; n <= 5; n++) {
+      const btn = document.createElement("button");
+      btn.className = "pad-btn";
+      btn.textContent = String(n);
+      btn.addEventListener("click", () => {
+        if (bLocked) return;
+        if (n === answer) {
+          bLocked = true;
+          btn.classList.add("correct");
+          renderBlankEq(true);
+          bReveal.className = "reveal-wrap shown";
+          bReveal.innerHTML = `
+            ${makeRevCard(bCur.a, bCur.hide === "a")}
+            <span class="rev-op">+</span>
+            ${makeRevCard(bCur.b, bCur.hide === "b")}
+            <span class="rev-op">=</span>
+            ${makeRevCard(5, false)}
+          `;
+          bFeedback.className = "feedback ok";
+          bFeedback.textContent = `딩동댕! ${bCur.a} + ${bCur.b} = 5 ⭐`;
+          playSnd("good");
+          addStar();
+          clearBlankTimer();
+          bTimer = setTimeout(() => {
+            if (curTab === "all") nextBlankRound();
+          }, 2200);
+        } else {
+          btn.classList.add("wrong");
+          bFeedback.className = "feedback no";
+          const wrongSum = bCur.hide === "a" ? (n + bCur.b) : (bCur.a + n);
+          bFeedback.textContent = `땡! ${n}을 넣으면 ${wrongSum}이에요. 다시 생각해 봐요!`;
+          playSnd("wrong");
+          setTimeout(() => btn.classList.remove("wrong"), 400);
+        }
+      });
+      bPad.appendChild(btn);
+    }
+    pulse(bEqBox, "pop");
+  }
+
+  document.getElementById("bNextBtn").addEventListener("click", () => {
+    nextBlankRound();
+    playSnd("tap");
+  });
+
+  loadS1(0);
+})();
+</script>
+</body>
+</html>

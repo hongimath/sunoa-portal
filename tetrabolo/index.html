@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>테트라볼로 14조각</title>
+<style>
+  :root {
+    --bg: #F6F1E7;
+    --surface: #FFFDF8;
+    --surface-2: #EFE8D9;
+    --ink: #2A2622;
+    --muted: #6C655B;
+    --line: #DDD4C3;
+    --accent: #2A9D8F;
+    --accent-soft: #DCF2EE;
+    --base-fill: #6E7E91;
+    --shadow-fill: #3D3832;
+    --shadow-inner: #524B43;
+    --warn: #D96B43;
+    --grid-dot: rgba(42,38,34,0.12);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1E1C19;
+      --surface: #292622;
+      --surface-2: #34302A;
+      --ink: #F3EEE5;
+      --muted: #B0A79A;
+      --line: #443E36;
+      --accent: #45B8AA;
+      --accent-soft: #1F3B37;
+      --base-fill: #6A7B8E;
+      --shadow-fill: #151311;
+      --shadow-inner: #2D2924;
+      --grid-dot: rgba(243,238,229,0.10);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .app {
+    height: 100dvh;
+    display: flex; flex-direction: column;
+    max-width: 960px; margin: 0 auto;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-shrink: 0;
+  }
+  .title-wrap { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  h1 {
+    margin: 0; font-family: Jua, Pretendard, sans-serif;
+    font-size: 20px; font-weight: 400; letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .badge {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 8px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .icon-btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 10px; min-width: 36px; height: 34px; padding: 0 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    flex-shrink: 0;
+  }
+  .tab {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    border-radius: 10px; height: 38px; padding: 0 4px;
+    font-family: Jua, Pretendard, sans-serif; font-size: 13px; font-weight: 400;
+    cursor: pointer; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(42,157,143,0.28);
+  }
+  .tab:active { transform: scale(0.97); }
+
+  .stage {
+    flex: 1; min-height: 0;
+    display: none; flex-direction: column; gap: 6px;
+  }
+  .stage.active { display: flex; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 8px;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .board-card {
+    flex: 1; position: relative; align-items: center; justify-content: center;
+    background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    overflow: hidden;
+  }
+  .status-pill {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; font-weight: 700; color: var(--ink);
+    background: rgba(255,253,248,0.94); border: 1px solid var(--line);
+    padding: 4px 11px; border-radius: 99px; white-space: nowrap;
+    z-index: 4; pointer-events: none;
+    max-width: 94%; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media (prefers-color-scheme: dark) {
+    .status-pill { background: rgba(41,38,34,0.92); }
+  }
+  .status-pill.good { color: #16655B; background: #DCF2EE; border-color: #7CCBC0; }
+  .status-pill.warn { color: #9F3E1E; background: #FDECE6; border-color: #F2A88E; }
+
+  svg.board-svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-shrink: 0; flex-wrap: nowrap;
+  }
+  .btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 10px; height: 38px; padding: 0 9px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    white-space: nowrap; flex: 1; max-width: 140px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .btn:disabled { opacity: 0.42; }
+
+  .catalog-card { flex-shrink: 0; padding: 6px 8px; gap: 5px; }
+  .cat-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 700; color: var(--muted); gap: 6px;
+  }
+  .cat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cat-item {
+    aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 11px 4px 3px 4px; cursor: pointer;
+  }
+  .cat-item.found { background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(42,157,143,0.22); }
+  .cat-item.fresh { animation: pop 0.42s ease; }
+  .cat-item.dup { border-color: var(--warn); background: #FDECE6; animation: shake 0.4s ease; }
+  .cat-num {
+    position: absolute; top: 1px; left: 4px; font-size: 9px; font-weight: 700; color: var(--muted); line-height: 1;
+  }
+  .cat-item svg { width: 100%; height: 100%; }
+
+  .opt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0; }
+  .opt-btn {
+    border: 2px solid var(--line); background: var(--surface);
+    border-radius: 12px; padding: 6px; height: 84px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .opt-btn:active { transform: scale(0.95); }
+  .opt-btn.correct { border-color: var(--accent); background: var(--accent-soft); }
+  .opt-btn.wrong { border-color: var(--warn); background: #FDECE6; animation: shake 0.35s ease; }
+  .opt-btn svg { width: 100%; height: 58px; }
+  .opt-label { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+
+  .pz-strip {
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px;
+    flex-shrink: 0; min-width: 0; scrollbar-width: none;
+  }
+  .pz-strip::-webkit-scrollbar { display: none; }
+  .pz-chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    border-radius: 99px; height: 31px; padding: 0 11px;
+    font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pz-chip.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .pz-chip.done { border-color: var(--accent); color: var(--accent); }
+  .pz-chip.active.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+  .tray.two { grid-template-columns: repeat(2, 1fr); }
+  .piece-btn {
+    border: 2px solid var(--line); background: var(--surface);
+    border-radius: 12px; height: 78px; padding: 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .piece-btn.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 2px 8px rgba(42,157,143,0.22);
+  }
+  .piece-btn.placed { opacity: 0.48; border-style: dashed; }
+  .piece-btn svg { width: 100%; height: 52px; }
+  .piece-tag { font-size: 10px; font-weight: 700; color: var(--muted); }
+
+  .plus-hit { cursor: pointer; }
+  .plus-hit:active { opacity: 0.7; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 40;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px; width: 100%; max-width: 320px;
+    display: flex; flex-direction: column; gap: 12px; text-align: center;
+  }
+  .modal h3 { margin: 0; font-family: Jua, sans-serif; font-size: 18px; font-weight: 400; }
+  .modal p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .modal-btns { display: flex; gap: 8px; }
+  .modal-btns .btn { max-width: none; }
+
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+  .cf {
+    position: absolute; width: 8px; height: 12px; border-radius: 2px;
+    animation: fall 1.15s ease-in forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.8); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  .shake { animation: shake 0.35s ease; }
+
+  @media (min-width: 720px) {
+    .app { padding: 14px 20px; gap: 10px; }
+    h1 { font-size: 24px; }
+    .opt-btn { height: 104px; }
+    .piece-btn { height: 96px; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  .portal-back-btn {
+    position: fixed;
+    left: 10px;
+    top: 10px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    border: 1.5px solid #E5DDD0;
+    color: #2A241E;
+    text-decoration: none;
+    font-family: Pretendard, sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    backdrop-filter: blur(4px);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  header, .topbar, .app > header { padding-left: 74px !important; }
+</style>
+</head>
+<body>
+<a class="portal-back-btn" href="../">← 포털</a>
+<div class="app">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>테트라볼로 14조각</h1>
+      <span class="badge" id="topBadge">14조각 중 0</span>
+    </div>
+    <button class="icon-btn" id="soundBtn">소리 켬</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-step="1">1. 알아보기</button>
+    <button class="tab" data-step="2">2. 조각찾기</button>
+    <button class="tab" data-step="3">3. 오목퍼즐</button>
+    <button class="tab" data-step="4">4. 볼록퍼즐</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="stage active" id="stage1">
+    <div class="pz-strip" id="s1BaseStrip"></div>
+    <div class="card board-card">
+      <div class="status-pill" id="s1Status">가로 직사각형(#1)부터 시계 반대 방향으로 + 를 눌러 보세요!</div>
+      <svg class="board-svg" id="s1Svg" viewBox="-2.6 -2.4 5.2 4.8"></svg>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="s1FlipBtn">⇄ 방향바꾸기</button>
+      <button class="btn" id="s1UndoBtn">↩ 되돌리기</button>
+      <button class="btn on" id="s1SilBtn">실루엣</button>
+      <button class="btn" id="s1ResetBtn">비우기</button>
+    </div>
+    <div class="card catalog-card">
+      <div class="cat-head">
+        <span>14조각 도감 (4번째 조각을 누르면 앞·뒤가 뒤집혀요)</span>
+        <span id="s1CountText">0/14</span>
+      </div>
+      <div class="cat-grid" id="s1Catalog"></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="stage" id="stage2">
+    <div class="card board-card">
+      <div class="status-pill" id="s2Status">그림자와 똑같은 조각을 찾아 눌러 보세요</div>
+      <svg class="board-svg" id="s2Svg" viewBox="-1.8 -1.8 3.6 3.6"></svg>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="s2RotBtn">↻ 그림자 돌리기</button>
+      <button class="btn" id="s2FlipBtn">⇄ 뒤집어 보기</button>
+      <button class="btn primary" id="s2NextBtn">다음 문제</button>
+    </div>
+    <div class="opt-grid" id="s2Options"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="stage" id="stage3">
+    <div class="pz-strip" id="s3Strip"></div>
+    <div class="card board-card">
+      <div class="status-pill" id="s3Status">조각을 고른 뒤 그림자 칸을 눌러 놓아 보세요</div>
+      <svg class="board-svg" id="s3Svg" viewBox="0 0 4 4"></svg>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="s3RotBtn">↻ 회전</button>
+      <button class="btn" id="s3FlipBtn">⇄ 뒤집기</button>
+      <button class="btn" id="s3ClearBtn">↩ 빼기</button>
+      <button class="btn" id="s3HintBtn">힌트</button>
+    </div>
+    <div class="tray" id="s3Tray"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="stage" id="stage4">
+    <div class="pz-strip" id="s4Strip"></div>
+    <div class="card board-card">
+      <div class="status-pill" id="s4Status">단서가 적은 볼록한 다각형에 도전해 보세요!</div>
+      <svg class="board-svg" id="s4Svg" viewBox="0 0 4 4"></svg>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="s4RotBtn">↻ 회전</button>
+      <button class="btn" id="s4FlipBtn">⇄ 뒤집기</button>
+      <button class="btn" id="s4ClearBtn">↩ 빼기</button>
+      <button class="btn" id="s4HintBtn">힌트</button>
+    </div>
+    <div class="tray" id="s4Tray"></div>
+  </section>
+</div>
+
+<div class="modal-bg" id="resetModal">
+  <div class="modal">
+    <h3>14조각 도감 비우기</h3>
+    <p>지금까지 찾은 도감 기록을 지우고 처음부터 다시 찾아볼까요?</p>
+    <div class="modal-btns">
+      <button class="btn" id="modalCancel">취소</button>
+      <button class="btn primary" id="modalConfirm" style="background:var(--warn);border-color:var(--warn);">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shapeModal">
+  <div class="modal">
+    <h3 id="smTitle">조각 #1</h3>
+    <svg id="smSvg" viewBox="-0.5 -0.5 4 4" style="width:160px;height:160px;margin:0 auto;"></svg>
+    <p id="smDesc">직각삼각형 4개로 만든 테트라볼로예요.</p>
+    <button class="btn primary" id="smClose">닫기</button>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+const DATA = {"shapes":[{"id":1,"color":"#E9C46A","w":1,"h":2,"tris":[[0,0,0],[0,0,1],[1,0,0],[1,0,1]],"loop":[[0,0],[0,1],[0,2],[1,2],[1,1],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-0,2;0,2-1,2;1,0-1,1;1,1-1,2"},{"id":2,"color":"#264653","w":2,"h":2,"tris":[[0,0,1],[0,1,2],[0,1,3],[1,0,0]],"loop":[[0,0],[0,1],[1,1],[2,2],[2,1],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-1,1;1,0-2,1;1,1-2,2;2,1-2,2"},{"id":3,"color":"#2A9D8F","w":2,"h":2,"tris":[[0,0,1],[0,1,2],[1,0,0],[1,0,1]],"loop":[[0,0],[0,1],[1,1],[1,2],[2,1],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-1,1;1,0-2,1;1,1-1,2;1,2-2,1"},{"id":4,"color":"#457B9D","w":2,"h":2,"tris":[[0,0,1],[0,1,0],[0,1,1],[1,1,0]],"loop":[[0,0],[0,1],[1,2],[1,1],[2,1],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-1,2;1,0-2,1;1,1-1,2;1,1-2,1"},{"id":5,"color":"#F4A261","w":2,"h":2,"tris":[[0,0,0],[0,0,1],[0,1,2],[1,0,0]],"loop":[[0,0],[0,1],[0,2],[1,1],[2,1],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-0,2;0,2-1,1;1,0-2,1;1,1-2,1"},{"id":6,"color":"#8E7DBE","w":1,"h":3,"tris":[[0,0,1],[1,0,0],[1,0,1],[2,0,0]],"loop":[[0,0],[0,1],[0,2],[1,3],[1,2],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-0,2;0,2-1,3;1,1-1,2;1,2-1,3"},{"id":7,"color":"#5E81AC","w":1,"h":3,"tris":[[0,0,2],[1,0,0],[1,0,1],[2,0,0]],"loop":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-0,2;0,2-0,3;0,3-1,2;1,1-1,2"},{"id":8,"color":"#E76F51","w":2,"h":2,"tris":[[0,1,1],[1,0,1],[1,1,0],[1,1,1]],"loop":[[0,0],[0,1],[0,2],[1,1],[2,0],[1,0]],"key":"0,0-0,1;0,0-1,0;0,1-0,2;0,2-1,1;1,0-2,0;1,1-2,0"},{"id":9,"color":"#D16B86","w":2,"h":2,"tris":[[0,0,1],[0,1,2],[1,0,0],[1,1,0]],"loop":[[0,0],[0,1],[1,2],[2,1],[1,0],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-1,2;1,0-1,1;1,0-2,1;1,2-2,1"},{"id":10,"color":"#52B788","w":2,"h":2,"tris":[[0,0,1],[0,1,2],[1,0,0],[1,1,3]],"loop":[[0,0],[0,1],[1,2],[2,1],[2,0],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-1,2;1,1-2,0;1,2-2,1;2,0-2,1"},{"id":11,"color":"#E07A5F","w":2,"h":3,"tris":[[0,1,1],[0,2,2],[1,0,1],[1,1,0]],"loop":[[0,0],[0,1],[1,2],[1,3],[2,2],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-1,2;1,1-2,2;1,2-1,3;1,3-2,2"},{"id":12,"color":"#81B29A","w":3,"h":2,"tris":[[0,1,1],[0,2,2],[1,0,3],[1,1,0]],"loop":[[0,1],[1,0],[2,1],[3,1],[2,2],[1,1]],"key":"0,1-1,0;0,1-1,1;1,0-2,1;1,1-2,2;2,1-3,1;2,2-3,1"},{"id":13,"color":"#C8553D","w":2,"h":2,"tris":[[0,0,1],[0,1,2],[1,0,3],[1,1,0]],"loop":[[0,1],[1,0],[2,1],[1,2]],"key":"0,1-1,0;0,1-1,2;1,0-2,1;1,2-2,1"},{"id":14,"color":"#3D5A80","w":2,"h":3,"tris":[[0,1,1],[0,2,0],[1,0,1],[1,1,0]],"loop":[[0,0],[0,1],[1,2],[2,3],[2,2],[1,1]],"key":"0,0-0,1;0,0-1,1;0,1-1,2;1,1-2,2;1,2-2,3;2,2-2,3"}],"concave_puzzles":[{"name":"리본 계단","level":2,"kind":"concave","w":4,"h":2,"n_verts":7,"loop":[[0,1],[2,1],[3,0],[4,1],[3,1],[3,2],[0,2]],"pieces":[{"id":1,"tris":[[0,1,0],[0,1,1],[1,1,0],[1,1,1]]},{"id":3,"tris":[[2,0,1],[2,1,0],[2,1,1],[3,0,3]]}]},{"name":"두 뿔 모양","level":2,"kind":"concave","w":4,"h":3,"n_verts":8,"loop":[[0,2],[2,0],[2,1],[3,2],[4,2],[4,3],[3,3],[2,2]],"pieces":[{"id":8,"tris":[[0,1,1],[1,0,1],[1,1,0],[1,1,1]]},{"id":2,"tris":[[2,1,3],[2,2,2],[3,2,0],[3,2,1]]}]},{"name":"여우 날개","level":2,"kind":"concave","w":3,"h":3,"n_verts":7,"loop":[[0,2],[1,1],[1,0],[3,0],[2,1],[2,2],[1,3]],"pieces":[{"id":5,"tris":[[1,0,0],[1,0,1],[1,1,2],[2,0,0]]},{"id":13,"tris":[[0,1,1],[0,2,2],[1,1,3],[1,2,0]]}]},{"name":"왕관 성채","level":3,"kind":"concave","w":3,"h":3,"n_verts":10,"loop":[[0,1],[1,0],[2,1],[3,0],[3,2],[2,2],[2,3],[0,3],[0,2],[1,2]],"pieces":[{"id":8,"tris":[[1,1,1],[2,0,1],[2,1,0],[2,1,1]]},{"id":1,"tris":[[0,2,2],[0,2,3],[1,2,2],[1,2,3]]},{"id":13,"tris":[[0,0,1],[0,1,2],[1,0,3],[1,1,0]]}]},{"name":"두 갈래 나무","level":3,"kind":"concave","w":4,"h":3,"n_verts":10,"loop":[[0,1],[1,1],[1,0],[3,0],[4,1],[4,2],[3,1],[1,3],[1,2],[0,2]],"pieces":[{"id":5,"tris":[[1,0,0],[1,0,1],[1,1,2],[2,0,0]]},{"id":3,"tris":[[0,1,2],[0,1,3],[1,1,3],[1,2,0]]},{"id":10,"tris":[[2,0,1],[2,1,0],[3,0,3],[3,1,2]]}]},{"name":"계단 비행기","level":3,"kind":"concave","w":4,"h":3,"n_verts":10,"loop":[[0,1],[1,0],[4,0],[4,1],[3,1],[2,2],[3,2],[2,3],[1,2],[1,1]],"pieces":[{"id":1,"tris":[[2,0,0],[2,0,1],[3,0,0],[3,0,1]]},{"id":4,"tris":[[0,0,1],[1,0,0],[1,0,1],[1,1,0]]},{"id":9,"tris":[[1,1,1],[1,2,2],[2,1,0],[2,2,0]]}]}],"convex_puzzles":[{"name":"큰 직각삼각형","level":2,"kind":"convex","w":4,"h":2,"n_verts":3,"loop":[[0,0],[4,0],[2,2]],"pieces":[{"id":7,"tris":[[1,0,2],[2,0,0],[2,0,1],[3,0,0]]},{"id":11,"tris":[[0,0,2],[1,0,3],[1,1,2],[2,1,0]]}]},{"name":"사다리꼴","level":2,"kind":"convex","w":2,"h":3,"n_verts":4,"loop":[[0,2],[2,0],[2,3],[0,3]],"pieces":[{"id":8,"tris":[[0,1,1],[1,0,1],[1,1,0],[1,1,1]]},{"id":1,"tris":[[0,2,2],[0,2,3],[1,2,2],[1,2,3]]}]},{"name":"볼록 육각형","level":2,"kind":"convex","w":3,"h":2,"n_verts":6,"loop":[[0,1],[1,0],[2,0],[3,1],[2,2],[1,2]],"pieces":[{"id":10,"tris":[[0,0,1],[0,1,2],[1,0,0],[1,1,3]]},{"id":13,"tris":[[1,0,1],[1,1,2],[2,0,3],[2,1,0]]}]},{"name":"육각형 (3×3)","level":3,"kind":"convex","w":3,"h":3,"n_verts":6,"loop":[[0,2],[2,0],[3,1],[3,2],[2,3],[0,3]],"pieces":[{"id":8,"tris":[[0,1,1],[1,0,1],[1,1,0],[1,1,1]]},{"id":1,"tris":[[0,2,2],[0,2,3],[1,2,2],[1,2,3]]},{"id":7,"tris":[[2,0,3],[2,1,2],[2,1,3],[2,2,0]]}]},{"name":"사각형 (2×4)","level":3,"kind":"convex","w":2,"h":4,"n_verts":4,"loop":[[0,0],[2,0],[2,4],[0,2]],"pieces":[{"id":5,"tris":[[0,1,0],[0,1,1],[0,2,2],[1,1,0]]},{"id":1,"tris":[[0,0,2],[0,0,3],[1,0,2],[1,0,3]]},{"id":7,"tris":[[1,1,1],[1,2,2],[1,2,3],[1,3,2]]}]}]};
+const SHAPES = DATA.shapes;
+const SHAPE_BY_ID = Object.fromEntries(SHAPES.map(s => [s.id, s]));
+const CONCAVE_PZ = DATA.concave_puzzles;
+const CONVEX_PZ = DATA.convex_puzzles;
+
+let soundOn = localStorage.getItem('tb_sound') !== '0';
+const soundBtn = document.getElementById('soundBtn');
+function updateSoundBtn() { soundBtn.textContent = soundOn ? '소리 켬' : '소리 끔'; }
+updateSoundBtn();
+soundBtn.onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem('tb_sound', soundOn ? '1' : '0');
+  updateSoundBtn();
+};
+function playTone(freqs, dur=0.09, type='triangle') {
+  if (!soundOn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    let t = ctx.currentTime;
+    freqs.forEach(f => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+      t += dur * 0.72;
+    });
+  } catch (e) {}
+}
+function burstConfetti() {
+  const box = document.getElementById('confetti');
+  const cols = ['#E76F51','#F4A261','#E9C46A','#2A9D8F','#457B9D','#8E7DBE'];
+  for (let i = 0; i < 28; i++) {
+    const d = document.createElement('div');
+    d.className = 'cf';
+    d.style.left = (Math.random() * 96 + 2) + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.animationDelay = (Math.random() * 0.25) + 's';
+    d.style.transform = `rotate(${Math.random()*360}deg)`;
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 1450);
+  }
+}
+
+function triVerts(tri) {
+  const [x, y, t] = tri;
+  if (t === 0) return [[x,y],[x+1,y],[x,y+1]];
+  if (t === 1) return [[x+1,y+1],[x+1,y],[x,y+1]];
+  if (t === 2) return [[x+1,y],[x,y],[x+1,y+1]];
+  return [[x,y+1],[x,y],[x+1,y+1]];
+}
+function triKey(t) { return `${t[0]},${t[1]},${t[2]}`; }
+function ptKey(p) { return `${p[0]},${p[1]}`; }
+function edgeKey(a, b) {
+  const sa = ptKey(a), sb = ptKey(b);
+  return sa < sb ? `${sa}-${sb}` : `${sb}-${sa}`;
+}
+function triEdges(tri) {
+  const v = triVerts(tri);
+  return [[v[0],v[1]],[v[1],v[2]],[v[2],v[0]]];
+}
+function edgeNeighbors(tri) {
+  const [x, y, t] = tri;
+  if (t === 0) return [[x,y-1,1],[x,y-1,3],[x-1,y,1],[x-1,y,2],[x,y,1]];
+  if (t === 1) return [[x,y+1,0],[x,y+1,2],[x+1,y,0],[x+1,y,3],[x,y,0]];
+  if (t === 2) return [[x,y-1,1],[x,y-1,3],[x+1,y,0],[x+1,y,3],[x,y,3]];
+  return [[x,y+1,0],[x,y+1,2],[x-1,y,1],[x-1,y,2],[x,y,2]];
+}
+function sqCompat(existing, addTris) {
+  const occ = new Set(), diag = new Map();
+  for (const t of existing) {
+    occ.add(triKey(t)); diag.set(`${t[0]},${t[1]}`, Math.floor(t[2] / 2));
+  }
+  for (const t of addTris) {
+    if (occ.has(triKey(t))) return false;
+    const sk = `${t[0]},${t[1]}`, d = Math.floor(t[2] / 2);
+    if (diag.has(sk) && diag.get(sk) !== d) return false;
+    diag.set(sk, d); occ.add(triKey(t));
+  }
+  return true;
+}
+function boundaryEdges(tris) {
+  const cnt = new Map();
+  for (const t of tris) {
+    for (const [a, b] of triEdges(t)) {
+      const k = edgeKey(a, b);
+      cnt.set(k, { a, b, c: (cnt.get(k)?.c || 0) + 1 });
+    }
+  }
+  return [...cnt.values()].filter(v => v.c === 1);
+}
+function txPt(p, rot, flip) {
+  let [x, y] = p;
+  if (flip) x = -x;
+  for (let i = 0; i < rot; i++) [x, y] = [-y, x];
+  return [x, y];
+}
+function canonKey(tris) {
+  const bes = boundaryEdges(tris);
+  let best = null;
+  for (const flip of [false, true]) {
+    for (let rot = 0; rot < 4; rot++) {
+      const es = []; let mx = Infinity, my = Infinity;
+      for (const e of bes) {
+        const a = txPt(e.a, rot, flip), b = txPt(e.b, rot, flip);
+        mx = Math.min(mx, a[0], b[0]); my = Math.min(my, a[1], b[1]);
+        es.push([a, b]);
+      }
+      const k = es.map(([a, b]) => edgeKey([a[0]-mx, a[1]-my], [b[0]-mx, b[1]-my])).sort().join(';');
+      if (best === null || k < best) best = k;
+    }
+  }
+  return best;
+}
+const SHAPE_KEY_MAP = {};
+SHAPES.forEach(s => { SHAPE_KEY_MAP[canonKey(s.tris)] = s; });
+
+const VERT_TYPE_MAP = {};
+for (let t = 0; t < 4; t++) VERT_TYPE_MAP[triVerts([0,0,t]).map(ptKey).sort().join('|')] = t;
+function vertsToTri(verts) {
+  const mx = Math.min(...verts.map(p => p[0])), my = Math.min(...verts.map(p => p[1]));
+  return [mx, my, VERT_TYPE_MAP[verts.map(p => ptKey([p[0]-mx, p[1]-my])).sort().join('|')]];
+}
+function transformTris(tris, rot, flip) {
+  const raw = tris.map(t => vertsToTri(triVerts(t).map(p => txPt(p, rot, flip))));
+  const mx = Math.min(...raw.map(t => t[0])), my = Math.min(...raw.map(t => t[1]));
+  return raw.map(t => [t[0]-mx, t[1]-my, t[2]]);
+}
+function trisBBox(tris) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const t of tris) for (const [x, y] of triVerts(t)) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  return { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY };
+}
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+function polyStr(pts) { return pts.map(p => p.join(',')).join(' '); }
+function drawShapeTris(svg, tris, fill, stroke = '#fff', sw = 0.06, opacity = 1) {
+  for (const t of tris) {
+    svg.appendChild(svgEl('polygon', {
+      points: polyStr(triVerts(t)), fill, stroke, 'stroke-width': sw,
+      'stroke-linejoin': 'round', opacity
+    }));
+  }
+}
+function loopPath(loop) {
+  return loop.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ' ' + p[1]).join(' ') + ' Z';
+}
+function renderMiniSvg(tris, fill, stroke='#fff', pad=0.25) {
+  const bb = trisBBox(tris);
+  const s = svgEl('svg', { viewBox: `${bb.minX-pad} ${bb.minY-pad} ${bb.w+pad*2} ${bb.h+pad*2}` });
+  drawShapeTris(s, tris, fill, stroke, 0.07);
+  return s;
+}
+
+function isFound(id) { return localStorage.getItem(`tb_v2_found_${id}`) === '1'; }
+function setFound(id) { localStorage.setItem(`tb_v2_found_${id}`, '1'); }
+function countFound() { return SHAPES.filter(s => isFound(s.id)).length; }
+function updateTopBadge() {
+  const c = countFound();
+  document.getElementById('topBadge').textContent = `14조각 중 ${c}`;
+  document.getElementById('s1CountText').textContent = `${c}/14`;
+}
+
+let currentStep = 1;
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    currentStep = Number(btn.dataset.step);
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.stage').forEach((st, idx) => st.classList.toggle('active', idx + 1 === currentStep));
+    playTone([520], 0.05);
+    if (currentStep === 2 && !s2Target) newStep2Question();
+    if (currentStep === 3) renderPuzzleStage(3);
+    if (currentStep === 4) renderPuzzleStage(4);
+  };
+});
+
+// STEP 1: 14조각 알아보기 (4가지 트리아볼로 기본형 순차 가짓수 세기)
+const S1_BASES = [
+  { name: '기본① 정사각형+날개', label: '기본① (1~8)', tris: [[0, 0, 0], [0, 0, 1], [1, 0, 0]], hint: '가로 직사각형(#1)에서 시계 반대 방향으로 8조각 찾기' },
+  { name: '기본② 빗변 연결 3조각', label: '기본② (9~12)', tris: [[-1, 0, 1], [-1, 1, 2], [0, 0, 0]], hint: '빗변 연결 3조각에서 새 조각 #9~#12 찾기' },
+  { name: '기본③ 사다리꼴형', label: '기본③ (13)', tris: [[-1, -1, 1], [0, -1, 3], [0, 0, 0]], hint: '큰 직각/사다리꼴형에서 새 조각 #13 찾기' },
+  { name: '기본④ 긴 평행사변형형', label: '기본④ (14)', tris: [[-1, 0, 1], [0, -1, 1], [0, 0, 0]], hint: '긴 평행사변형형에서 마지막 #14 찾기' },
+];
+let s1BaseIdx = 0;
+let s1Fourth = [1,0,1]; // start with horizontal rectangle #1!
+let s1AltFlip = false;
+let s1ShowSil = true;
+let s1DupId = null;
+
+function renderS1BaseStrip() {
+  const strip = document.getElementById('s1BaseStrip');
+  strip.innerHTML = '';
+  S1_BASES.forEach((b, i) => {
+    const btn = document.createElement('button');
+    // Check how many of this base's unique shapes are found
+    const spots = getS1AllValidSpots(b.tris);
+    const ids = new Set(spots.map(sp => {
+      const m = SHAPE_KEY_MAP[canonKey([...b.tris, sp.tri])];
+      return m ? m.id : null;
+    }).filter(Boolean));
+    const doneAll = [...ids].every(id => isFound(id));
+    btn.className = 'pz-chip' + (i === s1BaseIdx ? ' active' : '') + (doneAll ? ' done' : '');
+    btn.textContent = b.label + (doneAll ? ' ✓' : '');
+    btn.onclick = () => {
+      s1BaseIdx = i; s1Fourth = null; s1DupId = null;
+      playTone([480], 0.05);
+      setS1Status(`${b.hint}`);
+      renderS1Board();
+    };
+    strip.appendChild(btn);
+  });
+}
+
+function getS1AllValidSpots(baseTris) {
+  const byEdge = new Map();
+  for (const t of baseTris) {
+    for (const [a, b] of triEdges(t)) {
+      const ek = edgeKey(a, b);
+      const cnt = baseTris.reduce((acc, tr) => acc + (triEdges(tr).some(([p, q]) => edgeKey(p, q) === ek) ? 1 : 0), 0);
+      if (cnt !== 1) continue;
+      const ns = edgeNeighbors(t).filter(n => triEdges(n).some(([p, q]) => edgeKey(p, q) === ek) && sqCompat(baseTris, [n]));
+      if (!ns.length) continue;
+      byEdge.set(ek, { mx: (a[0]+b[0])/2, my: (a[1]+b[1])/2, options: ns, tri: ns[s1AltFlip ? (ns.length-1) : 0] });
+    }
+  }
+  return [...byEdge.values()];
+}
+
+function renderS1Catalog(freshId = null) {
+  const grid = document.getElementById('s1Catalog');
+  grid.innerHTML = '';
+  SHAPES.forEach(s => {
+    const found = isFound(s.id);
+    const cell = document.createElement('div');
+    cell.className = 'cat-item' + (found ? ' found' : '') + (freshId === s.id ? ' fresh' : '') + (s1DupId === s.id ? ' dup' : '');
+    const num = document.createElement('span');
+    num.className = 'cat-num'; num.textContent = s.id;
+    cell.appendChild(num);
+    if (found || s1ShowSil) cell.appendChild(renderMiniSvg(s.tris, found ? s.color : '#A39A8C', found ? '#fff' : 'rgba(255,255,255,0.45)', 0.28));
+    cell.onclick = () => openShapeModal(s, found || s1ShowSil);
+    grid.appendChild(cell);
+  });
+  updateTopBadge();
+}
+function openShapeModal(s, showShape) {
+  document.getElementById('smTitle').textContent = showShape ? `조각 #${s.id}` : `아직 못 찾은 조각 #${s.id}`;
+  const svg = document.getElementById('smSvg'); svg.innerHTML = '';
+  const bb = trisBBox(s.tris);
+  svg.setAttribute('viewBox', `${bb.minX-0.3} ${bb.minY-0.3} ${bb.w+0.6} ${bb.h+0.6}`);
+  drawShapeTris(svg, s.tris, showShape ? s.color : '#D5CEC2', '#fff', 0.06);
+  document.getElementById('smDesc').textContent = showShape
+    ? `직각삼각형 4개로 만든 ${s.id}번 테트라볼로예요.`
+    : `기본①→④를 옮겨 붙이며 이 조각을 찾아보세요!`;
+  document.getElementById('shapeModal').classList.add('open');
+}
+document.getElementById('smClose').onclick = () => document.getElementById('shapeModal').classList.remove('open');
+
+function setS1Status(msg, cls = '') {
+  const el = document.getElementById('s1Status');
+  el.textContent = msg; el.className = 'status-pill' + (cls ? ' ' + cls : '');
+}
+
+function renderS1Board(freshId = null) {
+  renderS1BaseStrip();
+  const baseTris = S1_BASES[s1BaseIdx].tris;
+  const svg = document.getElementById('s1Svg'); svg.innerHTML = '';
+  const spots = getS1AllValidSpots(baseTris);
+  const all = s1Fourth ? [...baseTris, s1Fourth] : [...baseTris];
+
+  const pts = [];
+  all.forEach(t => triVerts(t).forEach(p => pts.push(p)));
+  spots.forEach(sp => {
+    triVerts(sp.tri).forEach(p => pts.push(p));
+    pts.push([sp.mx, sp.my]);
+  });
+  const minX = Math.min(...pts.map(p => p[0])) - 0.55, maxX = Math.max(...pts.map(p => p[0])) + 0.55;
+  const minY = Math.min(...pts.map(p => p[1])) - 0.55, maxY = Math.max(...pts.map(p => p[1])) + 0.55;
+  const w = Math.max(4.4, maxX - minX), h = Math.max(3.8, maxY - minY);
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  svg.setAttribute('viewBox', `${cx - w/2} ${cy - h/2} ${w} ${h}`);
+
+  // Draw fixed 3-triangle base
+  drawShapeTris(svg, baseTris, '#6E7E91', '#fff', 0.055);
+
+  // Draw currently placed 4th triangle (clickable to flip if alternate exists!)
+  if (s1Fourth) {
+    const m = SHAPE_KEY_MAP[canonKey(all)];
+    const col = m ? m.color : '#E79F51';
+    const pEl = svgEl('polygon', {
+      points: polyStr(triVerts(s1Fourth)), fill: col, stroke: '#2A2622',
+      'stroke-width': 0.055, 'stroke-linejoin': 'round', style: 'cursor:pointer'
+    });
+    pEl.onclick = () => flipCurrentS1Fourth();
+    svg.appendChild(pEl);
+  }
+
+  // Draw + spots around the 3-triangle base
+  spots.forEach(sp => {
+    const isActiveSpot = s1Fourth && sp.options.some(o => triKey(o) === triKey(s1Fourth));
+    if (isActiveSpot) return;
+    const g = svgEl('g', { class: 'plus-hit' });
+    g.appendChild(svgEl('polygon', {
+      points: polyStr(triVerts(sp.tri)), fill: 'rgba(42,157,143,0.10)',
+      stroke: 'rgba(42,157,143,0.34)', 'stroke-width': 0.028, 'stroke-dasharray': '0.08 0.06'
+    }));
+    g.appendChild(svgEl('circle', { cx: sp.mx, cy: sp.my, r: 0.17, fill: '#FFFDF8', stroke: '#2A9D8F', 'stroke-width': 0.04 }));
+    g.appendChild(svgEl('text', { x: sp.mx, y: sp.my + 0.075, 'text-anchor': 'middle', 'font-size': 0.24, 'font-weight': 'bold', fill: '#2A9D8F' })).textContent = '+';
+    g.onclick = () => placeS1Fourth(sp.tri);
+    svg.appendChild(g);
+  });
+
+  document.getElementById('s1UndoBtn').disabled = !s1Fourth;
+  renderS1Catalog(freshId);
+}
+
+function flipCurrentS1Fourth() {
+  if (!s1Fourth) return;
+  const baseTris = S1_BASES[s1BaseIdx].tris;
+  const spots = getS1AllValidSpots(baseTris);
+  const sp = spots.find(s => s.options.some(o => triKey(o) === triKey(s1Fourth)));
+  if (sp && sp.options.length > 1) {
+    const other = sp.options.find(o => triKey(o) !== triKey(s1Fourth));
+    s1AltFlip = !s1AltFlip;
+    placeS1Fourth(other);
+  } else {
+    s1AltFlip = !s1AltFlip;
+    playTone([590], 0.05);
+    renderS1Board();
+  }
+}
+
+function placeS1Fourth(tri) {
+  s1Fourth = tri;
+  s1DupId = null;
+  const baseTris = S1_BASES[s1BaseIdx].tris;
+  const m = SHAPE_KEY_MAP[canonKey([...baseTris, tri])];
+  if (m) {
+    if (!isFound(m.id)) {
+      setFound(m.id); playTone([523, 659, 784], 0.1); burstConfetti();
+      setS1Status(`새 조각 발견! #${m.id} 등록 🎉 (누적 ${countFound()}/14)`, 'good');
+      renderS1Board(m.id);
+    } else {
+      s1DupId = m.id;
+      playTone([280, 220], 0.09);
+      setS1Status(`삑! 이미 찾은 #${m.id} 조각과 돌리면 같아요!`, 'warn');
+      const svg = document.getElementById('s1Svg');
+      svg.classList.remove('shake'); void svg.offsetWidth; svg.classList.add('shake');
+      renderS1Board();
+    }
+    return;
+  }
+  renderS1Board();
+}
+
+document.getElementById('s1FlipBtn').onclick = () => {
+  if (s1Fourth) flipCurrentS1Fourth();
+  else { s1AltFlip = !s1AltFlip; playTone([590], 0.05); renderS1Board(); }
+};
+document.getElementById('s1UndoBtn').onclick = () => {
+  if (s1Fourth) { s1Fourth = null; s1DupId = null; setS1Status(S1_BASES[s1BaseIdx].hint); renderS1Board(); }
+};
+document.getElementById('s1SilBtn').onclick = (e) => { s1ShowSil = !s1ShowSil; e.currentTarget.classList.toggle('on', s1ShowSil); renderS1Catalog(); };
+document.getElementById('s1ResetBtn').onclick = () => document.getElementById('resetModal').classList.add('open');
+document.getElementById('modalCancel').onclick = () => document.getElementById('resetModal').classList.remove('open');
+document.getElementById('modalConfirm').onclick = () => {
+  SHAPES.forEach(s => localStorage.removeItem(`tb_v2_found_${s.id}`));
+  s1Fourth = null; s1DupId = null; document.getElementById('resetModal').classList.remove('open');
+  setS1Status('도감을 비웠어요. 기본①부터 순서대로 찾아보세요!'); renderS1Board();
+};
+
+// STEP 2: 1조각 그림자 찾기
+let s2Target = null, s2Rot = 0, s2Flip = false, s2Choices = [], s2Solved = false;
+let s2Score = Number(localStorage.getItem('tb_s2_score') || '0');
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function newStep2Question() {
+  s2Target = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+  s2Rot = Math.floor(Math.random() * 4); s2Flip = Math.random() < 0.5; s2Solved = false;
+  const others = SHAPES.filter(s => s.id !== s2Target.id);
+  others.sort((a, b) => (Math.abs(a.w-s2Target.w)+Math.abs(a.h-s2Target.h)+Math.random()*1.2) - (Math.abs(b.w-s2Target.w)+Math.abs(b.h-s2Target.h)+Math.random()*1.2));
+  s2Choices = shuffle([s2Target, others[0], others[1], others[2]]);
+  const st = document.getElementById('s2Status');
+  st.textContent = `그림자와 똑같은 조각을 찾아보세요 (누적 정답 ${s2Score})`; st.className = 'status-pill';
+  renderS2();
+}
+function renderS2ShadowOnly() {
+  const svg = document.getElementById('s2Svg'); svg.innerHTML = '';
+  const tris = transformTris(s2Target.tris, s2Rot, s2Flip);
+  const bb = trisBBox(tris), sz = Math.max(bb.w, bb.h) + 1.2;
+  const cx = (bb.minX + bb.maxX) / 2, cy = (bb.minY + bb.maxY) / 2;
+  svg.setAttribute('viewBox', `${cx - sz/2} ${cy - sz/2} ${sz} ${sz}`);
+  drawShapeTris(svg, tris, s2Solved ? s2Target.color : 'var(--shadow-fill)', s2Solved ? '#fff' : 'var(--shadow-fill)', s2Solved ? 0.055 : 0.015);
+}
+function renderS2() {
+  renderS2ShadowOnly();
+  const opts = document.getElementById('s2Options'); opts.innerHTML = '';
+  s2Choices.forEach(ch => {
+    const btn = document.createElement('button'); btn.className = 'opt-btn';
+    btn.appendChild(renderMiniSvg(ch.tris, ch.color, '#fff', 0.25));
+    const lbl = document.createElement('span'); lbl.className = 'opt-label'; lbl.textContent = `#${ch.id}`;
+    btn.appendChild(lbl);
+    btn.onclick = () => {
+      if (s2Solved) return;
+      if (ch.id === s2Target.id) {
+        s2Solved = true; s2Score += 1; localStorage.setItem('tb_s2_score', String(s2Score));
+        btn.classList.add('correct'); playTone([523, 659, 784], 0.1); burstConfetti();
+        const st = document.getElementById('s2Status');
+        st.textContent = `정답이에요! #${ch.id} 조각이 딱 맞아요 🎉 (누적 ${s2Score})`; st.className = 'status-pill good';
+        renderS2ShadowOnly();
+      } else {
+        btn.classList.add('wrong'); playTone([250, 210], 0.09);
+        const st = document.getElementById('s2Status');
+        st.textContent = '조금 달라요! 직각과 빗변 위치를 비교해 보세요'; st.className = 'status-pill warn';
+        setTimeout(() => btn.classList.remove('wrong'), 420);
+      }
+    };
+    opts.appendChild(btn);
+  });
+}
+document.getElementById('s2RotBtn').onclick = () => { s2Rot = (s2Rot + 1) % 4; playTone([500], 0.05); renderS2ShadowOnly(); };
+document.getElementById('s2FlipBtn').onclick = () => { s2Flip = !s2Flip; playTone([580], 0.05); renderS2ShadowOnly(); };
+document.getElementById('s2NextBtn').onclick = () => { playTone([460], 0.05); newStep2Question(); };
+
+// STEP 3 & 4: 그림자 퍼즐
+const pzState = {
+  3: { idx: 0, selPiece: 0, rot: 0, flip: false, placed: {}, hintIdx: -1 },
+  4: { idx: 0, selPiece: 0, rot: 0, flip: false, placed: {}, hintIdx: -1 },
+};
+function pzList(step) { return step === 3 ? CONCAVE_PZ : CONVEX_PZ; }
+function pzDoneKey(step, idx) { return step === 3 ? `tb_pz_con_${idx}` : `tb_pz_cvx_${idx}`; }
+function isPzDone(step, idx) { return localStorage.getItem(pzDoneKey(step, idx)) === '1'; }
+
+function renderPuzzleStage(step) {
+  const list = pzList(step), st = pzState[step], pz = list[st.idx];
+  const strip = document.getElementById(`s${step}Strip`);
+  const svg = document.getElementById(`s${step}Svg`);
+  const tray = document.getElementById(`s${step}Tray`);
+  const statusEl = document.getElementById(`s${step}Status`);
+
+  strip.innerHTML = '';
+  list.forEach((item, i) => {
+    const b = document.createElement('button');
+    const done = isPzDone(step, i);
+    b.className = 'pz-chip' + (i === st.idx ? ' active' : '') + (done ? ' done' : '');
+    b.textContent = `${item.level}조각 · ${item.name}${done ? ' ✓' : ''}`;
+    b.onclick = () => {
+      st.idx = i; st.selPiece = 0; st.rot = 0; st.flip = false; st.placed = {}; st.hintIdx = -1;
+      playTone([480], 0.05); renderPuzzleStage(step);
+    };
+    strip.appendChild(b);
+  });
+
+  const targetTris = [], targetKeys = new Set();
+  pz.pieces.forEach(pc => pc.tris.forEach(t => { targetTris.push(t); targetKeys.add(triKey(t)); }));
+  const bb = trisBBox(targetTris), pad = 0.65;
+  svg.setAttribute('viewBox', `${bb.minX - pad} ${bb.minY - pad} ${bb.w + pad*2} ${bb.h + pad*2}`);
+  svg.innerHTML = '';
+
+  targetTris.forEach(t => {
+    const poly = svgEl('polygon', {
+      points: polyStr(triVerts(t)), fill: 'var(--shadow-fill)',
+      stroke: 'var(--shadow-inner)', 'stroke-width': 0.03, style: 'cursor:pointer'
+    });
+    poly.onclick = () => tryPlacePiece(step, t);
+    svg.appendChild(poly);
+  });
+  svg.appendChild(svgEl('path', {
+    d: loopPath(pz.loop), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 0.055,
+    'pointer-events': 'none', 'stroke-linejoin': 'round'
+  }));
+  if (st.hintIdx >= 0 && st.hintIdx < pz.pieces.length) {
+    const hpc = pz.pieces[st.hintIdx], col = SHAPE_BY_ID[hpc.id].color;
+    hpc.tris.forEach(t => {
+      svg.appendChild(svgEl('polygon', {
+        points: polyStr(triVerts(t)), fill: col, opacity: 0.28,
+        stroke: '#fff', 'stroke-width': 0.05, 'stroke-dasharray': '0.12 0.08', 'pointer-events': 'none'
+      }));
+    });
+  }
+
+  let covered = new Set();
+  Object.entries(st.placed).forEach(([pIdxStr, tris]) => {
+    const pIdx = Number(pIdxStr), col = SHAPE_BY_ID[pz.pieces[pIdx].id].color;
+    tris.forEach(t => {
+      covered.add(triKey(t));
+      const pEl = svgEl('polygon', {
+        points: polyStr(triVerts(t)), fill: col, stroke: '#fff', 'stroke-width': 0.05,
+        'stroke-linejoin': 'round', style: 'cursor:pointer'
+      });
+      pEl.onclick = () => { delete st.placed[pIdx]; st.selPiece = pIdx; playTone([360], 0.05); renderPuzzleStage(step); };
+      svg.appendChild(pEl);
+    });
+  });
+
+  tray.className = 'tray' + (pz.pieces.length === 2 ? ' two' : '');
+  tray.innerHTML = '';
+  pz.pieces.forEach((pc, i) => {
+    const s = SHAPE_BY_ID[pc.id];
+    const btn = document.createElement('button');
+    const isSel = i === st.selPiece, isPl = Boolean(st.placed[i]);
+    btn.className = 'piece-btn' + (isSel ? ' selected' : '') + (isPl ? ' placed' : '');
+    btn.appendChild(renderMiniSvg(isSel ? transformTris(s.tris, st.rot, st.flip) : s.tris, s.color, '#fff', 0.25));
+    const tag = document.createElement('span'); tag.className = 'piece-tag';
+    tag.textContent = `조각 #${pc.id}${isPl ? ' (놓음)' : ''}`;
+    btn.appendChild(tag);
+    btn.onclick = () => { st.selPiece = i; playTone([500], 0.05); renderPuzzleStage(step); };
+    tray.appendChild(btn);
+  });
+
+  if (covered.size === targetKeys.size && Object.keys(st.placed).length === pz.pieces.length) {
+    statusEl.textContent = `완성! ${pz.name} 퍼즐을 모두 채웠어요 🎉`;
+    statusEl.className = 'status-pill good';
+  } else {
+    const left = pz.pieces.length - Object.keys(st.placed).length;
+    statusEl.textContent = step === 3
+      ? `남은 조각 ${left}개 — 조각을 고르고 그림자 칸을 눌러 보세요`
+      : `남은 조각 ${left}개 — 회전·뒤집기로 볼록한 도형을 채워 보세요`;
+    statusEl.className = 'status-pill';
+  }
+}
+
+function tryPlacePiece(step, clickedTri) {
+  const pz = pzList(step)[pzState[step].idx], st = pzState[step];
+  const targetKeys = new Set();
+  pz.pieces.forEach(pc => pc.tris.forEach(t => targetKeys.add(triKey(t))));
+  const otherKeys = new Set();
+  Object.entries(st.placed).forEach(([k, arr]) => {
+    if (Number(k) !== st.selPiece) arr.forEach(t => otherKeys.add(triKey(t)));
+  });
+
+  const baseShape = transformTris(SHAPE_BY_ID[pz.pieces[st.selPiece].id].tris, st.rot, st.flip);
+  let placedTris = null;
+  for (const bt of baseShape) {
+    if (bt[2] !== clickedTri[2]) continue;
+    const dx = clickedTri[0] - bt[0], dy = clickedTri[1] - bt[1];
+    const cand = baseShape.map(t => [t[0] + dx, t[1] + dy, t[2]]);
+    if (cand.every(t => targetKeys.has(triKey(t)) && !otherKeys.has(triKey(t)))) {
+      placedTris = cand; break;
+    }
+  }
+  if (placedTris) {
+    st.placed[st.selPiece] = placedTris; playTone([520], 0.06);
+    for (let i = 0; i < pz.pieces.length; i++) if (!st.placed[i]) { st.selPiece = i; break; }
+    if (Object.keys(st.placed).length === pz.pieces.length) {
+      localStorage.setItem(pzDoneKey(step, st.idx), '1');
+      playTone([523, 659, 784, 1046], 0.1); burstConfetti();
+    }
+    renderPuzzleStage(step);
+  } else {
+    playTone([240, 200], 0.08);
+    const statusEl = document.getElementById(`s${step}Status`);
+    statusEl.textContent = '이 방향으론 안 맞아요! ↻ 회전 / ⇄ 뒤집기 후 다시 눌러 보세요';
+    statusEl.className = 'status-pill warn';
+    const svg = document.getElementById(`s${step}Svg`);
+    svg.classList.remove('shake'); void svg.offsetWidth; svg.classList.add('shake');
+  }
+}
+
+[3, 4].forEach(step => {
+  document.getElementById(`s${step}RotBtn`).onclick = () => { pzState[step].rot = (pzState[step].rot + 1) % 4; playTone([500], 0.05); renderPuzzleStage(step); };
+  document.getElementById(`s${step}FlipBtn`).onclick = () => { pzState[step].flip = !pzState[step].flip; playTone([580], 0.05); renderPuzzleStage(step); };
+  document.getElementById(`s${step}ClearBtn`).onclick = () => { delete pzState[step].placed[pzState[step].selPiece]; playTone([360], 0.05); renderPuzzleStage(step); };
+  document.getElementById(`s${step}HintBtn`).onclick = () => {
+    const st = pzState[step], pz = pzList(step)[st.idx];
+    const nextIdx = pz.pieces.findIndex((_, i) => !st.placed[i]);
+    st.hintIdx = nextIdx >= 0 ? nextIdx : (st.hintIdx + 1) % pz.pieces.length;
+    playTone([640], 0.06); renderPuzzleStage(step);
+  };
+});
+
+// Mark starting horizontal rectangle (#1) found when starting fresh
+if (countFound() === 0 && s1Fourth) {
+  const m0 = SHAPE_KEY_MAP[canonKey([...S1_BASES[0].tris, s1Fourth])];
+  if (m0) setFound(m0.id);
+}
+renderS1Board();
+</script>
+</body>
+</html>
