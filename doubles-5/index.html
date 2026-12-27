@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>같은 수(1~5)의 합</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #FFFBF5;
+    --surface: #FFFFFF;
+    --border: #EAE1D5;
+    --ink: #24201B;
+    --muted: #786E63;
+    --coral: #E87D4B;
+    --coral-soft: #FFF3EC;
+    --olive: #6B9440;
+    --gold: #D69F3B;
+    --mint: #1F9D75;
+    --mint-soft: #E8F8F2;
+    --yellow-soft: #FFF8DD;
+    --red: #DF5A5A;
+    --red-soft: #FDECEC;
+  }
+
+  html, body {
+    margin: 0; padding: 0; min-height: 100dvh;
+    overflow-x: hidden; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EBE3D6 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1 1 auto; width: 100%; max-width: 920px;
+    margin: 0 auto; padding: 12px 16px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-pill {
+    background: var(--coral); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .brand-title { font-size: clamp(19px, 4.4vw, 24px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-chip {
+    background: var(--yellow-soft); border: 1.5px solid #F2D783; color: #8F5B00;
+    font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .sound-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 17px; cursor: pointer; display: grid; place-items: center;
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: #F1EBE0; padding: 4px; border-radius: 16px; flex-shrink: 0;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 9px 6px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .tab.active[data-step="1"] { color: var(--coral); }
+  .tab.active[data-step="2"] { color: var(--mint); }
+  .tab.active[data-step="3"] { color: #C26B00; }
+
+  .panel { display: none; flex-direction: column; gap: 14px; flex: 1 1 auto; }
+  .panel.active { display: flex; }
+
+  .subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hint { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+  /* Step 1: Twin dice card stage */
+  .dice-stage {
+    background: var(--coral-soft); border: 3px solid #F6C5AA; border-radius: 26px;
+    padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .dice-stage.solved { background: var(--mint-soft); border-color: var(--mint); }
+  .dice-pair {
+    display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 26px);
+  }
+  .die {
+    width: clamp(112px, 24vw, 152px); aspect-ratio: 1 / 1;
+    border-radius: 24px; flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: clamp(16px, 3vw, 22px); gap: 6px; place-items: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12), inset 0 -4px 0 rgba(0,0,0,0.12);
+  }
+  .die.green { background: var(--olive); }
+  .die.gold { background: var(--gold); }
+  .pip { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: transparent; }
+  .pip.on { background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+  .plus-sign { font-size: clamp(32px, 7vw, 44px); font-weight: 700; color: #5A5147; line-height: 1; }
+
+  .eq-pill {
+    background: var(--surface); border: 2.5px solid var(--border); border-radius: 18px;
+    padding: 10px 24px; font-size: clamp(28px, 6vw, 40px); font-weight: 700;
+    display: inline-flex; align-items: center; gap: 10px; line-height: 1;
+  }
+  .eq-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 58px; height: 50px; padding: 0 12px;
+    border-radius: 14px; border: 3px dashed var(--coral);
+    background: var(--coral-soft); color: var(--coral);
+    font-size: clamp(26px, 5.4vw, 34px); line-height: 1;
+  }
+  .eq-slot.filled { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+
+  /* Step 2: Number bond stage */
+  .bond-stage {
+    border-radius: 26px; padding: 28px 20px; border: 3px solid #F2B5CB;
+    background: #FFF0F5; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .bond-stage.theme-0 { background: #FFF0F5; border-color: #F29AB9; --bond-line: #E85B8E; }
+  .bond-stage.theme-1 { background: #FFFBEB; border-color: #EED16D; --bond-line: #D4A106; }
+  .bond-stage.theme-2 { background: #EEF8FF; border-color: #82C8F2; --bond-line: #2F92CE; }
+  .bond-stage.theme-3 { background: #F5F0FF; border-color: #C4A8EA; --bond-line: #8A3BA8; }
+  .bond-stage.theme-4 { background: #EFFAF0; border-color: #8FD18E; --bond-line: #429E46; }
+  .bond-stage.solved { background: var(--mint-soft); border-color: var(--mint); --bond-line: var(--mint); }
+
+  .bond-wrap {
+    width: min(320px, 90%); display: flex; flex-direction: column; align-items: center;
+  }
+  .bond-top {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+  }
+  .bond-node {
+    width: clamp(84px, 20vw, 108px); height: clamp(74px, 17vw, 94px);
+    background: var(--surface); border: 3px solid var(--bond-line, #E85B8E);
+    border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: clamp(32px, 7vw, 44px); font-weight: 700; color: var(--ink); line-height: 1;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+  }
+  .bond-lines { width: 100%; height: 54px; display: block; }
+  .bond-result {
+    width: clamp(98px, 23vw, 124px); height: clamp(78px, 18vw, 98px);
+    background: var(--surface); border: 3.5px dashed var(--bond-line, #E85B8E);
+    border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: clamp(34px, 7.5vw, 46px); font-weight: 700; color: var(--bond-line, #E85B8E);
+    line-height: 1;
+  }
+  .bond-result.filled { border-style: solid; border-color: var(--mint); background: #FFFFFF; color: var(--mint); }
+
+  /* Step 3: Challenge equation card */
+  .quiz-stage {
+    background: var(--yellow-soft); border: 3px solid #EED27B; border-radius: 26px;
+    padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .quiz-stage.solved { background: var(--mint-soft); border-color: var(--mint); }
+  .quiz-eq {
+    font-size: clamp(40px, 9vw, 60px); font-weight: 700; line-height: 1;
+    display: inline-flex; align-items: center; gap: 14px;
+  }
+  .quiz-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: clamp(74px, 16vw, 96px); height: clamp(64px, 14vw, 82px); padding: 0 12px;
+    border-radius: 18px; border: 4px dashed #C26B00;
+    background: #FFFFFF; color: #C26B00; line-height: 1;
+  }
+  .quiz-slot.filled { border-style: solid; border-color: var(--mint); background: #FFFFFF; color: var(--mint); }
+
+  .feedback { text-align: center; font-size: 15px; font-weight: 700; min-height: 22px; color: var(--muted); }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: var(--red); }
+
+  .num-pad {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .pad-btn {
+    min-height: 58px; border-radius: 16px; border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: clamp(22px, 5vw, 26px); font-weight: 700;
+    box-shadow: 0 3px 0 #E4DBD0; cursor: pointer;
+  }
+  .pad-btn:active { transform: translateY(2px); }
+  .pad-btn.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+  .pad-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); animation: shake 0.3s ease; }
+
+  .action-row { display: grid; grid-template-columns: 1fr; max-width: 560px; width: 100%; margin: 0 auto; }
+  .btn {
+    border: none; border-radius: 16px; padding: 12px 16px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-mint { background: var(--mint); color: #fff; }
+  .btn-amber { background: #D97706; color: #fff; }
+
+  .celeb-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(36, 32, 27, 0.52); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
+  }
+  .celeb-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
+  .celeb-card {
+    position: relative; z-index: 2;
+    background: #FFFFFF; border: 4px solid #F59E0B; border-radius: 30px;
+    padding: 28px 28px 24px; max-width: 380px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .celeb-trophy { font-size: 86px; line-height: 1.05; display: inline-block; animation: trophyWiggle 1.1s ease-in-out infinite; }
+  .celeb-ribbon {
+    display: inline-block; margin-top: 10px;
+    background: #FEF3C7; color: #B45309; border: 1.5px solid #FCD34D;
+    padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+  }
+  .celeb-title { margin: 12px 0 6px; font-size: 26px; font-weight: 700; }
+  .celeb-sub { margin: 0 0 20px; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .celeb-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .confetti-piece {
+    position: fixed; top: -20px; z-index: 1; font-size: 24px;
+    pointer-events: none; animation: confettiFall 2.4s ease-in forwards;
+  }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes popBounce { 0%{transform:scale(0.6);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @keyframes trophyWiggle { 0%,100%{transform:rotate(-5deg) scale(1)} 50%{transform:rotate(5deg) scale(1.08)} }
+  @keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(520deg);opacity:0.15} }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar { flex-shrink: 0; display: flex; align-items: center; padding: 8px 14px 0; background: transparent; }
+  .portal-back-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.92); border: 1.5px solid #E5DDD0; color: #2A241E; text-decoration: none;
+    font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-2</span>
+      <span class="brand-title">같은 수(1~5)의 합</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="학습 단계">
+    <button class="tab active" data-step="1" type="button">1. 점으로 익히기</button>
+    <button class="tab" data-step="2" type="button">2. 수 모으기</button>
+    <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
+  </nav>
+
+  <!-- STEP 1: Twin dice dot cards -->
+  <section class="panel active" id="panel-1">
+    <div class="subbar">
+      <span class="hint">두 주사위의 점을 모으면 몇이 될까요?</span>
+      <span class="hint" id="s1Progress">1 / 5</span>
+    </div>
+    <div class="dice-stage" id="s1Stage">
+      <div class="dice-pair">
+        <div class="die green" id="s1DieL"></div>
+        <span class="plus-sign">+</span>
+        <div class="die gold" id="s1DieR"></div>
+      </div>
+      <div class="eq-pill" id="s1Eq"></div>
+    </div>
+    <div class="feedback" id="s1Feedback">아래에서 알맞은 수를 눌러 보세요!</div>
+    <div class="num-pad" id="s1Pad"></div>
+    <div class="action-row">
+      <button class="btn btn-coral" id="s1NextBtn" type="button">다음 문제 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: Number bond -->
+  <section class="panel" id="panel-2">
+    <div class="subbar">
+      <span class="hint">같은 수 두 개를 모으면 얼마일까요?</span>
+      <span class="hint" id="s2Progress">1 / 10</span>
+    </div>
+    <div class="bond-stage theme-0" id="s2Stage">
+      <div class="bond-wrap">
+        <div class="bond-top">
+          <div class="bond-node" id="s2NodeL">1</div>
+          <div class="bond-node" id="s2NodeR">1</div>
+        </div>
+        <svg class="bond-lines" viewBox="0 0 320 54" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="54" y1="0" x2="160" y2="54" stroke="var(--bond-line, #E85B8E)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="266" y1="0" x2="160" y2="54" stroke="var(--bond-line, #E85B8E)" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="bond-result" id="s2Result">?</div>
+      </div>
+    </div>
+    <div class="feedback" id="s2Feedback">아래에서 모은 수를 골라 보세요!</div>
+    <div class="num-pad" id="s2Pad"></div>
+    <div class="action-row">
+      <button class="btn btn-mint" id="s2NextBtn" type="button">다음 수 모으기 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 10-question mixed challenge -->
+  <section class="panel" id="panel-3">
+    <div class="subbar">
+      <span class="hint">1+1 ~ 5+5 빠르게 도전해 보세요!</span>
+      <span class="hint" id="s3Progress">1 / 10</span>
+    </div>
+    <div class="quiz-stage" id="s3Stage">
+      <div class="quiz-eq" id="s3Eq"></div>
+    </div>
+    <div class="feedback" id="s3Feedback">정답을 골라 보세요!</div>
+    <div class="num-pad" id="s3Pad"></div>
+    <div class="action-row">
+      <button class="btn btn-amber" id="s3NextBtn" type="button">다시 섞기 ↻</button>
+    </div>
+  </section>
+</div>
+
+<div class="celeb-overlay" id="celebOverlay" role="dialog" aria-modal="true" aria-label="10문제 완성 축하">
+  <div class="celeb-card">
+    <div class="celeb-trophy">🏆</div>
+    <div><span class="celeb-ribbon">🎉 10 / 10 모두 완성!</span></div>
+    <h2 class="celeb-title">정말 최고예요!</h2>
+    <p class="celeb-sub">같은 수의 합 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐</p>
+    <div class="celeb-btns">
+      <button class="btn" style="background:#F3EFE8;color:#4E453C;" id="celebCloseBtn" type="button">닫기</button>
+      <button class="btn btn-coral" id="celebRetryBtn" type="button">다시 도전하기 ↻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+  };
+  function drawDie(el, n) {
+    const on = new Set(PIP_MAP[n] || []);
+    el.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const p = document.createElement("span");
+      p.className = "pip" + (on.has(i) ? " on" : "");
+      el.appendChild(p);
+    }
+  }
+
+  const sounds = {
+    tap: new Audio("snd_tap.mp3"),
+    good: new Audio("snd_good.mp3"),
+    wrong: new Audio("snd_wrong.mp3"),
+    fanfare: new Audio("snd_fanfare.mp3"),
+  };
+  Object.values(sounds).forEach(a => { a.preload = "auto"; });
+  let soundOn = true;
+  try { if (localStorage.getItem("sn_dbl5_sound") === "0") soundOn = false; } catch {}
+  const soundBtn = document.getElementById("soundBtn");
+  function updateSoundUI() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+  updateSoundUI();
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("sn_dbl5_sound", soundOn ? "1" : "0"); } catch {}
+    updateSoundUI();
+    if (soundOn) play("tap");
+  });
+  function play(name) {
+    if (!soundOn) return;
+    const base = sounds[name]; if (!base) return;
+    try {
+      const a = base.cloneNode(); a.volume = name === "tap" ? 0.65 : 0.9;
+      a.play().catch(() => { try { base.currentTime = 0; base.play().catch(() => {}); } catch {} });
+    } catch {}
+  }
+
+  let stars = 0;
+  try { const v = Number(localStorage.getItem("sn_dbl5_stars")); if (Number.isFinite(v)) stars = v; } catch {}
+  const starChip = document.getElementById("starChip");
+  function addStar(d = 1) {
+    stars += d;
+    try { localStorage.setItem("sn_dbl5_stars", String(stars)); } catch {}
+    starChip.textContent = `⭐ ${stars}`;
+  }
+  starChip.textContent = `⭐ ${stars}`;
+
+  let curStep = 1;
+  let autoTimer = null;
+  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      clearAuto();
+      curStep = Number(tab.dataset.step);
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
+      play("tap");
+      if (curStep === 1) renderS1(false);
+      if (curStep === 2) renderS2(false);
+      if (curStep === 3) renderS3(false);
+    });
+  });
+
+  const ANSWERS = [2, 4, 6, 8, 10];
+  function buildPad(container, onPick) {
+    container.innerHTML = "";
+    for (const v of ANSWERS) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pad-btn"; b.textContent = String(v);
+      b.addEventListener("click", () => onPick(v, b));
+      container.appendChild(b);
+    }
+  }
+
+  // STEP 1: Twin dice (1+1 .. 5+5)
+  const S1_LIST = [1, 2, 3, 4, 5];
+  let s1Idx = 0, s1Locked = false;
+  const s1Stage = document.getElementById("s1Stage");
+  const s1DieL = document.getElementById("s1DieL");
+  const s1DieR = document.getElementById("s1DieR");
+  const s1Eq = document.getElementById("s1Eq");
+  const s1Progress = document.getElementById("s1Progress");
+  const s1Feedback = document.getElementById("s1Feedback");
+  const s1Pad = document.getElementById("s1Pad");
+
+  function renderS1(solved = false) {
+    const n = S1_LIST[s1Idx];
+    const sum = n + n;
+    s1Progress.textContent = `${s1Idx + 1} / ${S1_LIST.length}`;
+    drawDie(s1DieL, n);
+    drawDie(s1DieR, n);
+    s1Stage.className = "dice-stage" + (solved ? " solved" : "");
+    s1Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot${solved ? " filled" : ""}">${solved ? sum : "?"}</span>`;
+    if (!solved) {
+      s1Feedback.textContent = "아래에서 알맞은 수를 눌러 보세요!";
+      s1Feedback.className = "feedback";
+      s1Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s1Locked = false;
+    }
+  }
+  buildPad(s1Pad, (v, btn) => {
+    if (s1Locked) return;
+    const n = S1_LIST[s1Idx];
+    if (v === n + n) {
+      s1Locked = true; btn.classList.add("correct");
+      renderS1(true);
+      s1Feedback.textContent = `딩동댕! ${n} + ${n} = ${v} ⭐`;
+      s1Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 1) return;
+        s1Idx = (s1Idx + 1) % S1_LIST.length;
+        renderS1(false);
+      }, 1500);
+    } else {
+      btn.classList.add("wrong");
+      s1Feedback.textContent = "땡! 두 주사위의 점을 다시 세어 볼까요?";
+      s1Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s1NextBtn").addEventListener("click", () => {
+    clearAuto(); s1Idx = (s1Idx + 1) % S1_LIST.length; play("tap"); renderS1(false);
+  });
+
+  // STEP 2: Number bond (exact textbook order!)
+  const S2_LIST = [1, 2, 3, 4, 5, 5, 4, 3, 2, 1];
+  let s2Idx = 0, s2Locked = false;
+  const s2Stage = document.getElementById("s2Stage");
+  const s2NodeL = document.getElementById("s2NodeL");
+  const s2NodeR = document.getElementById("s2NodeR");
+  const s2Result = document.getElementById("s2Result");
+  const s2Progress = document.getElementById("s2Progress");
+  const s2Feedback = document.getElementById("s2Feedback");
+  const s2Pad = document.getElementById("s2Pad");
+
+  function renderS2(solved = false) {
+    const n = S2_LIST[s2Idx];
+    const themeIdx = s2Idx % 5;
+    s2Progress.textContent = `${s2Idx + 1} / ${S2_LIST.length}`;
+    s2NodeL.textContent = String(n);
+    s2NodeR.textContent = String(n);
+    s2Stage.className = `bond-stage theme-${themeIdx}` + (solved ? " solved" : "");
+    s2Result.textContent = solved ? String(n + n) : "?";
+    s2Result.className = "bond-result" + (solved ? " filled" : "");
+    if (!solved) {
+      s2Feedback.textContent = "아래에서 모은 수를 골라 보세요!";
+      s2Feedback.className = "feedback";
+      s2Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s2Locked = false;
+    }
+  }
+  buildPad(s2Pad, (v, btn) => {
+    if (s2Locked) return;
+    const n = S2_LIST[s2Idx];
+    if (v === n + n) {
+      s2Locked = true; btn.classList.add("correct");
+      renderS2(true);
+      s2Feedback.textContent = `딩동댕! ${n}과 ${n}을 모으면 ${v} ⭐`;
+      s2Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 2) return;
+        s2Idx = (s2Idx + 1) % S2_LIST.length;
+        renderS2(false);
+      }, 1450);
+    } else {
+      btn.classList.add("wrong");
+      s2Feedback.textContent = "땡! 다시 한번 모아 볼까요?";
+      s2Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s2NextBtn").addEventListener("click", () => {
+    clearAuto(); s2Idx = (s2Idx + 1) % S2_LIST.length; play("tap"); renderS2(false);
+  });
+
+  // STEP 3: 10-question rapid mixed challenge
+  let s3Deck = [], s3Idx = 0, s3Locked = false;
+  const s3Stage = document.getElementById("s3Stage");
+  const s3Eq = document.getElementById("s3Eq");
+  const s3Progress = document.getElementById("s3Progress");
+  const s3Feedback = document.getElementById("s3Feedback");
+  const s3Pad = document.getElementById("s3Pad");
+
+  function makeS3Deck() {
+    const arr = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    s3Deck = arr; s3Idx = 0;
+  }
+  makeS3Deck();
+
+  function renderS3(solved = false) {
+    const n = s3Deck[s3Idx];
+    s3Progress.textContent = `${s3Idx + 1} / ${s3Deck.length}`;
+    s3Stage.className = "quiz-stage" + (solved ? " solved" : "");
+    s3Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="quiz-slot${solved ? " filled" : ""}">${solved ? n + n : "?"}</span>`;
+    if (!solved) {
+      s3Feedback.textContent = "정답을 골라 보세요!";
+      s3Feedback.className = "feedback";
+      s3Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s3Locked = false;
+    }
+  }
+  buildPad(s3Pad, (v, btn) => {
+    if (s3Locked) return;
+    const n = s3Deck[s3Idx];
+    if (v === n + n) {
+      s3Locked = true; btn.classList.add("correct");
+      renderS3(true);
+      s3Feedback.textContent = `딩동댕! 정답 ${v} ⭐`;
+      s3Feedback.className = "feedback ok";
+      const isFinal = (s3Idx === s3Deck.length - 1);
+      if (isFinal) {
+        addStar(6); play("fanfare");
+        autoTimer = setTimeout(() => {
+          if (curStep !== 3) return;
+          showCelebration();
+        }, 650);
+      } else {
+        play("good"); addStar(1);
+        autoTimer = setTimeout(() => {
+          if (curStep !== 3) return;
+          s3Idx = (s3Idx + 1) % s3Deck.length;
+          renderS3(false);
+        }, 1200);
+      }
+    } else {
+      btn.classList.add("wrong");
+      s3Feedback.textContent = "땡! 다시 한번 골라 보세요!";
+      s3Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s3NextBtn").addEventListener("click", () => {
+    clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
+  });
+
+  const celebOverlay = document.getElementById("celebOverlay");
+  function launchConfetti() {
+    const emojis = ["🎉", "✨", "⭐", "🎊", "🏅", "🌟", "🎈"];
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement("span");
+      el.className = "confetti-piece";
+      el.textContent = emojis[i % emojis.length];
+      el.style.left = (4 + Math.random() * 92) + "vw";
+      el.style.animationDelay = (Math.random() * 0.6) + "s";
+      el.style.animationDuration = (1.9 + Math.random() * 1.1) + "s";
+      celebOverlay.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+  }
+  function showCelebration() { celebOverlay.classList.add("show"); launchConfetti(); }
+  function hideCelebration() {
+    celebOverlay.classList.remove("show");
+    celebOverlay.querySelectorAll(".confetti-piece").forEach(x => x.remove());
+  }
+  document.getElementById("celebCloseBtn").addEventListener("click", hideCelebration);
+  document.getElementById("celebRetryBtn").addEventListener("click", () => {
+    hideCelebration(); clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
+  });
+
+  renderS1(false);
+})();
+</script>
+</body>
+</html>
