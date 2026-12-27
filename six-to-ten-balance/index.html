@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>6~10 저울산 · 방정식</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #FFFBF4;
+    --surface: #FFFFFF;
+    --border: #EAE2D6;
+    --ink: #24201B;
+    --muted: #786E63;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --mint: #1F9D75;
+    --mint-soft: #E8F8F2;
+    --pink: #E85B8E;
+    --pink-soft: #FFF0F5;
+    --purple: #8A3BA8;
+    --yellow-soft: #FFF8DD;
+    --red: #DF5A5A;
+    --red-soft: #FDECEC;
+  }
+
+  html, body {
+    margin: 0; padding: 0; min-height: 100dvh;
+    overflow-x: hidden; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EBE3D6 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1 1 auto; width: 100%; max-width: 960px;
+    margin: 0 auto; padding: 12px 16px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-pill {
+    background: var(--blue); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .brand-title { font-size: clamp(19px, 4.4vw, 24px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-chip {
+    background: var(--yellow-soft); border: 1.5px solid #F2D783; color: #8F5B00;
+    font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .sound-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 17px; cursor: pointer; display: grid; place-items: center;
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: #F1EBE0; padding: 4px; border-radius: 16px; flex-shrink: 0;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 9px 6px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .tab.active[data-step="1"] { color: var(--blue); }
+  .tab.active[data-step="2"] { color: var(--mint); }
+  .tab.active[data-step="3"] { color: var(--pink); }
+
+  .panel { display: none; flex-direction: column; gap: 12px; flex: 1 1 auto; }
+  .panel.active { display: flex; }
+
+  .subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .hint { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .seg { display: inline-flex; background: #EFE9DE; padding: 3px; border-radius: 999px; gap: 2px; }
+  .seg button {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+
+  .seesaw-card {
+    background: var(--blue-soft); border: 3px solid #93C5FD; border-radius: 26px;
+    padding: 16px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .seesaw-card.pink { background: var(--pink-soft); border-color: #F4A9C4; }
+  .seesaw-card.yellow { background: var(--yellow-soft); border-color: #EED27B; }
+  .seesaw-card.balanced { background: var(--mint-soft); border-color: var(--mint); }
+  .seesaw-card.hidden-reveal { display: none; }
+  .seesaw-card.show-reveal { animation: popReveal 0.28s ease; }
+
+  .balance-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: rgba(255,255,255,0.92); color: var(--muted); border: 1.5px solid var(--border);
+    min-height: 29px;
+  }
+  .balance-badge.hidden { visibility: hidden; }
+  .seesaw-card.balanced .balance-badge { background: var(--mint); color: #fff; border-color: var(--mint); }
+
+  .seesaw-arena {
+    width: 100%; max-width: 640px; height: 204px;
+    position: relative; display: flex; align-items: flex-end; justify-content: center;
+    flex-shrink: 0; user-select: none;
+  }
+  .fulcrum {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 78px; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; z-index: 1; pointer-events: none;
+  }
+  .fulcrum-pin {
+    width: 24px; height: 24px; border-radius: 50%; background: #2C2621;
+    border: 4px solid #F7D15C; margin-bottom: -4px; z-index: 2;
+  }
+  .fulcrum-post { width: 22px; height: 42px; background: #3A332C; border-radius: 6px; }
+  .fulcrum-base { width: 56px; height: 15px; background: #2C2621; border-radius: 999px; margin-top: -3px; }
+
+  .beam {
+    position: absolute; bottom: 70px; left: 50%;
+    width: min(88%, 540px); height: 18px;
+    transform: translateX(-50%) rotate(0deg); transform-origin: center center;
+    transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.5, 1); z-index: 3;
+  }
+  .beam-bar {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #FFE07A, #F3BA3B);
+    border: 3px solid #A87616; border-radius: 999px;
+  }
+  .plate {
+    position: absolute; bottom: 13px; width: 42%;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .plate.left { left: 2%; }
+  .plate.right { right: 2%; }
+  .plate-seat {
+    width: 100%; height: 15px; border-radius: 999px; border: 2.5px solid #2C2621;
+  }
+  .plate-seat.purple { background: #C27CE0; }
+  .plate-seat.sky { background: #4AAEE8; }
+
+  .peg-row {
+    width: 100%; display: flex; align-items: flex-end; justify-content: center;
+    gap: 8px; padding-bottom: 2px;
+  }
+  .peg-big {
+    width: clamp(68px, 14vw, 86px); height: clamp(84px, 17vw, 102px);
+    position: relative; flex-shrink: 0;
+  }
+  .peg-five {
+    width: clamp(58px, 12vw, 72px); height: clamp(72px, 15vw, 88px);
+    position: relative; flex-shrink: 0;
+  }
+  .peg-slot {
+    width: clamp(48px, 10vw, 60px); height: clamp(60px, 12vw, 74px);
+    position: relative; flex-shrink: 0;
+  }
+  .peg-big svg, .peg-five svg, .peg-slot svg { width: 100%; height: 100%; display: block; }
+  .peg-label {
+    position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%);
+    font-size: clamp(22px, 4.4vw, 28px); font-weight: 700; color: #24201B; line-height: 1;
+  }
+  .peg-five .peg-label { font-size: clamp(19px, 3.8vw, 24px); }
+  .peg-slot .peg-label { font-size: clamp(18px, 3.6vw, 22px); color: #2563EB; }
+  .peg-slot.filled .peg-label { color: var(--mint); }
+
+  .eq-box {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    background: var(--surface); border: 3px solid var(--border); border-radius: 20px;
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: clamp(28px, 6vw, 40px); font-weight: 700; line-height: 1;
+    flex-shrink: 0;
+  }
+  .eq-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 56px; height: 50px; padding: 0 10px;
+    border-radius: 14px; border: 3px dashed #2563EB;
+    background: var(--blue-soft); color: var(--blue);
+    font-size: clamp(26px, 5.4vw, 34px); line-height: 1;
+  }
+  .eq-slot.filled { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+
+  .feedback { text-align: center; font-size: 14.5px; font-weight: 700; min-height: 22px; color: var(--muted); }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: var(--red); }
+
+  .num-pad {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .pad-btn {
+    min-height: 56px; border-radius: 16px; border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 24px; font-weight: 700;
+    box-shadow: 0 3px 0 #E4DBD0; cursor: pointer;
+  }
+  .pad-btn:active { transform: translateY(2px); }
+  .pad-btn.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+  .pad-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); animation: shake 0.3s ease; }
+
+  .action-row { display: grid; grid-template-columns: 1fr; max-width: 560px; width: 100%; margin: 0 auto; }
+  .btn {
+    border: none; border-radius: 16px; padding: 12px 16px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-mint { background: var(--mint); color: #fff; }
+  .btn-pink { background: var(--pink); color: #fff; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes popReveal { 0%{transform:scale(0.95);opacity:0.3} 100%{transform:scale(1);opacity:1} }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar { flex-shrink: 0; display: flex; align-items: center; padding: 8px 14px 0; background: transparent; }
+  .portal-back-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.92); border: 1.5px solid #E5DDD0; color: #2A241E; text-decoration: none;
+    font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-1</span>
+      <span class="brand-title">6~10 저울산 · 방정식</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="학습 단계">
+    <button class="tab active" data-step="1" type="button">1. 저울산 맞추기</button>
+    <button class="tab" data-step="2" type="button">2. 방정식 채우기</button>
+    <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
+  </nav>
+
+  <!-- STEP 1: Seesaw balancing (6~10 vs 5 + ?) -->
+  <section class="panel active" id="panel-1">
+    <div class="subbar">
+      <span class="hint">5 인형 옆에 몇 명을 올려야 수평이 될까요?</span>
+      <span class="hint" id="s1Progress">1 / 8</span>
+    </div>
+
+    <div class="seesaw-card" id="s1Card">
+      <span class="balance-badge hidden" id="s1Badge">수평 완성!</span>
+      <div class="seesaw-arena">
+        <div class="beam" id="s1Beam">
+          <div class="plate left">
+            <div class="peg-row" id="s1LeftRow"></div>
+            <div class="plate-seat purple" id="s1LeftSeat"></div>
+          </div>
+          <div class="plate right">
+            <div class="peg-row" id="s1RightRow"></div>
+            <div class="plate-seat sky" id="s1RightSeat"></div>
+          </div>
+          <div class="beam-bar"></div>
+        </div>
+        <div class="fulcrum">
+          <div class="fulcrum-pin"></div>
+          <div class="fulcrum-post"></div>
+          <div class="fulcrum-base"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eq-box" id="s1Eq"></div>
+    <div class="feedback" id="s1Feedback">아래에서 알맞은 숫자를 눌러 수평을 맞춰 보세요!</div>
+    <div class="num-pad" id="s1Pad"></div>
+
+    <div class="action-row">
+      <button class="btn btn-blue" id="s1NextBtn" type="button">다음 문제 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: Equation quiz (5 + ? = N / ? + 5 = N / mixed) -> reveal seesaw -->
+  <section class="panel" id="panel-2">
+    <div class="subbar">
+      <div class="seg" id="s2ModeSeg">
+        <button data-mode="left" class="active" type="button">5 + ?</button>
+        <button data-mode="right" type="button">? + 5</button>
+        <button data-mode="mix" type="button">섞어서</button>
+      </div>
+      <span class="hint" id="s2Progress">1 / 5</span>
+    </div>
+
+    <div class="eq-box" id="s2Eq"></div>
+
+    <div class="seesaw-card balanced hidden-reveal" id="s2RevealCard">
+      <span class="balance-badge">수평 완성!</span>
+      <div class="seesaw-arena">
+        <div class="beam" style="transform: translateX(-50%) rotate(0deg);">
+          <div class="plate left">
+            <div class="peg-row" id="s2LeftRow"></div>
+            <div class="plate-seat purple"></div>
+          </div>
+          <div class="plate right">
+            <div class="peg-row" id="s2RightRow"></div>
+            <div class="plate-seat sky"></div>
+          </div>
+          <div class="beam-bar"></div>
+        </div>
+        <div class="fulcrum">
+          <div class="fulcrum-pin"></div>
+          <div class="fulcrum-post"></div>
+          <div class="fulcrum-base"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback" id="s2Feedback">아래에서 빈칸에 들어갈 숫자를 골라 보세요!</div>
+    <div class="num-pad" id="s2Pad"></div>
+
+    <div class="action-row">
+      <button class="btn btn-mint" id="s2NextBtn" type="button">다음 식 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 10-question mixed challenge -->
+  <section class="panel" id="panel-3">
+    <div class="subbar">
+      <span class="hint">5 + ? · ? + 5 · 저울산까지 한 번에 섞어 도전해요!</span>
+      <span class="hint" id="s3Progress">1 / 10</span>
+    </div>
+
+    <div class="eq-box" id="s3Eq"></div>
+
+    <div class="seesaw-card yellow" id="s3Card">
+      <span class="balance-badge hidden" id="s3Badge">수평 완성!</span>
+      <div class="seesaw-arena">
+        <div class="beam" id="s3Beam">
+          <div class="plate left">
+            <div class="peg-row" id="s3LeftRow"></div>
+            <div class="plate-seat purple"></div>
+          </div>
+          <div class="plate right">
+            <div class="peg-row" id="s3RightRow"></div>
+            <div class="plate-seat sky"></div>
+          </div>
+          <div class="beam-bar"></div>
+        </div>
+        <div class="fulcrum">
+          <div class="fulcrum-pin"></div>
+          <div class="fulcrum-post"></div>
+          <div class="fulcrum-base"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback" id="s3Feedback">빈칸에 알맞은 숫자를 골라 보세요!</div>
+    <div class="num-pad" id="s3Pad"></div>
+
+    <div class="action-row">
+      <button class="btn btn-pink" id="s3NextBtn" type="button">다시 섞기 ↻</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  function pegSVG(dashed = false, fill = "#FFFFFF", stroke = "#4E453C") {
+    const dash = dashed ? 'stroke-dasharray="5 4"' : "";
+    return `<svg viewBox="0 0 80 96" aria-hidden="true">
+      <path d="M40 8 C26 8, 19 18, 20 29 C21 36, 25 40, 27 43 C15 50, 10 62, 11 76 C12 85, 21 89, 40 89 C59 89, 68 85, 69 76 C70 62, 65 50, 53 43 C55 40, 59 36, 60 29 C61 18, 54 8, 40 8 Z"
+            fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round" ${dash}/>
+    </svg>`;
+  }
+
+  function makeBigPeg(num) {
+    const d = document.createElement("div");
+    d.className = "peg-big";
+    d.innerHTML = pegSVG(false, "#FFFFFF", "#4E453C") + `<span class="peg-label">${num}</span>`;
+    return d;
+  }
+  function makeFivePeg() {
+    const d = document.createElement("div");
+    d.className = "peg-five";
+    d.innerHTML = pegSVG(false, "#FFFFFF", "#4E453C") + `<span class="peg-label">5</span>`;
+    return d;
+  }
+  function makeSlotPeg(val, filled) {
+    const d = document.createElement("div");
+    d.className = "peg-slot" + (filled ? " filled" : "");
+    d.innerHTML = pegSVG(!filled, filled ? "#E8F8F2" : "#F8FBFF", filled ? "#1F9D75" : "#2563EB") + `<span class="peg-label">${filled ? val : "?"}</span>`;
+    return d;
+  }
+
+  function renderBalanceSides(leftRow, rightRow, total, heavySide, solved, addVal) {
+    leftRow.innerHTML = "";
+    rightRow.innerHTML = "";
+    if (heavySide === "left") {
+      leftRow.appendChild(makeBigPeg(total));
+      rightRow.appendChild(makeFivePeg());
+      rightRow.appendChild(makeSlotPeg(addVal, solved));
+    } else {
+      leftRow.appendChild(makeFivePeg());
+      leftRow.appendChild(makeSlotPeg(addVal, solved));
+      rightRow.appendChild(makeBigPeg(total));
+    }
+  }
+
+  const sounds = {
+    tap: new Audio("snd_tap.mp3"),
+    good: new Audio("snd_good.mp3"),
+    wrong: new Audio("snd_wrong.mp3"),
+  };
+  Object.values(sounds).forEach(a => { a.preload = "auto"; });
+  let soundOn = true;
+  try { if (localStorage.getItem("sn_610b_sound") === "0") soundOn = false; } catch {}
+  const soundBtn = document.getElementById("soundBtn");
+  function updateSoundUI() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+  updateSoundUI();
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("sn_610b_sound", soundOn ? "1" : "0"); } catch {}
+    updateSoundUI();
+    if (soundOn) play("tap");
+  });
+  function play(name) {
+    if (!soundOn) return;
+    const base = sounds[name]; if (!base) return;
+    try {
+      const a = base.cloneNode(); a.volume = name === "tap" ? 0.65 : 0.9;
+      a.play().catch(() => { try { base.currentTime = 0; base.play().catch(() => {}); } catch {} });
+    } catch {}
+  }
+
+  let stars = 0;
+  try { const v = Number(localStorage.getItem("sn_610b_stars")); if (Number.isFinite(v)) stars = v; } catch {}
+  const starChip = document.getElementById("starChip");
+  function addStar(d = 1) {
+    stars += d;
+    try { localStorage.setItem("sn_610b_stars", String(stars)); } catch {}
+    starChip.textContent = `⭐ ${stars}`;
+  }
+  starChip.textContent = `⭐ ${stars}`;
+
+  let curStep = 1;
+  let autoTimer = null;
+  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      clearAuto();
+      curStep = Number(tab.dataset.step);
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
+      play("tap");
+      if (curStep === 1) renderS1();
+      if (curStep === 2) renderS2();
+      if (curStep === 3) renderS3();
+    });
+  });
+
+  function buildPad(container, onPick) {
+    container.innerHTML = "";
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pad-btn"; b.textContent = String(n);
+      b.addEventListener("click", () => onPick(n, b));
+      container.appendChild(b);
+    }
+  }
+
+  // ==========================================================
+  // STEP 1: Seesaw balancing (6~10 vs 5 + ?)
+  // ==========================================================
+  const S1_LIST = [
+    { total: 6, side: "left" },
+    { total: 7, side: "right" },
+    { total: 8, side: "right" },
+    { total: 9, side: "left" },
+    { total: 10, side: "left" },
+    { total: 8, side: "right" },
+    { total: 7, side: "left" },
+    { total: 9, side: "right" },
+  ];
+  let s1Idx = 0;
+  let s1Locked = false;
+  const s1Card = document.getElementById("s1Card");
+  const s1Badge = document.getElementById("s1Badge");
+  const s1Beam = document.getElementById("s1Beam");
+  const s1LeftRow = document.getElementById("s1LeftRow");
+  const s1RightRow = document.getElementById("s1RightRow");
+  const s1Eq = document.getElementById("s1Eq");
+  const s1Progress = document.getElementById("s1Progress");
+  const s1Feedback = document.getElementById("s1Feedback");
+  const s1Pad = document.getElementById("s1Pad");
+
+  function renderS1(solved = false) {
+    const p = S1_LIST[s1Idx];
+    const need = p.total - 5;
+    s1Progress.textContent = `${s1Idx + 1} / ${S1_LIST.length}`;
+    const tilt = solved ? 0 : (p.side === "left" ? -10 : 10);
+    s1Beam.style.transform = `translateX(-50%) rotate(${tilt}deg)`;
+    s1Card.className = "seesaw-card" + (solved ? " balanced" : "");
+    s1Badge.className = "balance-badge" + (solved ? "" : " hidden");
+    renderBalanceSides(s1LeftRow, s1RightRow, p.total, p.side, solved, need);
+
+    const slotCls = solved ? "eq-slot filled" : "eq-slot";
+    const slotTxt = solved ? String(need) : "?";
+    if (p.side === "left") {
+      s1Eq.innerHTML = `<span>${p.total}</span><span>=</span><span>5</span><span>+</span><span class="${slotCls}">${slotTxt}</span>`;
+    } else {
+      s1Eq.innerHTML = `<span>5</span><span>+</span><span class="${slotCls}">${slotTxt}</span><span>=</span><span>${p.total}</span>`;
+    }
+    if (!solved) {
+      s1Feedback.textContent = "아래에서 알맞은 숫자를 눌러 수평을 맞춰 보세요!";
+      s1Feedback.className = "feedback";
+      s1Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s1Locked = false;
+    }
+  }
+
+  buildPad(s1Pad, (n, btn) => {
+    if (s1Locked) return;
+    const p = S1_LIST[s1Idx];
+    const need = p.total - 5;
+    if (n === need) {
+      s1Locked = true;
+      btn.classList.add("correct");
+      renderS1(true);
+      s1Feedback.textContent = `딩동댕! 5 + ${need} = ${p.total} ⭐`;
+      s1Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 1) return;
+        s1Idx = (s1Idx + 1) % S1_LIST.length;
+        renderS1(false);
+      }, 1600);
+    } else {
+      btn.classList.add("wrong");
+      s1Feedback.textContent = "땡! 다시 한번 맞춰 볼까요?";
+      s1Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s1NextBtn").addEventListener("click", () => {
+    clearAuto(); s1Idx = (s1Idx + 1) % S1_LIST.length; play("tap"); renderS1(false);
+  });
+
+  // ==========================================================
+  // STEP 2: Equation quiz (5+? / ?+5 / mix) -> reveal seesaw!
+  // ==========================================================
+  const S2_LEFT = [
+    { total: 6, pos: "b" },
+    { total: 7, pos: "b" },
+    { total: 8, pos: "b" },
+    { total: 9, pos: "b" },
+    { total: 10, pos: "b" },
+  ];
+  const S2_RIGHT = [
+    { total: 10, pos: "a" },
+    { total: 9, pos: "a" },
+    { total: 8, pos: "a" },
+    { total: 7, pos: "a" },
+    { total: 6, pos: "a" },
+  ];
+  const S2_MIX = [
+    { total: 8, pos: "b" },
+    { total: 10, pos: "a" },
+    { total: 9, pos: "b" },
+    { total: 6, pos: "a" },
+    { total: 7, pos: "b" },
+    { total: 9, pos: "a" },
+    { total: 6, pos: "b" },
+    { total: 7, pos: "a" },
+    { total: 10, pos: "b" },
+    { total: 8, pos: "a" },
+  ];
+  let s2Mode = "left";
+  let s2Idx = 0;
+  let s2Locked = false;
+  const s2Eq = document.getElementById("s2Eq");
+  const s2Progress = document.getElementById("s2Progress");
+  const s2RevealCard = document.getElementById("s2RevealCard");
+  const s2LeftRow = document.getElementById("s2LeftRow");
+  const s2RightRow = document.getElementById("s2RightRow");
+  const s2Feedback = document.getElementById("s2Feedback");
+  const s2Pad = document.getElementById("s2Pad");
+
+  function getS2List() { return s2Mode === "left" ? S2_LEFT : (s2Mode === "right" ? S2_RIGHT : S2_MIX); }
+
+  document.getElementById("s2ModeSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      clearAuto();
+      s2Mode = btn.dataset.mode; s2Idx = 0;
+      document.getElementById("s2ModeSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      play("tap"); renderS2(false);
+    });
+  });
+
+  function renderS2(solved = false) {
+    const list = getS2List();
+    const p = list[s2Idx];
+    const need = p.total - 5;
+    s2Progress.textContent = `${s2Idx + 1} / ${list.length}`;
+    const slotCls = solved ? "eq-slot filled" : "eq-slot";
+    const slotTxt = solved ? String(need) : "?";
+    if (p.pos === "b") {
+      s2Eq.innerHTML = `<span>5</span><span>+</span><span class="${slotCls}">${slotTxt}</span><span>=</span><span>${p.total}</span>`;
+    } else {
+      s2Eq.innerHTML = `<span class="${slotCls}">${slotTxt}</span><span>+</span><span>5</span><span>=</span><span>${p.total}</span>`;
+    }
+    if (solved) {
+      renderBalanceSides(s2LeftRow, s2RightRow, p.total, p.pos === "b" ? "right" : "left", true, need);
+      s2RevealCard.className = "seesaw-card balanced show-reveal";
+    } else {
+      s2RevealCard.className = "seesaw-card balanced hidden-reveal";
+      s2Feedback.textContent = "아래에서 빈칸에 들어갈 숫자를 골라 보세요!";
+      s2Feedback.className = "feedback";
+      s2Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s2Locked = false;
+    }
+  }
+
+  buildPad(s2Pad, (n, btn) => {
+    if (s2Locked) return;
+    const list = getS2List();
+    const p = list[s2Idx];
+    const need = p.total - 5;
+    if (n === need) {
+      s2Locked = true;
+      btn.classList.add("correct");
+      renderS2(true);
+      s2Feedback.textContent = p.pos === "b"
+        ? `딩동댕! 5 + ${need} = ${p.total} ⭐`
+        : `딩동댕! ${need} + 5 = ${p.total} ⭐`;
+      s2Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 2) return;
+        s2Idx = (s2Idx + 1) % list.length;
+        renderS2(false);
+      }, 2100);
+    } else {
+      btn.classList.add("wrong");
+      s2Feedback.textContent = "땡! 다시 한번 생각해 볼까요?";
+      s2Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s2NextBtn").addEventListener("click", () => {
+    clearAuto(); s2Idx = (s2Idx + 1) % getS2List().length; play("tap"); renderS2(false);
+  });
+
+  // ==========================================================
+  // STEP 3: 10-question mixed challenge
+  // ==========================================================
+  let s3Deck = [];
+  let s3Idx = 0;
+  let s3Locked = false;
+  const s3Eq = document.getElementById("s3Eq");
+  const s3Progress = document.getElementById("s3Progress");
+  const s3Card = document.getElementById("s3Card");
+  const s3Badge = document.getElementById("s3Badge");
+  const s3Beam = document.getElementById("s3Beam");
+  const s3LeftRow = document.getElementById("s3LeftRow");
+  const s3RightRow = document.getElementById("s3RightRow");
+  const s3Feedback = document.getElementById("s3Feedback");
+  const s3Pad = document.getElementById("s3Pad");
+
+  function makeS3Deck() {
+    const base = S2_MIX.map((x, i) => ({ ...x, side: i % 2 === 0 ? "left" : "right" }));
+    for (let i = base.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    s3Deck = base; s3Idx = 0;
+  }
+  makeS3Deck();
+
+  function renderS3(solved = false) {
+    const p = s3Deck[s3Idx];
+    const need = p.total - 5;
+    s3Progress.textContent = `${s3Idx + 1} / ${s3Deck.length}`;
+    const slotCls = solved ? "eq-slot filled" : "eq-slot";
+    const slotTxt = solved ? String(need) : "?";
+    if (p.pos === "b") {
+      s3Eq.innerHTML = `<span>5</span><span>+</span><span class="${slotCls}">${slotTxt}</span><span>=</span><span>${p.total}</span>`;
+    } else {
+      s3Eq.innerHTML = `<span class="${slotCls}">${slotTxt}</span><span>+</span><span>5</span><span>=</span><span>${p.total}</span>`;
+    }
+    const tilt = solved ? 0 : (p.side === "left" ? -10 : 10);
+    s3Beam.style.transform = `translateX(-50%) rotate(${tilt}deg)`;
+    s3Card.className = "seesaw-card " + (solved ? "balanced" : "yellow");
+    s3Badge.className = "balance-badge" + (solved ? "" : " hidden");
+    renderBalanceSides(s3LeftRow, s3RightRow, p.total, p.side, solved, need);
+    if (!solved) {
+      s3Feedback.textContent = "빈칸에 알맞은 숫자를 골라 보세요!";
+      s3Feedback.className = "feedback";
+      s3Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+      s3Locked = false;
+    }
+  }
+
+  buildPad(s3Pad, (n, btn) => {
+    if (s3Locked) return;
+    const p = s3Deck[s3Idx];
+    const need = p.total - 5;
+    if (n === need) {
+      s3Locked = true;
+      btn.classList.add("correct");
+      renderS3(true);
+      s3Feedback.textContent = `딩동댕! 정답 ${need} ⭐`;
+      s3Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 3) return;
+        s3Idx = (s3Idx + 1) % s3Deck.length;
+        renderS3(false);
+      }, 1500);
+    } else {
+      btn.classList.add("wrong");
+      s3Feedback.textContent = "땡! 다시 한번 골라 보세요!";
+      s3Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  });
+  document.getElementById("s3NextBtn").addEventListener("click", () => {
+    clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
+  });
+
+  renderS1(false);
+})();
+</script>
+</body>
+</html>
