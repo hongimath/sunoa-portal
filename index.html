@@ -713,6 +713,8 @@
     padding: 0 2px;
     line-height: 1;
   }
+
+  .act-link.bal .act-num { background: #FFF0F5; color: #D9427B; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -770,14 +772,14 @@
 
       <div class="featured-card">
         <button class="feat-cover-btn" type="button" data-open-book="1-1" aria-label="1-1호 상세 보기">
-          <span class="cover-live-badge">활동 2개</span>
+          <span class="cover-live-badge">활동 3개</span>
           <img src="cover_1_1.jpg" alt="수와 노는 아이 1-1호 표지" />
         </button>
 
         <div class="feat-info">
           <div>
             <span class="feat-kicker">1단계 · 수와 노는 아이 1-1호</span>
-            <h3 class="feat-title">1~5까지의 수 익히기 · 5보수 (점활동)</h3>
+            <h3 class="feat-title">1~5까지의 수 익히기 · 5보수 · 같게 만들기</h3>
             <p class="feat-desc">
               주사위 발바닥 배열로 수를 한눈에 인지하고, 점으로 단순화해 표현한 뒤
               짝 맞추기·종 치기 게임과 빈칸 채우기 식까지 자연스럽게 이어집니다.
@@ -815,6 +817,17 @@
               <span class="song-time" id="make5Time">0:00 / 0:51</span>
               <button class="song-close" type="button" id="make5Close" aria-label="닫기">×</button>
             </div>
+
+            <a class="act-link bal" href="balance/">
+              <span class="act-num">3</span>
+              <span class="act-meta">
+                <div class="act-name">같게 만들기 (저울산)</div>
+                <div class="act-sub">시소 인형 덜어내기 · 몇 명 뺄까? · 자유 시소</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
+
+
           </div>
         </div>
       </div>
@@ -946,7 +959,7 @@
         BOOKS.push({
           code, stage: s, vol: v, live: true,
           cover: "cover_1_1.jpg",
-          title: "1~5까지의 수 익히기 · 5보수 (점활동)",
+          title: "1~5까지의 수 익히기 · 5보수 · 같게 만들기",
           desc: "주사위 발바닥 배열로 1~5를 직관 인지하고, 점으로 표현·5 만들기 게임·빈칸 채우기 식까지 연결된 첫 번째 완성 호수입니다.",
           activities: [
             {
@@ -960,6 +973,12 @@
               name: "5보수 (점활동)",
               sub: "점으로 표현 · 점 5 만들기 게임 · 빈칸 채우기(점 식 확인)",
               url: "dot-5/"
+            },
+            {
+              cls: "bal", num: "3",
+              name: "같게 만들기 (저울산)",
+              sub: "시소 인형 덜어내기 · 몇 명 뺄까? · 자유 시소",
+              url: "balance/"
             }
           ]
         });
