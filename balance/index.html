@@ -431,8 +431,15 @@
   <!-- STEP 3: Equation Seesaw Lab (p.40) -->
   <section class="panel" id="panel-3">
     <div class="subbar">
-      <span class="hint">위 식을 보고 아래 저울로 직접 맞춰 □를 찾아보세요!</span>
-      <span class="hint" id="s3Progress">1 / 10</span>
+      <div class="seg" id="s3FilterSeg">
+        <button data-f="all" class="active" type="button">전체</button>
+        <button data-f="5" type="button">5</button>
+        <button data-f="4" type="button">4</button>
+        <button data-f="3" type="button">3</button>
+        <button data-f="2" type="button">2</button>
+        <button data-f="1" type="button">1</button>
+      </div>
+      <span class="hint" id="s3Progress">1 / 20</span>
     </div>
 
     <div class="eq-box" id="s3EqBox">
@@ -905,18 +912,30 @@
   // ==========================================================
   // STEP 3: Equation Seesaw Lab (p.40: 4 - □ = 1, 3 - □ = 2, etc.)
   // ==========================================================
-  const EQ_PROBLEMS = [
-    { a: 4, b: 1 }, // circled on p.40
-    { a: 3, b: 2 }, // circled on p.40
-    { a: 4, b: 3 },
-    { a: 3, b: 1 },
+  const ALL_EQ = [
+    { a: 4, b: 1 },
+    { a: 3, b: 2 },
+    { a: 2, b: 1 },
+    { a: 1, b: 0 },
     { a: 5, b: 2 },
+    { a: 4, b: 2 },
+    { a: 3, b: 1 },
+    { a: 2, b: 0 },
     { a: 5, b: 4 },
+    { a: 4, b: 3 },
+    { a: 3, b: 0 },
+    { a: 1, b: 1 },
     { a: 5, b: 3 },
+    { a: 4, b: 0 },
+    { a: 3, b: 3 },
+    { a: 2, b: 2 },
     { a: 5, b: 1 },
+    { a: 4, b: 4 },
     { a: 5, b: 5 },
     { a: 5, b: 0 },
   ];
+  let s3Filter = "all";
+  let EQ_PROBLEMS = ALL_EQ;
 
   let s3Idx = 0;
   let s3L = EQ_PROBLEMS[0].a;
@@ -945,6 +964,17 @@
     b.addEventListener("click", () => handleS3Guess(n, b));
     s3Pad.appendChild(b);
   }
+
+  document.getElementById("s3FilterSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      clearAuto();
+      s3Filter = btn.dataset.f;
+      EQ_PROBLEMS = s3Filter === "all" ? ALL_EQ : ALL_EQ.filter(x => String(x.a) === s3Filter);
+      document.getElementById("s3FilterSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      play("tap");
+      loadS3Problem(0);
+    });
+  });
 
   function loadS3Problem(idx) {
     s3Idx = (idx + EQ_PROBLEMS.length) % EQ_PROBLEMS.length;
