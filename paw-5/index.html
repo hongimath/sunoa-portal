@@ -401,14 +401,15 @@
   }
   .choice-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 108px));
+    justify-content: center;
+    gap: 10px;
   }
   .choice-card {
     aspect-ratio: 1 / 1;
-    max-height: 112px;
     margin: 0 auto;
     width: 100%;
+    height: auto;
     background: var(--surface);
     border: 3px solid var(--border);
     border-radius: 20px;
@@ -471,7 +472,8 @@
     .paw-card { width: min(300px, 38dvh); height: min(300px, 38dvh); max-width: none; max-height: 38dvh; }
     .paw-card.sm { width: min(220px, 30dvh); height: min(220px, 30dvh); max-width: none; max-height: 30dvh; }
     .num-btn { min-height: 58px; font-size: 28px; }
-    .choice-card { max-height: 130px; }
+    .choice-grid { grid-template-columns: repeat(4, minmax(0, 148px)); gap: 18px; }
+    .choice-card { aspect-ratio: 1 / 1; width: 100%; max-width: 148px; height: auto; }
   }
 
   @keyframes pop {
