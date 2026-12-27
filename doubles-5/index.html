@@ -403,10 +403,10 @@
       activeChant = a;
       let finished = false;
       const done = () => { if (finished) return; finished = true; activeChant = null; if (onDone) onDone(); };
-      a.onended = () => setTimeout(done, 450);
+      a.onended = () => setTimeout(done, 380);
       a.onerror = done;
       try { a.currentTime = 0; a.play().catch(() => setTimeout(done, 900)); } catch { setTimeout(done, 900); }
-      setTimeout(done, 2700);
+      setTimeout(done, 4200);
     }, 1450);
   }
   Object.values(sounds).forEach(a => { a.preload = "auto"; });
