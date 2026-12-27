@@ -555,12 +555,12 @@
       renderS2(true);
       s2Feedback.textContent = `딩동댕! ${n}과 ${n}을 모으면 ${v} ⭐`;
       s2Feedback.className = "feedback ok";
-      addStar(1);
-      playGoodThenChant(n, () => {
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
         if (curStep !== 2) return;
         s2Idx = (s2Idx + 1) % S2_LIST.length;
         renderS2(false);
-      });
+      }, 1300);
     } else {
       btn.classList.add("wrong");
       s2Feedback.textContent = "땡! 다시 한번 모아 볼까요?";
@@ -619,12 +619,12 @@
           showCelebration();
         }, 650);
       } else {
-        addStar(1);
-        playGoodThenChant(n, () => {
+        play("good"); addStar(1);
+        autoTimer = setTimeout(() => {
           if (curStep !== 3) return;
           s3Idx = (s3Idx + 1) % s3Deck.length;
           renderS3(false);
-        });
+        }, 1150);
       }
     } else {
       btn.classList.add("wrong");
