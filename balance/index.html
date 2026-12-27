@@ -844,10 +844,10 @@
 
     if (balanced) {
       s2Badge.textContent = "수평 완성! 정답이에요!";
+      s2Badge.style.visibility = "visible";
     } else {
-      s2Badge.textContent = isRight
-        ? `오른쪽이 ${heavyOrig - lightOrig}명 더 많아요`
-        : `왼쪽이 ${heavyOrig - lightOrig}명 더 많아요`;
+      s2Badge.textContent = " ";
+      s2Badge.style.visibility = "hidden";
       s2Feedback.textContent = "아래에서 알맞은 숫자를 눌러 보세요!";
       s2Feedback.className = "feedback";
       s2Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
