@@ -883,16 +883,16 @@
       s1Badge.textContent = `왼쪽이 ${rem - p.right}명 더 무거워요`;
       s1RemovedSlot.textContent = s1Removed.size > 0 ? s1Removed.size : "?";
       s1RemovedSlot.className = "eq-slot";
-      s1ResultSlot.textContent = "?";
-      s1ResultSlot.className = "eq-slot";
+      s1ResultSlot.textContent = p.right;
+      s1ResultSlot.className = "eq-slot active-slot";
       s1Feedback.textContent = "왼쪽 인형을 눌러 내려보내 보세요!";
       s1Feedback.className = "feedback";
     } else {
       s1Badge.textContent = "앗, 너무 많이 뺐어요! (다시 눌러 올려요)";
       s1RemovedSlot.textContent = s1Removed.size;
       s1RemovedSlot.className = "eq-slot";
-      s1ResultSlot.textContent = "?";
-      s1ResultSlot.className = "eq-slot";
+      s1ResultSlot.textContent = p.right;
+      s1ResultSlot.className = "eq-slot active-slot";
       s1Feedback.textContent = "연해진 인형을 다시 누르면 올라와요!";
       s1Feedback.className = "feedback no";
     }
