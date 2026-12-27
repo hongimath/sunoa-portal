@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>5보수 (점활동)</title>
 <style>
+  *, *::before, *::after { font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
   :root {
     --bg: #FCF9F4;
     --surface: #FFFFFF;
@@ -25,8 +27,9 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0;
-    width: 100%; height: 100dvh;
-    overflow: hidden;
+    width: 100%; min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--bg);
     color: var(--ink);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -53,10 +56,10 @@
   .brand { display: flex; align-items: center; gap: 8px; }
   .brand-pill {
     background: var(--pink); color: #fff;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 14px; padding: 4px 10px; border-radius: 999px;
   }
-  .brand-title { font-family: Jua, Pretendard, sans-serif; font-size: 20px; }
+  .brand-title { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px; }
   .header-right { display: flex; align-items: center; gap: 6px; }
   .score-chip {
     background: #FFF5E1; color: #9A5F08;
@@ -80,7 +83,7 @@
   .tab {
     border: none; background: transparent; border-radius: 12px;
     padding: 10px 4px; min-height: 44px;
-    font-family: Jua, Pretendard, sans-serif; font-size: 14px;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px;
     color: var(--muted); cursor: pointer;
   }
   .tab.active {
@@ -119,7 +122,7 @@
   .num-pill {
     border: 2px solid var(--border); background: var(--surface);
     border-radius: 14px; min-height: 44px;
-    font-family: Jua, Pretendard, sans-serif; font-size: 20px;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px;
     color: var(--muted); cursor: pointer; position: relative;
   }
   .num-pill.active { background: var(--pink-bg); border-color: var(--pink); color: var(--pink); }
@@ -145,11 +148,12 @@
     padding: 8px 28px;
     box-shadow: var(--shadow);
   }
-  .single-word { font-family: Jua, Pretendard, sans-serif; font-size: clamp(28px, 6.5vw, 40px); color: var(--pink); }
+  .single-word { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(28px, 6.5vw, 40px); color: var(--pink); }
   .single-div { width: 2px; height: 30px; background: var(--border); }
-  .single-num { font-family: Jua, Pretendard, sans-serif; font-size: clamp(36px, 8.5vw, 52px); color: var(--ink); }
+  .single-num { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(36px, 8.5vw, 52px); color: var(--ink); }
 
   .big-dot-frame {
+    flex-shrink: 0;
     width: min(58vw, 240px);
     height: min(76vw, 316px);
     max-height: 44dvh;
@@ -181,7 +185,7 @@
   .big-dot-btn.on .big-dot-circle { background: var(--red); transform: scale(1.06); }
 
   .count-tag {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 16px; color: var(--muted);
     background: var(--surface);
     border: 1.5px solid var(--border);
@@ -195,6 +199,7 @@
     gap: 14px; width: 100%; max-width: 720px;
   }
   .game-card {
+    flex-shrink: 0;
     position: relative;
     width: clamp(128px, 37vw, 200px);
     height: clamp(168px, 49vw, 260px);
@@ -212,7 +217,7 @@
   .game-card .qmark {
     display: none; position: absolute; inset: 0;
     place-items: center;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(54px, 13vw, 88px);
     color: var(--mint);
   }
@@ -230,18 +235,19 @@
   .gdot.on { background: var(--red); }
 
   .plus-sign {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(32px, 7.5vw, 48px);
     color: var(--mint); flex-shrink: 0;
   }
 
   .choice-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 108px));
+    justify-content: center;
+    gap: 10px;
   }
   .choice-card {
-    aspect-ratio: 0.78 / 1;
-    max-height: 120px; width: 100%; margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    width: 100%; height: auto; margin: 0 auto;
     background: var(--surface);
     border: 3px solid var(--border);
     border-radius: 18px;
@@ -259,7 +265,7 @@
     border-radius: 999px; border: none;
     background: linear-gradient(180deg, #FFD366, #F1A92A);
     color: #533200;
-    font-family: Jua, Pretendard, sans-serif; font-size: 26px;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 26px;
     box-shadow: 0 6px 0 #C47E0C, 0 10px 20px rgba(241,169,42,0.3);
     cursor: pointer;
   }
@@ -268,7 +274,7 @@
 
   .feedback {
     min-height: 28px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 19px; text-align: center;
   }
   .feedback.ok { color: var(--mint); }
@@ -278,7 +284,7 @@
   .action-row { display: flex; gap: 8px; }
   .btn {
     flex: 1; border: none; border-radius: 16px; min-height: 50px;
-    font-family: Jua, Pretendard, sans-serif; font-size: 17px; cursor: pointer;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 17px; cursor: pointer;
   }
   .btn:active { transform: scale(0.97); }
   .btn-primary { background: var(--pink); color: #fff; box-shadow: 0 4px 0 #C9446C; }
@@ -298,7 +304,7 @@
   .mini-row.blue { border-color: var(--blue); background: var(--blue-bg); }
   .mini-eq {
     background: var(--surface); display: grid; place-items: center;
-    font-family: Jua, Pretendard, sans-serif; font-size: clamp(18px, 4.4vw, 28px);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(18px, 4.4vw, 28px);
     border-right: 2.5px solid var(--pink);
   }
   .mini-row.blue .mini-eq { border-right-color: var(--blue); }
@@ -318,7 +324,7 @@
     background: var(--dot-off);
   }
   .mini-dot.on-red { background: var(--red); }
-  .mini-op { font-family: Jua, Pretendard, sans-serif; font-size: clamp(16px, 4vw, 24px); }
+  .mini-op { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(16px, 4vw, 24px); }
 
   /* Step 3: Fill-the-Blank Equation -> Dot Equation Reveal */
   .blank-eq {
@@ -331,7 +337,7 @@
     box-shadow: var(--shadow);
   }
   .beq-num, .beq-op {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(36px, 9vw, 56px);
     line-height: 1;
     color: var(--ink);
@@ -345,7 +351,7 @@
     background: var(--blue-bg);
     color: var(--blue);
     display: grid; place-items: center;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(34px, 8.5vw, 52px);
     transition: all 0.2s;
   }
@@ -376,7 +382,7 @@
     animation: pop 0.32s ease;
   }
   .reveal-placeholder {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 16px; color: var(--muted); text-align: center;
   }
   .rev-card {
@@ -389,7 +395,7 @@
   }
   .rev-card.blank-side { border-color: var(--mint); }
   .rev-op {
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(22px, 5.5vw, 34px);
     color: var(--ink);
   }
@@ -411,7 +417,7 @@
     background: var(--surface);
     border-radius: 16px;
     min-height: 58px;
-    font-family: Jua, Pretendard, sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(24px, 6vw, 34px);
     color: var(--ink);
     box-shadow: 0 4px 0 #E5DDD0;
@@ -423,13 +429,14 @@
   .pad-btn.wrong { background: #FDECEC; border-color: #DF5A5A; color: #C93A3A; animation: shake 0.3s ease; }
 
   @media (min-width: 760px) {
-    .app { padding: 18px 24px; gap: 12px; }
-    .brand-title { font-size: 25px; }
-    .tab { font-size: 17px; }
-    .big-dot-frame { width: 260px; height: 344px; }
-    .big-dot-circle { width: 62px; height: 62px; }
-    .game-card { width: 220px; height: 286px; }
-    .choice-card { max-height: 155px; }
+    .app { padding: 12px 24px 20px; gap: 10px; }
+    .brand-title { font-size: 23px; }
+    .tab { font-size: 16px; }
+    .big-dot-frame { flex-shrink: 0; width: min(260px, 38dvh); height: min(260px, 38dvh); aspect-ratio: 1 / 1; }
+    .big-dot-circle { width: 56px; height: 56px; }
+    .game-card { flex-shrink: 0; width: min(220px, 32dvh); height: min(220px, 32dvh); aspect-ratio: 1 / 1; }
+    .choice-grid { grid-template-columns: repeat(4, minmax(0, 148px)); gap: 18px; }
+    .choice-card { aspect-ratio: 1 / 1; width: 100%; max-width: 148px; height: auto; }
   }
 
   @keyframes pop {
@@ -443,9 +450,7 @@
     75% { transform: translateX(7px); }
   }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 
 <style>
@@ -454,7 +459,7 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    padding: 6px 12px 0;
+    padding: 8px 14px 0;
     background: transparent;
   }
   .portal-back-btn {
@@ -469,7 +474,7 @@
     text-decoration: none;
     font-family: Pretendard, sans-serif;
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 700;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .portal-back-btn:hover { background: #FFF5EE; }
