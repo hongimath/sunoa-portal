@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>6~10까지의 수 익히기</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #FFFBF4;
+    --surface: #FFFFFF;
+    --border: #EAE2D6;
+    --ink: #24201B;
+    --muted: #786E63;
+    --pink: #E85B8E;
+    --pink-soft: #FFF0F5;
+    --mint: #1F9D75;
+    --mint-soft: #E8F8F2;
+    --blue: #2F86C9;
+    --blue-soft: #EAF5FE;
+    --yellow-soft: #FFF8DD;
+    --red: #DF5A5A;
+    --red-soft: #FDECEC;
+  }
+
+  html, body {
+    margin: 0; padding: 0; min-height: 100dvh;
+    overflow-x: hidden; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EBE3D6 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1 1 auto; width: 100%; max-width: 960px;
+    margin: 0 auto; padding: 12px 16px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-pill {
+    background: var(--pink); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .brand-title { font-size: clamp(19px, 4.4vw, 24px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-chip {
+    background: var(--yellow-soft); border: 1.5px solid #F2D783; color: #8F5B00;
+    font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .sound-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 17px; cursor: pointer; display: grid; place-items: center;
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: #F1EBE0; padding: 4px; border-radius: 16px; flex-shrink: 0;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 9px 6px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .tab.active[data-step="1"] { color: var(--pink); }
+  .tab.active[data-step="2"] { color: var(--mint); }
+  .tab.active[data-step="3"] { color: var(--blue); }
+
+  .panel { display: none; flex-direction: column; gap: 12px; flex: 1 1 auto; }
+  .panel.active { display: flex; }
+
+  .subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .hint { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .seg { display: inline-flex; background: #EFE9DE; padding: 3px; border-radius: 999px; gap: 2px; }
+  .seg button {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+
+  /* Two side-by-side paw dice cards */
+  .pair-stage {
+    background: var(--surface); border: 2.5px solid var(--border); border-radius: 26px;
+    padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .pair-row {
+    display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2.5vw, 18px);
+    width: 100%;
+  }
+  .paw-card {
+    width: clamp(118px, 32vw, 162px);
+    aspect-ratio: 4 / 5;
+    flex-shrink: 0;
+    background: #FFFDF9; border: 3px solid #E58BA8; border-radius: 22px;
+    padding: 8px; display: grid; place-items: center;
+    box-shadow: 0 4px 0 #F5D5E0;
+  }
+  .paw-card.alt { border-color: #77BEAB; box-shadow: 0 4px 0 #CBE8DF; }
+  .paw-card.small {
+    width: clamp(92px, 25vw, 126px);
+    padding: 6px; border-radius: 18px;
+  }
+  .paw-card svg { width: 100%; height: 100%; display: block; }
+  .plus-sym { font-size: clamp(24px, 5vw, 34px); font-weight: 700; color: var(--muted); flex-shrink: 0; }
+
+  .word-banner {
+    display: flex; align-items: baseline; justify-content: center; gap: 16px;
+    background: var(--pink-soft); border: 2px solid #F2ABC6;
+    border-radius: 18px; padding: 10px 26px;
+  }
+  .word-ko { font-size: clamp(26px, 5.8vw, 36px); font-weight: 700; color: var(--pink); }
+  .word-num { font-size: clamp(32px, 6.8vw, 44px); font-weight: 700; color: var(--ink); }
+  .word-eq { font-size: 16px; font-weight: 700; color: var(--muted); }
+
+  .num-pills {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .num-pill {
+    min-height: 50px; border-radius: 15px; border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 3px 0 #E4DBD0;
+  }
+  .num-pill.active { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 3px 0 #BA3F6D; }
+
+  /* Step 2: Number bond */
+  .bond-stage {
+    background: var(--mint-soft); border: 3px solid #88D0B9; border-radius: 26px;
+    padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .bond-connectors {
+    width: clamp(160px, 42vw, 240px); height: 34px; display: block;
+  }
+  .bond-result {
+    width: clamp(82px, 20vw, 108px); aspect-ratio: 1 / 1; flex-shrink: 0;
+    border-radius: 20px; border: 3.5px dashed #5AB196; background: #FFFFFF;
+    display: grid; place-items: center;
+    font-size: clamp(34px, 7vw, 46px); font-weight: 700; color: var(--mint);
+  }
+  .bond-result.filled { border-style: solid; border-color: var(--mint); background: var(--mint); color: #fff; }
+
+  .choice-pad {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .pad-btn {
+    min-height: 56px; border-radius: 16px; border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 24px; font-weight: 700;
+    box-shadow: 0 3px 0 #E4DBD0; cursor: pointer;
+  }
+  .pad-btn:active { transform: translateY(2px); }
+  .pad-btn.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+  .pad-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); animation: shake 0.3s ease; }
+
+  /* Step 3: Double 5-dot frame */
+  .eq-header {
+    background: var(--surface); border: 3px solid var(--border); border-radius: 20px;
+    padding: 12px 22px; text-align: center;
+    font-size: clamp(28px, 6.2vw, 40px); font-weight: 700;
+    max-width: 440px; width: 100%; margin: 0 auto;
+  }
+  .dot-stage {
+    background: var(--blue-soft); border: 3px solid #96C4ED; border-radius: 26px;
+    padding: 18px 14px; display: flex; align-items: center; justify-content: center;
+    gap: clamp(10px, 3vw, 22px); flex-wrap: nowrap;
+  }
+  .dot-frame {
+    width: clamp(120px, 34vw, 170px);
+    aspect-ratio: 3 / 4;
+    flex-shrink: 0;
+    background: #FFFFFF; border: 3.5px solid #E58BA8; border-radius: 22px;
+    position: relative; padding: 10px;
+    box-shadow: 0 4px 0 #E8CBD5;
+  }
+  .dot-frame.interactive { border-color: #2F86C9; box-shadow: 0 4px 0 #B5D5F2; }
+  .dot-frame.ok { border-color: var(--mint); box-shadow: 0 4px 0 #9CD8C1; }
+  .dot-frame.bad { border-color: var(--red); animation: shake 0.3s ease; }
+  .dot-slot {
+    position: absolute; width: 28%; aspect-ratio: 1 / 1;
+    border-radius: 50%; border: none; padding: 0;
+    background: #E2E5EB; transform: translate(-50%, -50%);
+    cursor: pointer; transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .dot-slot.on { background: #E43E46; box-shadow: 0 2px 5px rgba(228,62,70,0.35); transform: translate(-50%, -50%) scale(1.06); }
+  .dot-slot.fixed { cursor: default; pointer-events: none; }
+  /* Exact dice 5 positions inside 3x4 frame */
+  .pos-0 { left: 26%; top: 20%; }
+  .pos-1 { left: 74%; top: 20%; }
+  .pos-2 { left: 50%; top: 50%; }
+  .pos-3 { left: 26%; top: 80%; }
+  .pos-4 { left: 74%; top: 80%; }
+
+  .feedback { text-align: center; font-size: 14.5px; font-weight: 700; min-height: 22px; color: var(--muted); }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: var(--red); }
+
+  .action-row {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px;
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .btn {
+    border: none; border-radius: 16px; padding: 12px 16px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-ghost { background: var(--surface); border: 2px solid var(--border); color: var(--ink); }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-mint { background: var(--mint); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar { flex-shrink: 0; display: flex; align-items: center; padding: 8px 14px 0; background: transparent; }
+  .portal-back-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.92); border: 1.5px solid #E5DDD0; color: #2A241E; text-decoration: none;
+    font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-1</span>
+      <span class="brand-title">6~10까지의 수 익히기</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="학습 단계">
+    <button class="tab active" data-step="1" type="button">1. 눈 익히기</button>
+    <button class="tab" data-step="2" type="button">2. 수 모으기</button>
+    <button class="tab" data-step="3" type="button">3. 점으로 표현</button>
+  </nav>
+
+  <!-- STEP 1: See 5 + (1~5) -->
+  <section class="panel active" id="panel-1">
+    <div class="subbar">
+      <div class="seg" id="s1OrderSeg">
+        <button data-order="seq" class="active" type="button">순서대로</button>
+        <button data-order="mix" type="button">섞어서</button>
+      </div>
+      <span class="hint">5발바닥 + 나머지 발바닥을 한눈에 익혀요!</span>
+    </div>
+
+    <div class="pair-stage">
+      <div class="pair-row">
+        <div class="paw-card" id="s1LeftCard"></div>
+        <span class="plus-sym">+</span>
+        <div class="paw-card alt" id="s1RightCard"></div>
+      </div>
+      <div class="word-banner">
+        <span class="word-ko" id="s1Word">여섯</span>
+        <span class="word-num" id="s1Num">6</span>
+        <span class="word-eq" id="s1Eq">(5 + 1)</span>
+      </div>
+    </div>
+
+    <div class="num-pills" id="s1Pills"></div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" id="s1PrevBtn" type="button">◀ 이전</button>
+      <button class="btn btn-pink" id="s1NextBtn" type="button">다음 수 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: Number bond (includes flipped order 2+5) -->
+  <section class="panel" id="panel-2">
+    <div class="subbar">
+      <span class="hint">두 발바닥 카드를 모으면 몇이 될까요?</span>
+      <span class="hint" id="s2Progress">1 / 6</span>
+    </div>
+
+    <div class="bond-stage">
+      <div class="pair-row">
+        <div class="paw-card small" id="s2LeftCard"></div>
+        <div class="paw-card small alt" id="s2RightCard"></div>
+      </div>
+      <svg class="bond-connectors" viewBox="0 0 220 34" aria-hidden="true">
+        <line x1="56" y1="0" x2="110" y2="34" stroke="#5AB196" stroke-width="5" stroke-linecap="round"/>
+        <line x1="164" y1="0" x2="110" y2="34" stroke="#5AB196" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div class="bond-result" id="s2Result">?</div>
+    </div>
+
+    <div class="feedback" id="s2Feedback">아래에서 알맞은 숫자를 골라 보세요!</div>
+    <div class="choice-pad" id="s2Pad"></div>
+
+    <div class="action-row" style="grid-template-columns:1fr;">
+      <button class="btn btn-mint" id="s2NextBtn" type="button">다음 문제 ▶</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: Double 5-dot frame (exact dice position check!) -->
+  <section class="panel" id="panel-3">
+    <div class="subbar">
+      <span class="hint">오른쪽 빈 틀에 알맞은 위치로 점을 찍어 식을 완성해요!</span>
+      <span class="hint" id="s3Progress">1 / 5</span>
+    </div>
+
+    <div class="eq-header" id="s3Eq">5 + 1 = 6</div>
+
+    <div class="dot-stage">
+      <div class="dot-frame" id="s3FixedFrame" aria-label="고정 5점"></div>
+      <span class="plus-sym">+</span>
+      <div class="dot-frame interactive" id="s3UserFrame" aria-label="직접 찍는 점 틀"></div>
+    </div>
+
+    <div class="feedback" id="s3Feedback">오른쪽 점 1개를 가운데에 톡! 눌러 보세요</div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" id="s3ClearBtn" type="button">지우기</button>
+      <button class="btn btn-blue" id="s3NextBtn" type="button">다음 식 ▶</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const KO_WORDS = { 6: "여섯", 7: "일곱", 8: "여덟", 9: "아홉", 10: "열" };
+
+  // Dice position coordinates (0=TL, 1=TR, 2=C, 3=BL, 4=BR)
+  const PAW_COORDS = {
+    0: [28, 22],
+    1: [72, 22],
+    2: [50, 50],
+    3: [28, 78],
+    4: [72, 78],
+  };
+  const PAW_LAYOUTS = {
+    1: [2],
+    2: [0, 4],
+    3: [0, 2, 4],
+    4: [0, 1, 3, 4],
+    5: [0, 1, 2, 3, 4],
+  };
+  const VALID_PATTERNS = {
+    1: [[2]],
+    2: [[0,4], [1,3]],
+    3: [[0,2,4], [1,2,3]],
+    4: [[0,1,3,4]],
+    5: [[0,1,2,3,4]],
+  };
+
+  function pawCardSVG(count) {
+    const idxs = PAW_LAYOUTS[count] || [];
+    const paws = idxs.map(i => {
+      const [x, y] = PAW_COORDS[i];
+      return `<g transform="translate(${x},${y})">
+        <ellipse cx="0" cy="4" rx="10" ry="8" fill="#E39D63" stroke="#7E4C2B" stroke-width="2.1"/>
+        <ellipse cx="-9.5" cy="-5.5" rx="3.9" ry="5" transform="rotate(-18 -9.5 -5.5)" fill="#E39D63" stroke="#7E4C2B" stroke-width="1.8"/>
+        <ellipse cx="-3.3" cy="-9.5" rx="3.7" ry="4.9" fill="#E39D63" stroke="#7E4C2B" stroke-width="1.8"/>
+        <ellipse cx="3.3" cy="-9.5" rx="3.7" ry="4.9" fill="#E39D63" stroke="#7E4C2B" stroke-width="1.8"/>
+        <ellipse cx="9.5" cy="-5.5" rx="3.9" ry="5" transform="rotate(18 9.5 -5.5)" fill="#E39D63" stroke="#7E4C2B" stroke-width="1.8"/>
+        <ellipse cx="0" cy="4.2" rx="5.2" ry="4.1" fill="#F8C8AA"/>
+      </g>`;
+    }).join("");
+    return `<svg viewBox="0 0 100 120" aria-hidden="true">${paws}</svg>`;
+  }
+
+  const sounds = {
+    tap: new Audio("snd_tap.mp3"),
+    good: new Audio("snd_good.mp3"),
+    wrong: new Audio("snd_wrong.mp3"),
+  };
+  Object.values(sounds).forEach(a => { a.preload = "auto"; });
+
+  let soundOn = true;
+  try { if (localStorage.getItem("sn_610_sound") === "0") soundOn = false; } catch {}
+  const soundBtn = document.getElementById("soundBtn");
+  function updateSoundUI() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+  updateSoundUI();
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("sn_610_sound", soundOn ? "1" : "0"); } catch {}
+    updateSoundUI();
+    if (soundOn) play("tap");
+  });
+  function play(name) {
+    if (!soundOn) return;
+    const base = sounds[name]; if (!base) return;
+    try {
+      const a = base.cloneNode(); a.volume = name === "tap" ? 0.65 : 0.9;
+      a.play().catch(() => { try { base.currentTime = 0; base.play().catch(() => {}); } catch {} });
+    } catch {}
+  }
+
+  let stars = 0;
+  try { const v = Number(localStorage.getItem("sn_610_stars")); if (Number.isFinite(v)) stars = v; } catch {}
+  const starChip = document.getElementById("starChip");
+  function addStar(d = 1) {
+    stars += d;
+    try { localStorage.setItem("sn_610_stars", String(stars)); } catch {}
+    starChip.textContent = `⭐ ${stars}`;
+  }
+  starChip.textContent = `⭐ ${stars}`;
+
+  let curStep = 1;
+  let autoTimer = null;
+  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      clearAuto();
+      curStep = Number(tab.dataset.step);
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
+      play("tap");
+      if (curStep === 1) renderS1();
+      if (curStep === 2) renderS2();
+      if (curStep === 3) renderS3();
+    });
+  });
+
+  // ==========================================================
+  // STEP 1: Eye recognition (5 + 1~5)
+  // ==========================================================
+  const SEQ_LIST = [6, 7, 8, 9, 10];
+  const MIX_LIST = [8, 6, 10, 7, 9];
+  let s1Order = "seq";
+  let s1Idx = 0;
+  const s1LeftCard = document.getElementById("s1LeftCard");
+  const s1RightCard = document.getElementById("s1RightCard");
+  const s1Word = document.getElementById("s1Word");
+  const s1Num = document.getElementById("s1Num");
+  const s1Eq = document.getElementById("s1Eq");
+  const s1Pills = document.getElementById("s1Pills");
+
+  document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      s1Order = btn.dataset.order; s1Idx = 0;
+      document.getElementById("s1OrderSeg").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      play("tap"); renderS1();
+    });
+  });
+
+  function renderS1() {
+    const list = s1Order === "seq" ? SEQ_LIST : MIX_LIST;
+    const n = list[s1Idx];
+    const r = n - 5;
+    s1LeftCard.innerHTML = pawCardSVG(5);
+    s1RightCard.innerHTML = pawCardSVG(r);
+    s1Word.textContent = KO_WORDS[n];
+    s1Num.textContent = n;
+    s1Eq.textContent = `(5 + ${r})`;
+
+    s1Pills.innerHTML = "";
+    list.forEach((val, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "num-pill" + (i === s1Idx ? " active" : "");
+      b.textContent = String(val);
+      b.addEventListener("click", () => { s1Idx = i; play("tap"); renderS1(); });
+      s1Pills.appendChild(b);
+    });
+  }
+  document.getElementById("s1PrevBtn").addEventListener("click", () => { s1Idx = (s1Idx + 4) % 5; play("tap"); renderS1(); });
+  document.getElementById("s1NextBtn").addEventListener("click", () => { s1Idx = (s1Idx + 1) % 5; play("tap"); renderS1(); });
+
+  // ==========================================================
+  // STEP 2: Number bond (includes flipped order 2+5)
+  // ==========================================================
+  const BOND_PROBLEMS = [
+    { a: 5, b: 1 },
+    { a: 5, b: 2 },
+    { a: 5, b: 3 },
+    { a: 5, b: 4 },
+    { a: 5, b: 5 },
+    { a: 2, b: 5 },
+  ];
+  let s2Idx = 0;
+  let s2Locked = false;
+  const s2LeftCard = document.getElementById("s2LeftCard");
+  const s2RightCard = document.getElementById("s2RightCard");
+  const s2Result = document.getElementById("s2Result");
+  const s2Progress = document.getElementById("s2Progress");
+  const s2Feedback = document.getElementById("s2Feedback");
+  const s2Pad = document.getElementById("s2Pad");
+
+  for (let n = 6; n <= 10; n++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pad-btn"; b.textContent = String(n);
+    b.addEventListener("click", () => handleS2Guess(n, b));
+    s2Pad.appendChild(b);
+  }
+
+  function renderS2() {
+    const p = BOND_PROBLEMS[s2Idx];
+    s2Progress.textContent = `${s2Idx + 1} / ${BOND_PROBLEMS.length}`;
+    s2LeftCard.innerHTML = pawCardSVG(p.a);
+    s2RightCard.innerHTML = pawCardSVG(p.b);
+    s2Result.textContent = "?";
+    s2Result.className = "bond-result";
+    s2Feedback.textContent = "아래에서 알맞은 숫자를 골라 보세요!";
+    s2Feedback.className = "feedback";
+    s2Pad.querySelectorAll(".pad-btn").forEach(x => x.classList.remove("correct", "wrong"));
+    s2Locked = false;
+  }
+
+  function handleS2Guess(n, btn) {
+    if (s2Locked) return;
+    const p = BOND_PROBLEMS[s2Idx];
+    const ans = p.a + p.b;
+    if (n === ans) {
+      s2Locked = true;
+      btn.classList.add("correct");
+      s2Result.textContent = String(ans);
+      s2Result.className = "bond-result filled";
+      s2Feedback.textContent = `딩동댕! ${p.a}와 ${p.b}를 모으면 ${ans}(${KO_WORDS[ans]}) ⭐`;
+      s2Feedback.className = "feedback ok";
+      play("good"); addStar(1);
+      autoTimer = setTimeout(() => {
+        if (curStep !== 2) return;
+        s2Idx = (s2Idx + 1) % BOND_PROBLEMS.length;
+        renderS2();
+      }, 1350);
+    } else {
+      btn.classList.add("wrong");
+      s2Feedback.textContent = "다시 한번 모아 볼까요?";
+      s2Feedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  }
+  document.getElementById("s2NextBtn").addEventListener("click", () => {
+    clearAuto(); s2Idx = (s2Idx + 1) % BOND_PROBLEMS.length; play("tap"); renderS2();
+  });
+
+  // ==========================================================
+  // STEP 3: Double 5-dot dice frame (exact position check!)
+  // ==========================================================
+  const DOT_EQ = [1, 2, 3, 4, 5];
+  let s3Idx = 0;
+  let s3Picked = new Set();
+  let s3Locked = false;
+  const s3Progress = document.getElementById("s3Progress");
+  const s3Eq = document.getElementById("s3Eq");
+  const s3FixedFrame = document.getElementById("s3FixedFrame");
+  const s3UserFrame = document.getElementById("s3UserFrame");
+  const s3Feedback = document.getElementById("s3Feedback");
+
+  // Build fixed 5-dot frame
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = `dot-slot pos-${i} on fixed`;
+    s3FixedFrame.appendChild(d);
+  }
+
+  // Build interactive right frame
+  const userSlots = [];
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = `dot-slot pos-${i}`;
+    d.addEventListener("click", () => toggleS3Dot(i));
+    s3UserFrame.appendChild(d);
+    userSlots.push(d);
+  }
+
+  function matchesPattern(pickedSet, needCount) {
+    const arr = Array.from(pickedSet).sort((a, b) => a - b);
+    const valids = VALID_PATTERNS[needCount] || [];
+    return valids.some(v => v.length === arr.length && v.every((x, i) => x === arr[i]));
+  }
+
+  function renderS3() {
+    const r = DOT_EQ[s3Idx];
+    s3Progress.textContent = `${s3Idx + 1} / ${DOT_EQ.length}`;
+    s3Eq.textContent = `5 + ${r} = ${5 + r}`;
+    s3UserFrame.className = "dot-frame interactive";
+    userSlots.forEach((b, i) => b.classList.toggle("on", s3Picked.has(i)));
+    const hintMap = {
+      1: "오른쪽 틀 가운데에 점 1개를 눌러 보세요!",
+      2: "대각선 양끝으로 점 2개를 눌러 보세요!",
+      3: "대각선 줄로 점 3개를 눌러 보세요!",
+      4: "네 꼭짓점에 점 4개를 눌러 보세요!",
+      5: "다섯 자리 모두 눌러 보세요!",
+    };
+    s3Feedback.textContent = hintMap[r];
+    s3Feedback.className = "feedback";
+  }
+
+  function toggleS3Dot(i) {
+    if (s3Locked) return;
+    if (s3Picked.has(i)) s3Picked.delete(i);
+    else s3Picked.add(i);
+    userSlots[i].classList.toggle("on", s3Picked.has(i));
+    play("tap");
+
+    const need = DOT_EQ[s3Idx];
+    if (s3Picked.size === need) {
+      if (matchesPattern(s3Picked, need)) {
+        s3Locked = true;
+        s3UserFrame.className = "dot-frame interactive ok";
+        s3Feedback.textContent = `딩동댕! 5 + ${need} = ${5 + need} (${KO_WORDS[5 + need]}) ⭐`;
+        s3Feedback.className = "feedback ok";
+        play("good"); addStar(1);
+        autoTimer = setTimeout(() => {
+          if (curStep !== 3) return;
+          s3Idx = (s3Idx + 1) % DOT_EQ.length;
+          s3Picked.clear(); s3Locked = false;
+          renderS3();
+        }, 1200);
+      } else {
+        s3Locked = true;
+        s3UserFrame.className = "dot-frame interactive bad";
+        s3Feedback.textContent = "땡! 주사위 위치를 다시 생각해 볼까요?";
+        s3Feedback.className = "feedback no";
+        play("wrong");
+        setTimeout(() => {
+          s3Picked.clear(); s3Locked = false;
+          renderS3();
+        }, 720);
+      }
+    }
+  }
+
+  document.getElementById("s3ClearBtn").addEventListener("click", () => {
+    clearAuto(); s3Picked.clear(); s3Locked = false; play("tap"); renderS3();
+  });
+  document.getElementById("s3NextBtn").addEventListener("click", () => {
+    clearAuto(); s3Idx = (s3Idx + 1) % DOT_EQ.length; s3Picked.clear(); s3Locked = false; play("tap"); renderS3();
+  });
+
+  renderS1();
+})();
+</script>
+</body>
+</html>
