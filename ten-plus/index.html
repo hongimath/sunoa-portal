@@ -238,27 +238,40 @@
   }
   .zone-tens.is-full .tray-count.blue { background: #FFF3CC; color: #8A5A00; border-color: #EFC35B; }
 
-  .a-controls { display: flex; align-items: stretch; justify-content: center; gap: 7px; flex-shrink: 0; min-width: 0; }
-  .add1-btn {
-    flex: 1 1 140px; min-width: 0; min-height: 52px; border: none; border-radius: 16px;
-    background: linear-gradient(180deg, #F05858 0%, #DE3B3B 100%);
-    color: #fff; font-family: inherit; font-size: clamp(15px, 4.2vw, 18px); font-weight: 700;
-    padding: 6px 10px; cursor: pointer; box-shadow: 0 4px 0 #9E2424, 0 6px 12px rgba(184,44,44,0.28);
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    touch-action: manipulation; animation: tapPulse 1.8s ease-in-out infinite; white-space: nowrap;
+  .a-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; flex-shrink: 0; min-width: 0; }
+  .add-btn {
+    min-width: 0; min-height: 54px; border: none; border-radius: 16px;
+    color: #fff; font-family: inherit; font-size: clamp(13.5px, 3.9vw, 18px); font-weight: 700;
+    padding: 6px 8px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    touch-action: manipulation; white-space: nowrap;
   }
+  .add-btn .add-ic {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff;
+    display: inline-grid; place-items: center; font-size: 15px; font-weight: 700; flex-shrink: 0; line-height: 1;
+  }
+  .add-btn .add-tx { min-width: 0; }
+  .add10-btn {
+    background: linear-gradient(180deg, #3F8FF0 0%, #1E6FD9 100%);
+    box-shadow: 0 4px 0 #1554A8, 0 6px 12px rgba(21,84,168,0.30);
+    animation: tapPulseBlue 1.8s ease-in-out infinite;
+  }
+  .add10-btn .add-ic { color: var(--blue-deep); box-shadow: inset 0 0 0 2px #A9C8F2; font-size: 14px; }
+  .add10-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1554A8; }
+  .add10-btn:disabled { opacity: 0.42; animation: none; cursor: default; }
+  .add1-btn {
+    background: linear-gradient(180deg, #F05858 0%, #DE3B3B 100%);
+    box-shadow: 0 4px 0 #9E2424, 0 6px 12px rgba(184,44,44,0.28);
+    animation: tapPulse 1.8s ease-in-out infinite;
+  }
+  .add1-btn .add-ic { color: var(--red-deep); box-shadow: inset 0 0 0 2px #F2B4B4; font-size: 16px; }
   .add1-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9E2424; }
   .add1-btn:disabled { animation: none; cursor: default; }
-  .add1-btn .add1-ic {
-    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--red-deep);
-    display: inline-grid; place-items: center; font-size: 16px; font-weight: 700; flex-shrink: 0;
-    box-shadow: inset 0 0 0 2px #F2B4B4; line-height: 1;
-  }
   .add1-btn.is-done {
     background: linear-gradient(180deg, #F5BD3F 0%, #DE9A12 100%);
     box-shadow: 0 4px 0 #A86A00, 0 6px 12px rgba(201,122,0,0.3); opacity: 1;
   }
-  .add1-btn.is-done .add1-ic { color: #A86A00; box-shadow: inset 0 0 0 2px #F7D98B; font-size: 14px; }
+  .add1-btn.is-done .add-ic { color: #A86A00; box-shadow: inset 0 0 0 2px #F7D98B; font-size: 14px; }
 
   .ctrl-btn {
     flex: 0 0 auto; min-height: 52px; border-radius: 16px; padding: 6px 11px;
@@ -280,7 +293,8 @@
   }
   .go-next-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8A3F06; }
   .go-next-btn.show { animation: nextPulse 1.5s ease-in-out infinite; }
-  .a-nav .go-next-btn { min-height: 42px; padding: 7px 13px; font-size: clamp(12.5px, 3.5vw, 15px); border-radius: 14px; }
+  .a-nav .ctrl-btn { min-height: 48px; padding: 6px 14px; border-radius: 14px; font-size: clamp(12.5px, 3.5vw, 15px); }
+  .a-nav .go-next-btn { min-height: 48px; padding: 7px 14px; font-size: clamp(12.5px, 3.5vw, 15px); border-radius: 14px; }
   .outline-next-btn { background: var(--surface); color: var(--amber-deep); border: 2px solid var(--amber-line); box-shadow: 0 3px 0 #EBD3AE; }
   .outline-next-btn:active { transform: translateY(2px); box-shadow: none; }
 
@@ -465,8 +479,12 @@
     100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.25); }
   }
   @keyframes tapPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(224, 64, 64, 0.22); }
-    50% { box-shadow: 0 0 0 8px rgba(224, 64, 64, 0.08); }
+    0%, 100% { box-shadow: 0 4px 0 #9E2424, 0 0 0 0 rgba(224, 64, 64, 0.22); }
+    50% { box-shadow: 0 4px 0 #9E2424, 0 0 0 8px rgba(224, 64, 64, 0.08); }
+  }
+  @keyframes tapPulseBlue {
+    0%, 100% { box-shadow: 0 4px 0 #1554A8, 0 0 0 0 rgba(30, 111, 217, 0.22); }
+    50% { box-shadow: 0 4px 0 #1554A8, 0 0 0 8px rgba(30, 111, 217, 0.08); }
   }
   @keyframes nextPulse {
     0%, 100% { box-shadow: 0 3px 0 #8A3F06, 0 0 0 0 rgba(217, 119, 6, 0.32); }
@@ -497,7 +515,12 @@
     .zone { flex: 1 1 0; }
     .live-num { font-size: clamp(40px, 5.4vw, 52px); }
     .live-desc { font-size: clamp(14px, 2.1vw, 17px); }
-    .add1-btn { flex: 0 1 auto; padding: 6px 22px; }
+    .a-controls { gap: 10px; }
+    .add-btn { width: min(100%, 360px); justify-self: center; min-height: 60px; padding: 8px 22px; gap: 8px; font-size: clamp(17px, 2.4vw, 20px); }
+    .add-btn .add-ic { width: 32px; height: 32px; font-size: 17px; }
+    .add10-btn .add-ic { font-size: 16px; }
+    .a-nav { gap: 10px; }
+    .a-nav .ctrl-btn, .a-nav .go-next-btn { min-height: 50px; padding: 7px 18px; font-size: clamp(13.5px, 2vw, 16px); }
     .ctrl-btn { padding: 6px 16px; }
   }
 
@@ -513,8 +536,9 @@
     .rule-banner { padding: 6px 20px; }
     .live-banner { padding: 4px 18px; }
     .a-zones { gap: 12px; }
+    .a-controls { gap: 12px; }
     .zone { padding: 6px 14px 10px; }
-    .a-nav .go-next-btn { min-height: 44px; padding: 8px 18px; }
+    .a-nav .go-next-btn { min-height: 50px; padding: 8px 18px; }
     .model-card { padding: 12px 20px 14px; gap: 8px; }
     .model-row { gap: 12px; }
     .plus-sign { font-size: 30px; }
@@ -593,11 +617,11 @@
         </div>
       </div>
       <div class="a-controls">
-        <button class="add1-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 추가"><span class="add1-ic">1</span><span class="add1-tx">+1 동전 추가</span></button>
-        <button class="ctrl-btn blue" id="aAdd10Btn" type="button" aria-label="10 묶음 1개 바로 추가">+10</button>
-        <button class="ctrl-btn" id="aResetBtn" type="button" aria-label="처음부터 다시 (0)">↺ 처음부터 (0)</button>
+        <button class="add-btn add10-btn" id="aAdd10Btn" type="button" aria-label="10 묶음 1개 바로 추가"><span class="add-ic">10</span><span class="add-tx">+10 동전 추가</span></button>
+        <button class="add-btn add1-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 추가"><span class="add-ic">1</span><span class="add-tx">+1 동전 추가</span></button>
       </div>
       <div class="a-nav">
+        <button class="ctrl-btn" id="aResetBtn" type="button" aria-label="처음부터 다시 (0)">↺ 처음부터 (0)</button>
         <button class="go-next-btn show" id="aNextBtn" type="button">2. 십몇 학습 →</button>
       </div>
       <div class="feedback" id="aFeedback">빨강 1 동전을 눌러 모아 보세요! 10개가 모이면 파랑 10 묶음이 돼요.</div>
@@ -980,12 +1004,12 @@
     if (done && !wasDone) {
       tapBtn.disabled = true;
       tapBtn.classList.add("is-done");
-      tapBtn.innerHTML = '<span class="add1-ic">🎉</span><span class="add1-tx">완료!</span>';
+      tapBtn.innerHTML = '<span class="add-ic">🎉</span><span class="add-tx">완료!</span>';
       tapBtn.setAttribute("aria-label", "100 완성! 완료");
     } else if (!done && wasDone) {
       tapBtn.disabled = false;
       tapBtn.classList.remove("is-done");
-      tapBtn.innerHTML = '<span class="add1-ic">1</span><span class="add1-tx">+1 동전 추가</span>';
+      tapBtn.innerHTML = '<span class="add-ic">1</span><span class="add-tx">+1 동전 추가</span>';
       tapBtn.setAttribute("aria-label", "1 동전 1개 추가");
     }
     add10Btn.disabled = done || aBundles >= 10 || (aBundles === 9 && aOnes > 0);
