@@ -80,8 +80,8 @@
     touch-action: manipulation;
   }
   .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-  .tab.active[data-step="1"] { color: #1B7FAE; }
-  .tab.active[data-step="2"] { color: #C74F3A; }
+  .tab.active[data-step="1"] { color: #1E88C8; }
+  .tab.active[data-step="2"] { color: #D9534F; }
   .tab.active[data-step="3"] { color: var(--purple); }
 
   .panel { display: none; flex-direction: column; gap: 12px; flex: 1 1 auto; }
@@ -100,11 +100,9 @@
   }
   .mini-btn.on { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
 
-  /* ---------- Pastel themes (textbook pink → green → sky → purple) ---------- */
-  .card-stage[data-theme="0"], .theme-0 { --pa: #E45C86; --pa-line: #F0B6CB; --pa-soft: #FDEAF1; --pa-ink: #AE3A61; --pa-shadow: #E2A3B9; }
-  .card-stage[data-theme="1"], .theme-1 { --pa: #2F9E57; --pa-line: #A9D9B8; --pa-soft: #EDF8E4; --pa-ink: #26793F; --pa-shadow: #A9D2B3; }
-  .card-stage[data-theme="2"], .theme-2 { --pa: #1E93D0; --pa-line: #A5D4EC; --pa-soft: #E4F4FC; --pa-ink: #146F9F; --pa-shadow: #9CCBE2; }
-  .card-stage[data-theme="3"], .theme-3 { --pa: #8A3BA8; --pa-line: #CFB0E0; --pa-soft: #F3E9F8; --pa-ink: #6A2B82; --pa-shadow: #C4A5D6; }
+  /* ---------- Direction colors: ascending = blue →, descending = coral ← ---------- */
+  .card-stage.dir-asc, .card.dir-asc { --pa: #1E88C8; --pa-line: #9ECFE9; --pa-soft: #EAF5FC; --pa-ink: #126296; --pa-shadow: #9CCBE2; }
+  .card-stage.dir-desc, .card.dir-desc { --pa: #D9534F; --pa-line: #F0B4B2; --pa-soft: #FDECEC; --pa-ink: #A8322E; --pa-shadow: #E4A8A6; }
 
   /* ---------- Card stage ---------- */
   .card-stage {
@@ -124,8 +122,8 @@
     box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.28);
     white-space: nowrap; line-height: 1.1;
   }
-  .dir-badge.asc { background: linear-gradient(135deg, #1F77B4 0%, #1F8E62 100%); }
-  .dir-badge.desc { background: linear-gradient(135deg, #CE5239 0%, #8A3BA8 100%); }
+  .dir-badge.asc { background: #1E88C8; }
+  .dir-badge.desc { background: #D9534F; }
   .dir-main {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: clamp(17px, 4.5vw, 24px); font-weight: 700; letter-spacing: -0.02em;
@@ -356,7 +354,7 @@
         <span class="hint progress" id="g1Progress">1 / 8</span>
       </div>
     </div>
-    <div class="card-stage" id="g1Stage" data-theme="0">
+    <div class="card-stage dir-asc" id="g1Stage">
       <div class="dir-row">
         <div class="dir-badge asc" id="g1Dir">
           <span class="dir-main">작은 수 <b class="dir-arrow">→</b> 큰 수</span>
@@ -383,7 +381,7 @@
         <span class="hint progress" id="g2Progress">1 / 8</span>
       </div>
     </div>
-    <div class="card-stage" id="g2Stage" data-theme="0">
+    <div class="card-stage dir-desc" id="g2Stage">
       <div class="dir-row">
         <div class="dir-badge desc" id="g2Dir">
           <span class="dir-main">큰 수 <b class="dir-arrow">→</b> 작은 수</span>
@@ -409,7 +407,7 @@
         <span class="hint progress" id="g3Progress">1 / 10</span>
       </div>
     </div>
-    <div class="card-stage" id="g3Stage" data-theme="0">
+    <div class="card-stage dir-asc" id="g3Stage">
       <div class="dir-row">
         <div class="dir-badge asc" id="g3Dir">
           <span class="dir-main">작은 수 <b class="dir-arrow">→</b> 큰 수</span>
@@ -606,7 +604,7 @@
   function buildOrderDeck(ranges, dir) {
     var deck = [];
     for (var i = 0; i < ranges.length; i++) {
-      deck.push({ answer: rangeToAnswer(ranges[i][0], ranges[i][1]), dir: dir, theme: i % 4 });
+      deck.push({ answer: rangeToAnswer(ranges[i][0], ranges[i][1]), dir: dir });
     }
     return deck;
   }
@@ -632,7 +630,7 @@
       var ans = dirs[k] === "asc"
         ? [st, st + 1, st + 2, st + 3, st + 4]
         : [st + 4, st + 3, st + 2, st + 1, st];
-      deck.push({ answer: ans, dir: dirs[k], theme: k % 4 });
+      deck.push({ answer: ans, dir: dirs[k] });
     }
     return deck;
   }
@@ -805,7 +803,8 @@
       wrongSet = [];
       slots = [null, null, null, null, null];
       cardOrder = shuffleTray(p.answer);
-      stageEl.dataset.theme = String(p.theme);
+      stageEl.classList.toggle("dir-asc", p.dir !== "desc");
+      stageEl.classList.toggle("dir-desc", p.dir === "desc");
       updateDirectionUI(p.dir);
       feedbackEl.textContent = promptFor(p);
       feedbackEl.className = "feedback";
@@ -851,7 +850,7 @@
     function beginGhost(d, x, y) {
       var rect = d.el.getBoundingClientRect();
       var g = document.createElement("div");
-      g.className = "card card-ghost theme-" + stageEl.dataset.theme;
+      g.className = "card card-ghost " + (stageEl.classList.contains("dir-desc") ? "dir-desc" : "dir-asc");
       g.style.width = rect.width + "px";
       g.style.height = rect.height + "px";
       g.style.left = x + "px";
