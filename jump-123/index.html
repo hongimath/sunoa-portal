@@ -188,11 +188,11 @@
     position: absolute; left: 0; bottom: calc(32px + var(--nl-lift));
     --rab: clamp(58px, 16vw, 72px);
     width: var(--rab); height: var(--rab); margin-left: calc(-0.5 * var(--rab));
-    z-index: 3; pointer-events: none; transition: transform 0.24s ease-in-out; will-change: transform;
+    z-index: 3; pointer-events: none; transition: transform 0.58s ease-in-out; will-change: transform; /* v12: 580ms per-cell hop */
   }
   .line-card.compact .rabbit { --rab: clamp(50px, 13.5vw, 62px); bottom: calc(32px + var(--nl-lift)); }
   .rabbit-hop { width: 100%; height: 100%; transform-origin: 50% 100%; }
-  .rabbit-hop.hop { animation: hop 0.24s ease-in-out; }
+  .rabbit-hop.hop { animation: hop 0.58s ease-in-out; } /* v12: 580ms arc jump */
   .rabbit-face { width: 100%; height: 100%; transform-origin: 50% 55%; transition: transform 0.13s ease; }
   .rabbit-face.flip { transform: scaleX(-1); }
   .rabbit svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -202,7 +202,7 @@
     overflow: visible; pointer-events: none; z-index: 2;
   }
   .line-card.compact .arc-layer { bottom: calc(32px + var(--nl-lift)); }
-  .arc-path { transition: stroke-dashoffset 0.24s linear; }
+  .arc-path { transition: stroke-dashoffset 0.58s linear; } /* v12: drawn at the same 580ms pace as the rabbit */
   .arc-text { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; animation: arcIn 0.22s ease both; }
   .arc-dot { transform-box: fill-box; transform-origin: center; animation: dotPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
@@ -798,8 +798,9 @@
     var ARC_Y = 79;            // arc end/dot y inside the 80px arc layer -> lands on the baseline
     var ARC_TOP = 0;           // arc control y
     var ARC_LABEL_Y = 31;      // "+1" / "−1" label baseline y inside the arc layer
-    var HOP_MS = 240;
-    var HOP_GAP = 72;
+    var HOP_MS = 580;      // v12: one-cell hop + rabbit-hop keyframe + arc draw (was 240ms)
+    var HOP_GAP = 140;     // v12: rest after landing before the next hop (hops every 720ms)
+    var START_DELAY = 240; // v12: pause after turning toward the direction before the first hop
     var cells = [];
     var cur = 8;
     var facing = 1;
@@ -990,7 +991,7 @@
       faceDir(dir);
       clearArcs();
       var arcOn = !!opt.arc;
-      var delay = (opt.startDelay != null) ? opt.startDelay : 120;
+      var delay = (opt.startDelay != null) ? opt.startDelay : START_DELAY;
       animating = true;
 
       function step() {
@@ -1013,7 +1014,17 @@
         play("tap");
         pulseCell(to);
         if (arcOn) drawArc(from, to, dir);
-        later(step, HOP_MS + HOP_GAP);
+        if (left <= 0) {
+          // v12: landing done at HOP_MS — hand over right at touchdown so the
+          // "wait after landing" (e.g. 1800ms before next problem) starts on landing.
+          later(finish, HOP_MS);
+        } else {
+          later(step, HOP_MS + HOP_GAP);
+        }
+      }
+      function finish() {
+        animating = false;
+        if (onDone) onDone();
       }
       later(step, delay);
     }
@@ -1162,13 +1173,13 @@
     t2SetBanner(p, true);
     t2BumpEq();
     setFb("t2Feedback", "딩동댕! " + p.start + " " + t2Sign(p) + " " + p.d + " = " + p.answer + " ⭐", "ok");
-    line2.hop(p.op === "plus" ? p.d : -p.d, { arc: true, startDelay: 160 }, function () {
+    line2.hop(p.op === "plus" ? p.d : -p.d, { arc: true, startDelay: 240 }, function () {
       addStar(1);
       var last = (t2Idx >= 9);
       if (last) {
-        t2Later(function () { showCelebration("t2"); }, 600);
+        t2Later(function () { showCelebration("t2"); }, 1800);
       } else {
-        t2Later(function () { t2StartProblem(t2Idx + 1); }, 1500);
+        t2Later(function () { t2StartProblem(t2Idx + 1); }, 1800);
       }
     });
   }
@@ -1407,7 +1418,7 @@
     line1.faceRight();
     line1.setPos(p.base, true);
     setFb("t1Feedback", "토끼가 " + (dir < 0 ? "작은 수 방향" : "큰 수 방향") + "으로 " + p.k + "칸 깡총깡총!", "");
-    line1.hop(dir * p.k, { arc: true, startDelay: 120 }, function () {
+    line1.hop(dir * p.k, { arc: true, startDelay: 240 }, function () {
       t1Busy = false;
       var correct = side === "small" ? p.small : p.big;
       if (side === "small") t1Open.small = true; else t1Open.big = true;
@@ -1567,13 +1578,13 @@
     slot.textContent = String(correct);
     slot.classList.add("filled", "pop");
     setFb("t3Feedback", "딩동댕! " + p.base + " " + (askingSmall ? "−" : "+") + " " + p.k + " = " + correct + " ⭐", "ok");
-    line3.hop(askingSmall ? -p.k : p.k, { arc: true, startDelay: 160 }, function () {
+    line3.hop(askingSmall ? -p.k : p.k, { arc: true, startDelay: 240 }, function () {
       addStar(1);
       var last = (t3Idx >= 9);
       if (last) {
-        t3Later(function () { showCelebration("t3"); }, 600);
+        t3Later(function () { showCelebration("t3"); }, 1800);
       } else {
-        t3Later(function () { t3StartProblem(t3Idx + 1); }, 1300);
+        t3Later(function () { t3StartProblem(t3Idx + 1); }, 1800);
       }
     });
   }
