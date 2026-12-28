@@ -130,7 +130,7 @@
     --apple-now: var(--tray-apple);
     position: relative;
     width: 100%; max-width: 540px; margin: 0 auto;
-    padding: 10px clamp(10px, 3vw, 24px);
+    padding: 8px clamp(10px, 3vw, 24px);
     min-height: calc(2 * var(--tray-apple) + 26px);
     display: flex; align-items: center; justify-content: center;
     border-radius: 50%;
@@ -443,7 +443,7 @@
     .app { padding-top: 8px; gap: 10px; }
     .split-stage { flex-direction: row; align-items: center; padding: 12px 18px; gap: 16px; }
     .basket { flex: 1 1 42%; width: auto; }
-    .tray { padding: 8px clamp(10px, 1.6vw, 20px); min-height: calc(2 * var(--tray-apple) + 22px); }
+    .tray { padding: 8px clamp(10px, 1.6vw, 20px); min-height: calc(2 * var(--tray-apple) + var(--tray-gap) + 22px); }
     .plates { flex: 1 1 58%; gap: 16px; }
     .s1-result { min-height: 205px; }
     .bond-stage { padding: 18px 16px 14px; gap: 8px; }
