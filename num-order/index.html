@@ -365,7 +365,7 @@
         <div class="dir-guide" id="g1Guide">작은 수부터 차례대로! 예: 1 → 2 → 3 → 4 → 5</div>
       </div>
       <div class="board" id="g1Board" aria-label="수 카드 배열 보드"></div>
-      <div class="tray-zone" id="g1TrayZone">
+      <div class="tray-zone" id="g1TrayZone" aria-label="수 카드 통">
         <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g1TrayCount">5</span></div>
         <div class="tray" id="g1Tray" aria-label="뒤섞인 수 카드"></div>
       </div>
@@ -392,7 +392,7 @@
         <div class="dir-guide" id="g2Guide">큰 수부터 차례대로! 예: 5 → 4 → 3 → 2 → 1</div>
       </div>
       <div class="board" id="g2Board" aria-label="수 카드 배열 보드"></div>
-      <div class="tray-zone" id="g2TrayZone">
+      <div class="tray-zone" id="g2TrayZone" aria-label="수 카드 통">
         <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g2TrayCount">5</span></div>
         <div class="tray" id="g2Tray" aria-label="뒤섞인 수 카드"></div>
       </div>
@@ -418,7 +418,7 @@
         <div class="dir-guide" id="g3Guide">작은 수부터 차례대로! 예: 1 → 2 → 3 → 4 → 5</div>
       </div>
       <div class="board" id="g3Board" aria-label="수 카드 배열 보드"></div>
-      <div class="tray-zone" id="g3TrayZone">
+      <div class="tray-zone" id="g3TrayZone" aria-label="수 카드 통">
         <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g3TrayCount">5</span></div>
         <div class="tray" id="g3Tray" aria-label="뒤섞인 수 카드"></div>
       </div>
@@ -715,6 +715,7 @@
       var sEl = document.createElement("div");
       sEl.className = "bslot empty";
       sEl.dataset.slot = String(i);
+      sEl.setAttribute("aria-label", "배열 칸 " + (i + 1));
       boardEl.appendChild(sEl);
       slotEls.push(sEl);
       if (i < 4) {
@@ -729,6 +730,7 @@
       var cEl = document.createElement("div");
       cEl.className = "tcell";
       cEl.dataset.cell = String(i);
+      cEl.setAttribute("aria-label", "카드 자리 " + (i + 1));
       trayEl.appendChild(cEl);
       cellEls.push(cEl);
     }
