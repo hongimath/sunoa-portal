@@ -157,7 +157,7 @@
   .line-base::before { right: 100%; margin-right: 3px; border-right: 7px solid #B8AD9E; }
   .line-base::after { left: 100%; margin-left: 3px; border-left: 7px solid #B8AD9E; }
   .lcel {
-    flex: 0 0 var(--cell, 30px); width: var(--cell, 30px); height: 60px;
+    flex: 1 1 0%; width: auto; height: 60px;
     padding: 0; margin: 0; border: none; background: transparent; font-family: inherit;
     position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center;
@@ -911,8 +911,8 @@
       var usable = Math.max(1, vw - 2 * PAD_X);
       cell = usable / vis;
       track.style.left = PAD_X + "px";
-      track.style.setProperty("--cell", cell.toFixed(2) + "px");
-      track.style.width = (cell * TOTAL).toFixed(2) + "px";
+      track.style.setProperty("--cell", cell.toFixed(3) + "px");
+      track.style.width = (cell * TOTAL).toFixed(3) + "px";
       winStart = windowStartFor(cur, true);
       applyTrack(false);
       positionRabbit(false);
