@@ -155,9 +155,9 @@
   .l-tick { width: 3px; height: 15px; border-radius: 2px; background: #DCD2C2; flex-shrink: 0; transition: background 0.15s ease, height 0.15s ease; }
   .lcel.major .l-tick { height: 20px; background: #C4B7A3; }
   .l-num {
-    margin-top: 4px; min-width: 22px; text-align: center;
-    font-size: clamp(13px, 3.8vw, 16px); font-weight: 700; line-height: 1; color: var(--muted);
-    font-variant-numeric: tabular-nums; padding: 3px 4px; border-radius: 999px;
+    margin-top: 4px; min-width: 0; text-align: center;
+    font-size: clamp(12.5px, 3.4vw, 16px); font-weight: 700; line-height: 1; color: var(--muted);
+    font-variant-numeric: tabular-nums; padding: 3px 2px; border-radius: 999px;
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
   .lcel.is-cur .l-num { background: var(--ink); color: #fff; }
@@ -265,10 +265,47 @@
   .q-arrows { display: block; width: 100%; height: 40px; overflow: visible; }
   .q-row { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.2vw, 7px); min-width: 0; }
   .q-box {
-    flex-shrink: 0; width: clamp(40px, 11.2vw, 58px); height: clamp(40px, 11.2vw, 58px);
+    flex-shrink: 0; width: clamp(44px, 11.4vw, 58px); height: clamp(44px, 11.4vw, 58px);
     border-radius: 14px; border: 3px solid; display: inline-flex; align-items: center; justify-content: center;
     font-family: inherit; font-weight: 700; font-size: clamp(21px, 6vw, 30px); line-height: 1;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums; padding: 0; margin: 0; -webkit-appearance: none; appearance: none;
+  }
+  .q-box.slot.tappable {
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .q-box.slot.tappable:active { transform: scale(0.93); }
+  .q-box.slot.tappable:not(.filled) { animation: slotGlow 1.5s ease-in-out infinite; }
+  .q-box.slot.left.tappable:not(.filled) { --glow: rgba(217, 83, 79, 0.28); }
+  .q-box.slot.right.tappable:not(.filled) { --glow: rgba(30, 136, 200, 0.28); }
+  .q-box.slot.tappable:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  /* ===== Problem navigation (tab 1) ===== */
+  .q-nav {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px;
+    width: 100%; max-width: 640px; margin: 0 auto; flex-shrink: 0;
+  }
+  .qnav-btn {
+    min-width: 0; min-height: 50px; border-radius: 16px; border: 2px solid var(--border);
+    background: var(--surface); color: #5A5147; font-family: inherit;
+    font-size: clamp(14.5px, 3.9vw, 17px); font-weight: 700; padding: 6px 8px;
+    cursor: pointer; box-shadow: 0 3px 0 #E4DBD0; touch-action: manipulation; white-space: nowrap;
+  }
+  .qnav-btn:active { transform: translateY(2px); box-shadow: none; }
+  .qnav-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+  .qnav-btn:disabled:active { transform: none; }
+  .qnav-btn.next {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--blue-soft) 100%);
+    border-color: var(--blue-line); color: var(--blue-deep); box-shadow: 0 3px 0 var(--blue-shadow);
+  }
+  .qnav-btn.next.emphasis { animation: nextGlow 0.85s ease-in-out infinite alternate; }
+  @keyframes nextGlow {
+    from { box-shadow: 0 3px 0 var(--blue-shadow), 0 0 0 0 rgba(30, 136, 200, 0); }
+    to { box-shadow: 0 3px 0 var(--blue-shadow), 0 0 0 5px rgba(30, 136, 200, 0.22); }
+  }
+  @keyframes slotGlow {
+    0%, 100% { box-shadow: 0 0 0 0 var(--glow, rgba(217, 83, 79, 0.24)); }
+    50% { box-shadow: 0 0 0 4px var(--glow, rgba(217, 83, 79, 0.24)); }
   }
   .q-box.base { background: var(--amber); border-color: var(--amber-deep); color: #fff; box-shadow: 0 3px 0 #A3540B; }
   .q-box.slot.left { border-style: dashed; border-color: var(--coral); background: #FFFFFF; color: var(--coral); }
@@ -431,18 +468,24 @@
   </header>
 
   <nav class="tabs" aria-label="학습 단계">
-    <button class="tab active" data-step="1" type="button">1. 수직선 점프</button>
-    <button class="tab" data-step="2" type="button">2. 큰 수·작은 수</button>
+    <button class="tab active" data-step="1" type="button">1. 익히기</button>
+    <button class="tab" data-step="2" type="button">2. 수직선 점프</button>
     <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
   </nav>
 
-  <!-- STEP 1: 수직선 점프 (자유 탐구) -->
+  <!-- STEP 1: 익히기 (ㅁ칸을 톡 누르면 토끼가 뛰어가며 수를 알려줌) -->
   <section class="panel active" id="panel-1">
-    <div class="eq-banner" id="t1Banner">
-      <div class="eq-main" id="t1Eq"><span class="eq-res">10</span></div>
-      <div class="eq-sub" id="t1Sub">버튼을 눌러 토끼를 깡총깡총 뛰게 해 보세요!</div>
+    <div class="chip-row">
+      <div class="kchips" id="t1Chips" role="group" aria-label="몇씩 뛸지 고르기">
+        <button class="kchip active" type="button" data-k="1">±1</button>
+        <button class="kchip" type="button" data-k="2">±2</button>
+        <button class="kchip" type="button" data-k="3">±3</button>
+      </div>
+      <span class="chip-spacer"></span>
+      <button class="mini-btn" id="t1ResetBtn" type="button" aria-label="처음부터 다시">↺ 처음</button>
+      <span class="progress-chip" id="t1Progress">1 / 10</span>
     </div>
-    <div class="line-card clickable" id="t1Card">
+    <div class="line-card compact" id="t1CardLine">
       <div class="line-viewport" id="t1Viewport">
         <div class="line-track" id="t1Track">
           <svg class="arc-layer" id="t1Arcs" aria-hidden="true"></svg>
@@ -456,37 +499,24 @@
         <div class="line-fade right"></div>
       </div>
     </div>
-    <div class="jump-controls" id="t1Controls" role="group" aria-label="토끼 점프 버튼">
-      <div class="ctrl-half">
-        <button class="jbtn minus" type="button" data-delta="-3" aria-label="3 작아지기">−3</button>
-        <button class="jbtn minus" type="button" data-delta="-2" aria-label="2 작아지기">−2</button>
-        <button class="jbtn minus" type="button" data-delta="-1" aria-label="1 작아지기">−1</button>
-      </div>
-      <div class="ctrl-half">
-        <button class="jbtn plus" type="button" data-delta="1" aria-label="1 커지기">+1</button>
-        <button class="jbtn plus" type="button" data-delta="2" aria-label="2 커지기">+2</button>
-        <button class="jbtn plus" type="button" data-delta="3" aria-label="3 커지기">+3</button>
-      </div>
+    <div class="qcard" id="t1Card">
+      <svg class="q-arrows" id="t1Arrows" aria-hidden="true"></svg>
+      <div class="q-row" id="t1Row" aria-label="큰 수 작은 수 익히기"></div>
     </div>
-    <div class="foot-row">
-      <button class="reset-btn" id="t1ResetBtn" type="button" aria-label="10으로 되돌리기">↺ 10으로</button>
+    <div class="q-nav">
+      <button class="qnav-btn prev" id="t1PrevBtn" type="button">← 이전</button>
+      <button class="qnav-btn next" id="t1NextBtn" type="button">다음 문제 →</button>
     </div>
-    <div class="feedback" id="t1Feedback">눈금 숫자를 톡 누르면 토끼가 그 수로 바로 가요!</div>
+    <div class="feedback" id="t1Feedback"></div>
   </section>
 
-  <!-- STEP 2: 큰 수·작은 수 -->
+  <!-- STEP 2: 수직선 점프 (자유 탐구, 1 ~ 15) -->
   <section class="panel" id="panel-2">
-    <div class="chip-row">
-      <div class="kchips" id="t2Chips" role="group" aria-label="몇씩 뛸지 고르기">
-        <button class="kchip active" type="button" data-k="1">±1</button>
-        <button class="kchip" type="button" data-k="2">±2</button>
-        <button class="kchip" type="button" data-k="3">±3</button>
-      </div>
-      <span class="chip-spacer"></span>
-      <button class="mini-btn" id="t2ResetBtn" type="button" aria-label="처음부터 다시">↺ 처음</button>
-      <span class="progress-chip" id="t2Progress">1 / 10</span>
+    <div class="eq-banner" id="t2Banner">
+      <div class="eq-main" id="t2Eq"><span class="eq-res">8</span></div>
+      <div class="eq-sub" id="t2Sub">버튼을 눌러 토끼를 깡총깡총 뛰게 해 보세요!</div>
     </div>
-    <div class="line-card compact" id="t2CardLine">
+    <div class="line-card clickable" id="t2CardLine">
       <div class="line-viewport" id="t2Viewport">
         <div class="line-track" id="t2Track">
           <svg class="arc-layer" id="t2Arcs" aria-hidden="true"></svg>
@@ -500,12 +530,22 @@
         <div class="line-fade right"></div>
       </div>
     </div>
-    <div class="qcard" id="t2Card">
-      <svg class="q-arrows" id="t2Arrows" aria-hidden="true"></svg>
-      <div class="q-row" id="t2Row" aria-label="큰 수 작은 수 문제"></div>
+    <div class="jump-controls" id="t2Controls" role="group" aria-label="토끼 점프 버튼">
+      <div class="ctrl-half">
+        <button class="jbtn minus" type="button" data-delta="-3" aria-label="3 작아지기">−3</button>
+        <button class="jbtn minus" type="button" data-delta="-2" aria-label="2 작아지기">−2</button>
+        <button class="jbtn minus" type="button" data-delta="-1" aria-label="1 작아지기">−1</button>
+      </div>
+      <div class="ctrl-half">
+        <button class="jbtn plus" type="button" data-delta="1" aria-label="1 커지기">+1</button>
+        <button class="jbtn plus" type="button" data-delta="2" aria-label="2 커지기">+2</button>
+        <button class="jbtn plus" type="button" data-delta="3" aria-label="3 커지기">+3</button>
+      </div>
     </div>
-    <div class="options" id="t2Options" role="group" aria-label="답 고르기"></div>
-    <div class="feedback" id="t2Feedback"></div>
+    <div class="foot-row">
+      <button class="reset-btn" id="t2ResetBtn" type="button" aria-label="8로 되돌리기">↺ 8로</button>
+    </div>
+    <div class="feedback" id="t2Feedback">눈금 숫자를 톡 누르면 토끼가 그 수로 바로 가요!</div>
   </section>
 
   <!-- STEP 3: 도전! 10문제 -->
@@ -744,13 +784,14 @@
     var hopEl = document.getElementById(pfx + "RabbitHop");
     var faceEl = document.getElementById(pfx + "RabbitFace");
     var clickable = !!cfg.clickable;
+    var MIN_N = 1, MAX_N = 15, TOTAL = MAX_N - MIN_N + 1;
     var HOP_MS = 240;
     var HOP_GAP = 72;
     var cells = [];
-    var cur = 10;
+    var cur = 8;
     var facing = 1;
     var cell = 30;
-    var vis = 21;
+    var vis = TOTAL;
     var winStart = 0;
     var animating = false;
     var timers = [];
@@ -758,7 +799,7 @@
 
     faceEl.innerHTML = RABBIT_SVG;
 
-    for (i = 0; i <= 20; i++) {
+    for (i = MIN_N; i <= MAX_N; i++) {
       (function (n) {
         var c = document.createElement("button");
         c.type = "button";
@@ -771,7 +812,7 @@
           if (cfg.onPick) cfg.onPick(n);
         });
         track.insertBefore(c, arcs);
-        cells.push(c);
+        cells[n] = c;
       })(i);
     }
     track.appendChild(arcs);
@@ -784,13 +825,13 @@
     }
 
     function updateCurCell() {
-      for (var k = 0; k < 21; k++) cells[k].classList.toggle("is-cur", k === cur);
+      for (var k = MIN_N; k <= MAX_N; k++) cells[k].classList.toggle("is-cur", k === cur);
     }
 
     function updateFades() {
-      var maxShift = 21 - vis;
-      viewport.classList.toggle("has-left", vis < 21 && winStart > 0);
-      viewport.classList.toggle("has-right", vis < 21 && winStart < maxShift);
+      var maxShift = TOTAL - vis;
+      viewport.classList.toggle("has-left", vis < TOTAL && winStart > 0);
+      viewport.classList.toggle("has-right", vis < TOTAL && winStart < maxShift);
     }
 
     function applyTrack(animate) {
@@ -819,31 +860,31 @@
     }
 
     function windowStartFor(n, center, margin) {
-      if (vis >= 21) return 0;
-      if (center) return clampNum(n - Math.floor(vis / 2), 0, 21 - vis);
+      if (vis >= TOTAL) return 0;
+      if (center) return clampNum(n - Math.floor(vis / 2), 0, TOTAL - vis);
       var s = winStart;
       if (margin == null) margin = 1;
       while (n < s + margin && s > 0) s--;
-      while (n > s + vis - 1 - margin && s < 21 - vis) s++;
+      while (n > s + vis - 1 - margin && s < TOTAL - vis) s++;
       if (n < s) s = n;
       if (n > s + vis - 1) s = n - vis + 1;
-      return clampNum(s, 0, 21 - vis);
+      return clampNum(s, 0, TOTAL - vis);
     }
 
     function measure() {
       var vw = viewport.clientWidth;
       if (!vw) return;
-      vis = vw >= 620 ? 21 : (vw >= 440 ? 15 : 11);
+      vis = TOTAL;
       cell = vw / vis;
       track.style.setProperty("--cell", cell.toFixed(2) + "px");
-      track.style.width = (cell * 21).toFixed(2) + "px";
+      track.style.width = (cell * TOTAL).toFixed(2) + "px";
       winStart = windowStartFor(cur, true);
       applyTrack(false);
       positionRabbit(false);
     }
 
     function setPos(n, snap) {
-      cur = clampNum(n, 0, 20);
+      cur = clampNum(n, MIN_N, MAX_N);
       updateCurCell();
       winStart = windowStartFor(cur, true);
       applyTrack(!snap);
@@ -912,7 +953,7 @@
     function hopSeries(delta, opt, onDone) {
       if (animating) return;
       opt = opt || {};
-      var endCur = clampNum(cur + delta, 0, 20);
+      var endCur = clampNum(cur + delta, MIN_N, MAX_N);
       var left = Math.abs(endCur - cur);
       if (left === 0) { if (onDone) onDone(); return; }
       var dir = endCur > cur ? 1 : -1;
@@ -965,95 +1006,105 @@
   }
 
   // ============================================================
-  // STEP 1 — 수직선 점프 (자유 탐구, 0 ~ 20)
+  // STEP 2 — 수직선 점프 (자유 탐구, 1 ~ 15)
   // ============================================================
-  var t1Moving = false;
-  var line1 = createLine("t1", { clickable: true, onPick: t1Pick });
-  var t1EqEl = document.getElementById("t1Eq");
+  var T2_START = 8;
+  var t2Moving = false;
+  var line2 = createLine("t2", { clickable: true, onPick: t2Pick });
+  var t2EqEl = document.getElementById("t2Eq");
 
-  function setT1Banner(startNum, delta) {
-    var banner = document.getElementById("t1Banner");
-    var sub = document.getElementById("t1Sub");
+  function setT2Banner(startNum, delta) {
+    var banner = document.getElementById("t2Banner");
+    var sub = document.getElementById("t2Sub");
     if (!delta) {
       banner.className = "eq-banner";
-      t1EqEl.innerHTML = '<span class="eq-res">' + startNum + "</span>";
+      t2EqEl.innerHTML = '<span class="eq-res">' + startNum + "</span>";
       sub.textContent = "버튼을 눌러 토끼를 깡총깡총 뛰게 해 보세요!";
       return;
     }
     var end = startNum + delta;
     var abs = Math.abs(delta);
     banner.className = "eq-banner " + (delta > 0 ? "plus" : "minus");
-    t1EqEl.innerHTML = "<span>" + startNum + '</span><span class="eq-op">' + (delta > 0 ? "+" : "−") +
+    t2EqEl.innerHTML = "<span>" + startNum + '</span><span class="eq-op">' + (delta > 0 ? "+" : "−") +
       "</span><span>" + abs + '</span><span class="eq-op">=</span><span class="eq-res">' + end + "</span>";
     sub.textContent = (delta > 0 ? "오른쪽" : "왼쪽") + "으로 " + abs + "칸 깡총깡총! " +
       startNum + "보다 " + abs + " " + (delta > 0 ? "큰" : "작은") + " 수는 " + end;
   }
 
-  function bumpEq() {
-    t1EqEl.classList.remove("bump");
-    void t1EqEl.offsetWidth;
-    t1EqEl.classList.add("bump");
+  function bumpT2Eq() {
+    t2EqEl.classList.remove("bump");
+    void t2EqEl.offsetWidth;
+    t2EqEl.classList.add("bump");
   }
 
-  function t1UpdateButtons() {
-    var cur = line1.getPos();
-    var btns = document.querySelectorAll("#t1Controls .jbtn");
+  function t2UpdateButtons() {
+    var cur = line2.getPos();
+    var btns = document.querySelectorAll("#t2Controls .jbtn");
     for (var i = 0; i < btns.length; i++) {
       var d = Number(btns[i].dataset.delta);
-      btns[i].disabled = t1Moving || cur + d < 0 || cur + d > 20;
+      btns[i].disabled = t2Moving || cur + d < 1 || cur + d > 15;
     }
   }
 
-  function t1Pick(n) {
-    if (t1Moving || line1.isBusy()) return;
-    if (n === line1.getPos()) return;
-    line1.clearArcs();
-    line1.setPos(n, false);
+  function t2Pick(n) {
+    if (t2Moving || line2.isBusy()) return;
+    if (n === line2.getPos()) return;
+    line2.clearArcs();
+    line2.setPos(n, false);
     play("tap");
-    setT1Banner(n, 0);
-    t1UpdateButtons();
-    setFb("t1Feedback", "토끼가 " + n + "에 있어요! 버튼을 눌러 깡총 뛰게 해 보세요.", "");
+    setT2Banner(n, 0);
+    t2UpdateButtons();
+    setFb("t2Feedback", "토끼가 " + n + "에 있어요! 버튼을 눌러 깡총 뛰게 해 보세요.", "");
   }
 
-  function t1Jump(delta) {
-    if (t1Moving || line1.isBusy()) return;
-    var start = line1.getPos();
+  function t2Jump(delta) {
+    if (t2Moving || line2.isBusy()) return;
+    var start = line2.getPos();
     var end = start + delta;
-    if (end < 0 || end > 20) return;
-    t1Moving = true;
-    t1UpdateButtons();
-    setT1Banner(start, delta);
-    setFb("t1Feedback", "토끼가 " + (delta > 0 ? "오른쪽" : "왼쪽") + "으로 " + Math.abs(delta) + "칸 깡총깡총 뛰어요!", "");
-    line1.hop(delta, { arc: true, startDelay: 140 }, function () {
-      t1Moving = false;
-      t1UpdateButtons();
-      bumpEq();
-      setFb("t1Feedback", "딩동댕! 토끼가 " + end + "에 도착했어요! " + start + " " + (delta > 0 ? "+" : "−") + " " + Math.abs(delta) + " = " + end, "ok");
+    if (end < 1 || end > 15) return;
+    t2Moving = true;
+    t2UpdateButtons();
+    setT2Banner(start, delta);
+    setFb("t2Feedback", "토끼가 " + (delta > 0 ? "오른쪽" : "왼쪽") + "으로 " + Math.abs(delta) + "칸 깡총깡총 뛰어요!", "");
+    line2.hop(delta, { arc: true, startDelay: 140 }, function () {
+      t2Moving = false;
+      t2UpdateButtons();
+      bumpT2Eq();
+      setFb("t2Feedback", "딩동댕! 토끼가 " + end + "에 도착했어요! " + start + " " + (delta > 0 ? "+" : "−") + " " + Math.abs(delta) + " = " + end, "ok");
     });
   }
 
-  function t1Reset() {
-    if (t1Moving) return;
-    line1.cancel();
-    t1Moving = false;
-    line1.clearArcs();
-    line1.faceRight();
-    line1.setPos(10, false);
+  function t2Reset() {
+    if (t2Moving) return;
+    line2.cancel();
+    t2Moving = false;
+    line2.clearArcs();
+    line2.faceRight();
+    line2.setPos(T2_START, false);
     play("tap");
-    setT1Banner(10, 0);
-    t1UpdateButtons();
-    setFb("t1Feedback", "토끼가 10으로 돌아왔어요! 버튼을 눌러 다시 깡총 뛰게 해 보세요.", "");
+    setT2Banner(T2_START, 0);
+    t2UpdateButtons();
+    setFb("t2Feedback", "토끼가 " + T2_START + "로 돌아왔어요! 버튼을 눌러 다시 깡총 뛰게 해 보세요.", "");
   }
 
   (function () {
-    var btns = document.querySelectorAll("#t1Controls .jbtn");
+    var btns = document.querySelectorAll("#t2Controls .jbtn");
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function () {
-        t1Jump(Number(this.dataset.delta));
+        t2Jump(Number(this.dataset.delta));
       });
     }
   })();
-  document.getElementById("t1ResetBtn").addEventListener("click", t1Reset);
+  document.getElementById("t2ResetBtn").addEventListener("click", t2Reset);
+  function t2Enter() {
+    line2.measure();
+    t2UpdateButtons();
+  }
+  function t2Leave() {
+    line2.cancel();
+    t2Moving = false;
+    t2UpdateButtons();
+  }
 
   // ============================================================
   // Question card helpers (tab 2 / 3)
@@ -1061,13 +1112,21 @@
   function buildQRow(pfx, p, state) {
     var row = document.getElementById(pfx + "Row");
     row.innerHTML = "";
-    var slotL = document.createElement("div");
-    slotL.className = "q-box slot left" + (state.smallFilled ? " filled" : "");
+    var interactive = !!state.interactive;
+    var markCount = Math.max(0, p.k - 1);
+    var slotL = document.createElement(interactive ? "button" : "div");
+    if (interactive) {
+      slotL.type = "button";
+      slotL.setAttribute("aria-label", "왼쪽 빈칸: " + p.base + "보다 " + p.k + " 작은 수");
+      slotL.addEventListener("click", function () { if (state.onTap) state.onTap("small"); });
+      slotL.addEventListener("pointerdown", unlockAudio);
+    }
+    slotL.className = "q-box slot left" + (interactive ? " tappable" : "") + (state.smallFilled ? " filled" : "");
     slotL.id = pfx + "SlotL";
     slotL.textContent = state.smallFilled ? String(p.small) : "?";
     row.appendChild(slotL);
 
-    for (var i = 0; i < p.k; i++) {
+    for (var i = 0; i < markCount; i++) {
       var m = document.createElement("span");
       m.className = "q-mark left";
       row.appendChild(m);
@@ -1078,14 +1137,20 @@
     baseEl.textContent = String(p.base);
     row.appendChild(baseEl);
 
-    for (var j = 0; j < p.k; j++) {
+    for (var j = 0; j < markCount; j++) {
       var m2 = document.createElement("span");
       m2.className = "q-mark right";
       row.appendChild(m2);
     }
 
-    var slotR = document.createElement("div");
-    slotR.className = "q-box slot right" + (state.bigFilled ? " filled" : "");
+    var slotR = document.createElement(interactive ? "button" : "div");
+    if (interactive) {
+      slotR.type = "button";
+      slotR.setAttribute("aria-label", "오른쪽 빈칸: " + p.base + "보다 " + p.k + " 큰 수");
+      slotR.addEventListener("click", function () { if (state.onTap) state.onTap("big"); });
+      slotR.addEventListener("pointerdown", unlockAudio);
+    }
+    slotR.className = "q-box slot right" + (interactive ? " tappable" : "") + (state.bigFilled ? " filled" : "");
     slotR.id = pfx + "SlotR";
     slotR.textContent = state.bigFilled ? String(p.big) : "?";
     row.appendChild(slotR);
@@ -1135,15 +1200,15 @@
     var pool = [];
     for (var i = 0; i < raw.length; i++) {
       var v = raw[i];
-      if (v < 0 || v > 20) continue;
+      if (v < 1 || v > 15) continue;
       if (v === correct || v === p.base) continue;
       if (pool.indexOf(v) === -1) pool.push(v);
     }
     shuffleArr(pool);
     var picks = [correct, p.base];
     for (var j = 0; j < pool.length && picks.length < 4; j++) picks.push(pool[j]);
-    var extra = 0;
-    while (picks.length < 4 && extra <= 20) {
+    var extra = 1;
+    while (picks.length < 4 && extra <= 15) {
       if (picks.indexOf(extra) === -1) picks.push(extra);
       extra++;
     }
@@ -1172,156 +1237,146 @@
 
   var K_LISTS = {
     1: [2, 5, 3, 7, 6, 8, 9, 10, 11, 4],
-    2: [5, 6, 8, 4, 3, 7, 10, 9, 12, 15],
-    3: [8, 7, 4, 9, 6, 10, 5, 12, 11, 13]
+    2: [5, 6, 8, 4, 3, 7, 10, 9, 12, 13],
+    3: [8, 7, 4, 9, 6, 10, 5, 12, 11, 7]
   };
 
   // ============================================================
-  // STEP 2 — 큰 수·작은 수 (±1 / ±2 / ±3)
+  // STEP 1 — 익히기 (ㅁ칸을 톡 누르면 토끼가 뛰어가며 수를 알려줌)
   // ============================================================
-  var line2 = createLine("t2", { clickable: false });
-  var t2K = 1;
-  var t2Idx = 0;
-  var t2Problems = [];
-  var t2Stage = "small";
-  var t2Busy = false;
-  var t2Timers = [];
+  var line1 = createLine("t1", { clickable: false });
+  var t1K = 1;
+  var t1Idx = 0;
+  var t1Problems = [];
+  var t1Open = { small: false, big: false };
+  var t1Busy = false;
+  var t1Timers = [];
 
-  function t2Later(fn, ms) {
+  function t1Later(fn, ms) {
     var id = setTimeout(function () { fn(); }, ms);
-    t2Timers.push(id);
+    t1Timers.push(id);
     return id;
   }
-  function t2ClearTimers() {
-    for (var i = 0; i < t2Timers.length; i++) clearTimeout(t2Timers[i]);
-    t2Timers = [];
+  function t1ClearTimers() {
+    for (var i = 0; i < t1Timers.length; i++) clearTimeout(t1Timers[i]);
+    t1Timers = [];
   }
-  function t2BuildList() {
-    t2Problems = [];
-    var list = K_LISTS[t2K];
+  function t1BuildList() {
+    t1Problems = [];
+    var list = K_LISTS[t1K];
     for (var i = 0; i < list.length; i++) {
       var b = list[i];
-      t2Problems.push({ k: t2K, base: b, small: b - t2K, big: b + t2K });
+      t1Problems.push({ k: t1K, base: b, small: b - t1K, big: b + t1K });
     }
   }
-  function t2Prompt() {
-    var p = t2Problems[t2Idx];
-    if (t2Stage === "small") return p.base + "보다 " + p.k + " 작은 수를 골라 보세요!";
-    return "이제 " + p.base + "보다 " + p.k + " 큰 수를 골라 보세요!";
+  function t1StopAnim() {
+    t1ClearTimers();
+    line1.cancel();
+    t1Busy = false;
   }
-  function t2StartProblem(idx) {
-    t2ClearTimers();
-    line2.cancel();
-    t2Busy = false;
-    t2Idx = idx;
-    t2Stage = "small";
-    var p = t2Problems[t2Idx];
-    line2.clearArcs();
-    line2.faceRight();
-    line2.setPos(p.base, true);
-    buildQRow("t2", p, { smallFilled: false, bigFilled: false, asked: "small" });
-    renderOptions("t2", makeChoices(p, p.small));
-    document.getElementById("t2Progress").textContent = (t2Idx + 1) + " / " + t2Problems.length;
-    setFb("t2Feedback", t2Prompt(), "");
+  function t1UpdateNav() {
+    var prev = document.getElementById("t1PrevBtn");
+    var next = document.getElementById("t1NextBtn");
+    var both = t1Open.small && t1Open.big;
+    var last = t1Idx >= t1Problems.length - 1;
+    prev.disabled = t1Idx === 0;
+    next.textContent = (both && last) ? "처음으로 ↺" : "다음 문제 →";
+    next.classList.toggle("emphasis", both && !last);
   }
-  function t2Pick(e) {
-    if (t2Busy || t2Stage === "done") return;
-    var btn = e.currentTarget;
-    var v = Number(btn.dataset.v);
-    var p = t2Problems[t2Idx];
-    var correct = t2Stage === "small" ? p.small : p.big;
-    if (v !== correct) {
-      play("wrong");
-      btn.classList.remove("wrong");
-      void btn.offsetWidth;
-      btn.classList.add("wrong");
-      setFb("t2Feedback", "땡! 다시 생각해 볼까요?", "no");
-      t2Later(function () {
-        btn.classList.remove("wrong");
-        if (!t2Busy) setFb("t2Feedback", t2Prompt(), "");
-      }, 700);
-      return;
-    }
-    t2Busy = true;
-    play("good");
-    btn.classList.add("right");
-    disableOptions("t2");
-    if (t2Stage === "small") {
-      var slotL = document.getElementById("t2SlotL");
-      slotL.textContent = String(correct);
-      slotL.classList.add("filled", "pop");
-      setFb("t2Feedback", "딩동댕! 왼쪽으로 " + p.k + "칸! " + p.base + " − " + p.k + " = " + correct, "ok");
-      line2.hop(-p.k, { arc: true, startDelay: 160 }, function () {
-        t2Later(function () {
-          setFb("t2Feedback", "토끼가 " + p.base + "으로 돌아와요!", "");
-          line2.hop(p.k, { arc: false, startDelay: 40 }, function () {
-            if (t2Stage !== "small") return;
-            t2Stage = "big";
-            t2Busy = false;
-            renderOptions("t2", makeChoices(p, p.big));
-            setFb("t2Feedback", t2Prompt(), "");
-          });
-        }, 700);
-      });
-    } else {
-      var slotR = document.getElementById("t2SlotR");
-      slotR.textContent = String(correct);
-      slotR.classList.add("filled", "pop");
-      setFb("t2Feedback", "딩동댕! 오른쪽으로 " + p.k + "칸! " + p.base + " + " + p.k + " = " + correct, "ok");
-      line2.hop(p.k, { arc: true, startDelay: 160 }, function () {
-        addStar(1);
-        var sl = document.getElementById("t2SlotL");
-        var sr = document.getElementById("t2SlotR");
-        if (sl) sl.classList.add("ok");
-        if (sr) sr.classList.add("ok");
-        t2Stage = "done";
-        setFb("t2Feedback", "딩동댕! " + p.base + " − " + p.k + " = " + p.small + ", " + p.base + " + " + p.k + " = " + p.big + " ⭐", "ok");
-        var last = (t2Idx >= t2Problems.length - 1);
-        t2Later(function () {
-          if (last) {
-            setFb("t2Feedback", "10문제 모두 완성! 정말 최고예요! 🎉", "ok");
-            t2Later(function () { t2StartProblem(0); }, 1300);
-          } else {
-            t2StartProblem(t2Idx + 1);
-          }
-        }, last ? 1700 : 1500);
-      });
-    }
+  function t1StartProblem(idx) {
+    t1ClearTimers();
+    line1.cancel();
+    t1Busy = false;
+    t1Idx = idx;
+    var p = t1Problems[t1Idx];
+    t1Open.small = false;
+    t1Open.big = false;
+    line1.clearArcs();
+    line1.faceRight();
+    line1.setPos(p.base, true);
+    buildQRow("t1", p, {
+      smallFilled: false, bigFilled: false, interactive: true,
+      onTap: function (side) { t1Reveal(side); }
+    });
+    document.getElementById("t1Progress").textContent = (t1Idx + 1) + " / " + t1Problems.length;
+    t1UpdateNav();
+    setFb("t1Feedback", "왼쪽 ? 또는 오른쪽 ? 를 톡 눌러 보세요!", "");
   }
-  function t2Enter() {
-    line2.measure();
-    if (!t2Problems.length) t2BuildList();
-    t2StartProblem(clampNum(t2Idx, 0, t2Problems.length - 1));
+  function t1Reveal(side) {
+    if (t1Busy) return;
+    var p = t1Problems[t1Idx];
+    var dir = side === "small" ? -1 : 1;
+    t1Busy = true;
+    t1ClearTimers();
+    line1.cancel();
+    line1.clearArcs();
+    line1.faceRight();
+    line1.setPos(p.base, true);
+    setFb("t1Feedback", "토끼가 " + (dir < 0 ? "왼쪽" : "오른쪽") + "으로 " + p.k + "칸 깡총깡총!", "");
+    line1.hop(dir * p.k, { arc: true, startDelay: 120 }, function () {
+      t1Busy = false;
+      var correct = side === "small" ? p.small : p.big;
+      if (side === "small") t1Open.small = true; else t1Open.big = true;
+      var slot = document.getElementById(side === "small" ? "t1SlotL" : "t1SlotR");
+      if (slot) {
+        slot.textContent = String(correct);
+        slot.classList.remove("pop");
+        void slot.offsetWidth;
+        slot.classList.add("filled", "pop");
+        slot.setAttribute("aria-label", p.base + "보다 " + p.k + (side === "small" ? " 작은 수 " : " 큰 수 ") + correct);
+      }
+      play("good");
+      setFb("t1Feedback", p.base + "보다 " + p.k + " " + (side === "small" ? "작은" : "큰") + " 수는 " + correct + "!", "ok");
+      t1UpdateNav();
+      if (t1Open.small && t1Open.big) {
+        t1Later(function () {
+          if (!(t1Open.small && t1Open.big)) return;
+          var last = t1Idx >= t1Problems.length - 1;
+          setFb("t1Feedback", last ? "둘 다 확인했어요! 10문제를 모두 확인했어요 🎉" : "둘 다 확인했어요! 다음 문제 →", "ok");
+        }, 1200);
+      }
+    });
   }
-  function t2Leave() {
-    t2ClearTimers();
-    line2.cancel();
-    t2Busy = false;
+  function t1Enter() {
+    line1.measure();
+    if (!t1Problems.length) t1BuildList();
+    t1StartProblem(clampNum(t1Idx, 0, t1Problems.length - 1));
+  }
+  function t1Leave() {
+    t1StopAnim();
   }
 
-  document.getElementById("t2Options").addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest(".opt-btn") : null;
-    if (b) t2Pick({ currentTarget: b });
-  });
   (function () {
-    var chips = document.querySelectorAll("#t2Chips .kchip");
+    var chips = document.querySelectorAll("#t1Chips .kchip");
     for (var i = 0; i < chips.length; i++) {
       chips[i].addEventListener("click", function () {
-        if (t2Busy) return;
         var k = Number(this.dataset.k);
-        var all = document.querySelectorAll("#t2Chips .kchip");
+        if (k === t1K) return;
+        t1StopAnim();
+        var all = document.querySelectorAll("#t1Chips .kchip");
         for (var j = 0; j < all.length; j++) all[j].classList.toggle("active", all[j] === this);
-        t2K = k;
-        t2BuildList();
+        t1K = k;
+        t1BuildList();
         play("tap");
-        t2StartProblem(0);
+        t1StartProblem(0);
       });
     }
   })();
-  document.getElementById("t2ResetBtn").addEventListener("click", function () {
-    if (t2Busy) return;
+  document.getElementById("t1ResetBtn").addEventListener("click", function () {
+    t1StopAnim();
     play("tap");
-    t2StartProblem(0);
+    t1StartProblem(0);
+  });
+  document.getElementById("t1PrevBtn").addEventListener("click", function () {
+    if (t1Idx <= 0) return;
+    t1StopAnim();
+    play("tap");
+    t1StartProblem(t1Idx - 1);
+  });
+  document.getElementById("t1NextBtn").addEventListener("click", function () {
+    t1StopAnim();
+    play("tap");
+    t1StartProblem(t1Idx >= t1Problems.length - 1 ? 0 : t1Idx + 1);
   });
 
   // ============================================================
@@ -1460,15 +1515,6 @@
   // Tabs
   // ============================================================
   var curStep = 1;
-  function t1Leave() {
-    line1.cancel();
-    t1Moving = false;
-    t1UpdateButtons();
-  }
-  function t1Enter() {
-    line1.measure();
-    t1UpdateButtons();
-  }
   function showStep(step) {
     curStep = step;
     var tabs = document.querySelectorAll(".tab");
@@ -1555,10 +1601,11 @@
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resizeTimer = null;
-      if (curStep === 1) line1.measure();
-      else if (curStep === 2) {
+      if (curStep === 1) {
+        line1.measure();
+        if (t1Problems.length) layoutQArrows("t1", t1Problems[t1Idx].k);
+      } else if (curStep === 2) {
         line2.measure();
-        if (t2Problems.length) layoutQArrows("t2", t2Problems[t2Idx].k);
       } else {
         line3.measure();
         if (t3Problems.length) layoutQArrows("t3", t3Problems[t3Idx].k);
