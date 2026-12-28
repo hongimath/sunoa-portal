@@ -29,7 +29,10 @@
     --yellow-soft: #FFF8DD;
     --red: #DF5A5A;
     --red-soft: #FDECEC;
-    --apple-size: clamp(38px, 9.5vw, 58px);
+    --dish-size: clamp(118px, 38vw, 200px);
+    --plate-apple: calc(var(--dish-size) * 0.215);
+    --tray-apple: clamp(32px, 8.4vw, 50px);
+    --tray-gap: clamp(3px, 1vw, 6px);
   }
 
   html, body {
@@ -110,41 +113,62 @@
   .split-stage.solved { background: var(--mint-soft); border-color: var(--mint); }
   .split-stage.shake { animation: shake 0.36s ease; }
 
+  /* Top fruit dish: round oval wooden tray */
   .basket {
-    background: linear-gradient(180deg, #FFF8EC, #FDEFD8);
-    border: 2.5px solid #E3BD85; border-radius: 22px;
-    padding: 6px 10px 12px;
-    display: flex; flex-direction: column; gap: 4px;
-    box-shadow: inset 0 -4px 0 rgba(190, 140, 70, 0.14);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-  }
-  .basket.drop-hover {
-    border-color: var(--apple); background: #FFF1E2;
-    box-shadow: 0 0 0 4px rgba(224, 82, 82, 0.16);
+    display: flex; flex-direction: column; gap: 6px;
+    width: 100%; min-width: 0;
   }
   .basket-head, .plate-head {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     font-size: 12.5px; font-weight: 700; color: #9A6B2F; line-height: 1.1;
   }
+  .basket-head { padding: 0 6px; }
   .basket-remain { color: #A57B45; font-weight: 700; }
   .basket-remain b { color: var(--apple-deep); font-size: 14px; }
+
+  .tray {
+    --apple-now: var(--tray-apple);
+    position: relative;
+    width: 100%; max-width: 540px; margin: 0 auto;
+    padding: 10px clamp(10px, 3vw, 24px);
+    min-height: calc(2 * var(--tray-apple) + 26px);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 26%, #FFFCF3 0%, #FDF2DE 46%, #F6E0C1 100%);
+    border: 3px solid #E2BC86;
+    box-shadow:
+      inset 0 5px 10px rgba(255, 255, 255, 0.72),
+      inset 0 -8px 14px rgba(175, 125, 65, 0.16),
+      0 6px 12px -6px rgba(150, 105, 60, 0.30),
+      0 3px 0 #D9B27B;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .tray::before {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%;
+    border: 2px solid rgba(208, 166, 108, 0.36);
+    pointer-events: none;
+  }
+  .basket.drop-hover .tray {
+    border-color: var(--apple);
+    box-shadow:
+      0 0 0 4px rgba(224, 82, 82, 0.18),
+      inset 0 -8px 14px rgba(175, 125, 65, 0.16),
+      0 6px 12px -6px rgba(150, 105, 60, 0.30),
+      0 3px 0 #D9B27B;
+    transform: translateY(-1px);
+  }
 
   .apple-grid {
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
     align-content: center;
-    gap: 4px 6px;
-    max-width: calc(5 * var(--apple-size) + 4 * 6px);
+    gap: var(--tray-gap) var(--tray-gap);
+    max-width: calc(5 * var(--tray-apple) + 4 * var(--tray-gap));
     width: 100%; margin: 0 auto;
-    min-height: var(--apple-size);
-  }
-  .plate-grid {
-    gap: 3px 4px;
-    max-width: calc(3 * var(--apple-size) + 2 * 4px);
-    flex: 1 1 auto;
+    min-height: var(--tray-apple);
   }
 
   .apple {
-    width: var(--apple-size); height: var(--apple-size);
+    width: var(--apple-now, var(--tray-apple)); height: var(--apple-now, var(--tray-apple));
     aspect-ratio: 1 / 1; flex-shrink: 0;
     padding: 0; border: none; background: transparent;
     cursor: grab; display: block; position: relative;
@@ -156,7 +180,6 @@
   .apple svg { width: 100%; height: 100%; display: block; pointer-events: none; }
   .apple:active { transform: scale(0.94); }
   .apple.dragging { opacity: 0.28; transform: scale(0.9); }
-  .apple.in-basket-fresh { animation: applePop 0.24s ease; }
   .apple-ghost {
     position: fixed; z-index: 900; pointer-events: none;
     transform: translate(-50%, -50%) scale(1.12);
@@ -164,37 +187,120 @@
   }
   .apple-ghost svg { width: 100%; height: 100%; display: block; }
 
-  .plates { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2.4vw, 16px); }
+  /* Round ceramic plates (left: apricot rim, right: mint rim) */
+  .plates {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(8px, 2.4vw, 18px);
+    width: 100%; max-width: 560px; margin: 0 auto;
+  }
   .plate {
-    background: var(--surface); border: 2.5px solid #E5D6C4; border-radius: 22px;
-    padding: 6px 8px 10px;
-    display: flex; flex-direction: column; gap: 4px;
-    min-height: clamp(100px, 24vw, 140px);
-    box-shadow: 0 3px 0 #ECE2D4, inset 0 0 0 4px #FBF7F1;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 0;
   }
-  .plate.drop-hover {
-    border-color: var(--apple); background: #FFF7F4;
-    box-shadow: 0 0 0 4px rgba(224, 82, 82, 0.16), inset 0 0 0 4px #FFF1EE;
-  }
-  .plate-head { color: var(--muted); }
+  .plate-head { width: 100%; max-width: var(--dish-size); color: var(--muted); padding: 0 4px; }
   .plate-count {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 30px; height: 26px; padding: 0 8px;
     border-radius: 999px; background: var(--apple-soft); border: 1.5px solid var(--apple-line);
     color: var(--apple); font-size: 16px; font-weight: 700; line-height: 1;
   }
-  .split-stage.solved .plate { border-color: var(--mint); box-shadow: 0 3px 0 #CBEBDD, inset 0 0 0 4px #F4FCF8; }
+
+  .plate-dish {
+    --apple-now: var(--plate-apple);
+    --rim-1: #FFF1E6; --rim-2: #FAD3BA; --rim-3: #EFB695; --rim-base: #DDA684;
+    position: relative;
+    width: var(--dish-size); height: var(--dish-size);
+    max-width: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, var(--rim-1) 30%, var(--rim-2) 66%, var(--rim-3) 100%);
+    box-shadow:
+      0 12px 18px -8px rgba(120, 88, 55, 0.34),
+      0 4px 0 var(--rim-base),
+      inset 0 2px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -4px 8px rgba(120, 88, 55, 0.12);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .plate-right .plate-dish {
+    --rim-1: #EAF8F2; --rim-2: #BFE6D5; --rim-3: #9FD6BF; --rim-base: #8CC6AE;
+  }
+  .plate-dish::before {
+    content: ""; position: absolute; inset: 9%; border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 32% 24%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 38%),
+      radial-gradient(circle at 50% 40%, #FFFFFF 0%, #FDFBF7 42%, #F5EFE5 78%, #EAE1D3 100%);
+    box-shadow:
+      inset 0 5px 12px rgba(120, 90, 55, 0.16),
+      inset 0 -4px 8px rgba(255, 255, 255, 0.95),
+      0 0 0 2px rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+  }
+  .plate-grid {
+    position: absolute; inset: 0; display: block; z-index: 1;
+    max-width: none; margin: 0; min-height: 0;
+  }
+  .plate-grid .apple {
+    position: absolute;
+    margin-left: calc(var(--apple-now) / -2);
+    margin-top: calc(var(--apple-now) / -2);
+  }
+  .plate-grid[data-count="1"] .apple:nth-child(1) { left: 50%; top: 49%; }
+  .plate-grid[data-count="2"] .apple:nth-child(1) { left: 30%; top: 49%; }
+  .plate-grid[data-count="2"] .apple:nth-child(2) { left: 70%; top: 49%; }
+  .plate-grid[data-count="3"] .apple:nth-child(1) { left: 50%; top: 31%; }
+  .plate-grid[data-count="3"] .apple:nth-child(2) { left: 30%; top: 64%; }
+  .plate-grid[data-count="3"] .apple:nth-child(3) { left: 70%; top: 64%; }
+  .plate-grid[data-count="4"] .apple:nth-child(1) { left: 33%; top: 33%; }
+  .plate-grid[data-count="4"] .apple:nth-child(2) { left: 67%; top: 33%; }
+  .plate-grid[data-count="4"] .apple:nth-child(3) { left: 33%; top: 67%; }
+  .plate-grid[data-count="4"] .apple:nth-child(4) { left: 67%; top: 67%; }
+  .plate-grid[data-count="5"] .apple:nth-child(1) { left: 32%; top: 32%; }
+  .plate-grid[data-count="5"] .apple:nth-child(2) { left: 68%; top: 32%; }
+  .plate-grid[data-count="5"] .apple:nth-child(3) { left: 50%; top: 50%; }
+  .plate-grid[data-count="5"] .apple:nth-child(4) { left: 32%; top: 68%; }
+  .plate-grid[data-count="5"] .apple:nth-child(5) { left: 68%; top: 68%; }
+
+  .plate.drop-hover .plate-dish {
+    transform: translateY(-2px) scale(1.025);
+    box-shadow:
+      0 0 0 5px rgba(224, 82, 82, 0.30),
+      0 0 0 11px rgba(224, 82, 82, 0.10),
+      0 12px 18px -8px rgba(120, 88, 55, 0.30),
+      0 4px 0 var(--rim-base);
+  }
+  .split-stage.solved .plate-dish {
+    --rim-1: #EFFBF5; --rim-2: #BFE9D6; --rim-3: #93D5BA; --rim-base: #7FC4A8;
+  }
   .split-stage.solved .plate-count { background: var(--mint-soft); border-color: #9ADBC4; color: var(--mint); }
 
-  .result-badge {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: clamp(44px, 10vw, 56px);
-    font-size: clamp(26px, 6.6vw, 38px); font-weight: 700; line-height: 1;
-    color: var(--mint); opacity: 0; transform: scale(0.7);
-    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Step-1 result: Y-shaped half-split number bond */
+  .s1-result {
+    display: flex; justify-content: center; align-items: center;
+    min-height: clamp(160px, 40vw, 190px);
+    opacity: 0; transform: scale(0.82);
+    transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
   }
-  .result-badge.show { opacity: 1; transform: scale(1); }
+  .s1-result.show { opacity: 1; transform: scale(1); }
+  .s1-result .s1-bond {
+    --bond-line: var(--mint);
+    width: min(300px, 88%);
+    background: #FFFFFF;
+    border: 2.5px solid #9ADBC4;
+    border-radius: 22px;
+    padding: 8px 10px 10px;
+    box-shadow: 0 4px 10px rgba(31, 157, 117, 0.12);
+  }
+  .s1-result .s1-bond .bond-node {
+    width: clamp(64px, 16vw, 86px); height: clamp(54px, 13.5vw, 74px);
+    font-size: clamp(27px, 6.8vw, 40px);
+    border-color: var(--mint);
+  }
+  .s1-result .s1-bond .bond-lines { height: clamp(24px, 6vw, 34px); }
+  .s1-result .s1-bond .bond-result {
+    width: clamp(64px, 16vw, 86px); height: clamp(54px, 13.5vw, 74px);
+    font-size: clamp(27px, 6.8vw, 40px);
+    border: 3px solid var(--mint); color: var(--mint); background: #FFFFFF;
+  }
 
   /* ---------- STEP 2: Number bond (same-number split) ---------- */
   .bond-stage {
@@ -333,11 +439,13 @@
 
   /* Tablet / electronic board landscape */
   @media (min-width: 820px) and (orientation: landscape) {
+    :root { --dish-size: clamp(150px, 19vw, 210px); --tray-apple: clamp(34px, 4.9vw, 48px); --tray-gap: 5px; }
     .app { padding-top: 8px; gap: 10px; }
-    .split-stage { padding: 14px 18px; gap: 10px; }
-    .plates { gap: 16px; }
-    .plate { min-height: 112px; }
-    .result-badge { min-height: 46px; }
+    .split-stage { flex-direction: row; align-items: center; padding: 12px 18px; gap: 16px; }
+    .basket { flex: 1 1 42%; width: auto; }
+    .tray { padding: 8px clamp(10px, 1.6vw, 20px); min-height: calc(2 * var(--tray-apple) + 22px); }
+    .plates { flex: 1 1 58%; gap: 16px; }
+    .s1-result { min-height: 170px; }
     .bond-stage { padding: 18px 16px 14px; gap: 8px; }
     .quiz-stage { padding: 24px 14px; }
   }
@@ -410,26 +518,32 @@
           <span>🧺 바구니</span>
           <span class="basket-remain">남은 사과 <b id="s1Remain">2</b>개</span>
         </div>
-        <div class="apple-grid" id="s1TopGrid"></div>
+        <div class="tray">
+          <div class="apple-grid tray-grid" id="s1TopGrid" data-count="0"></div>
+        </div>
       </div>
       <div class="plates">
-        <div class="plate" id="s1LeftPlate">
+        <div class="plate plate-left" id="s1LeftPlate">
           <div class="plate-head">
             <span>왼쪽 접시</span>
             <span class="plate-count" id="s1LeftCount">0</span>
           </div>
-          <div class="apple-grid plate-grid" id="s1LeftGrid"></div>
+          <div class="plate-dish">
+            <div class="apple-grid plate-grid" id="s1LeftGrid" data-count="0"></div>
+          </div>
         </div>
-        <div class="plate" id="s1RightPlate">
+        <div class="plate plate-right" id="s1RightPlate">
           <div class="plate-head">
             <span>오른쪽 접시</span>
             <span class="plate-count" id="s1RightCount">0</span>
           </div>
-          <div class="apple-grid plate-grid" id="s1RightGrid"></div>
+          <div class="plate-dish">
+            <div class="apple-grid plate-grid" id="s1RightGrid" data-count="0"></div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="result-badge" id="s1Result" aria-live="polite"></div>
+    <div class="s1-result" id="s1Result" aria-live="polite"></div>
     <div class="feedback" id="s1Feedback">사과를 끌어다 놓거나 톡 눌러 옮겨요!</div>
   </section>
 
@@ -675,6 +789,7 @@
         el.classList.toggle("in-plate", where !== "top");
         grid.appendChild(el);
       });
+      grid.dataset.count = String(groups[where].length);
     });
     s1LeftCount.textContent = String(groups.left.length);
     s1RightCount.textContent = String(groups.right.length);
@@ -847,7 +962,18 @@
       s1Solved = true;
       var half = c.L;
       s1Stage.classList.add("solved");
-      s1Result.innerHTML = "<span>" + s1Target + "</span><span>=</span><span>" + half + "</span><span>+</span><span>" + half + "</span>";
+      s1Result.innerHTML =
+        '<div class="bond-wrap s1-bond">' +
+          '<div class="bond-node">' + s1Target + "</div>" +
+          '<svg class="bond-lines" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true">' +
+            '<line x1="160" y1="0" x2="48" y2="44" stroke="var(--bond-line, #1F9D75)" stroke-width="5" stroke-linecap="round" />' +
+            '<line x1="160" y1="0" x2="272" y2="44" stroke="var(--bond-line, #1F9D75)" stroke-width="5" stroke-linecap="round" />' +
+          "</svg>" +
+          '<div class="bond-bottom">' +
+            '<div class="bond-result filled">' + half + "</div>" +
+            '<div class="bond-result filled">' + half + "</div>" +
+          "</div>" +
+        "</div>";
       s1Result.classList.add("show");
       s1Feedback.textContent = "딩동댕! " + s1Target + josaEul(s1Target) + " 똑같이 나누면 " + half + josaGwa(half) + " " + half + "! ⭐";
       s1Feedback.className = "feedback ok";
@@ -860,7 +986,7 @@
       s1Timer = setTimeout(function () {
         if (curStep !== 1) return;
         advanceS1();
-      }, 1600);
+      }, 1950);
     } else {
       if (!s1Warned) {
         s1Warned = true;
