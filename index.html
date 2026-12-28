@@ -363,6 +363,30 @@
   .act-link.numorder { border-color: #DEC4F2; background: #FBF6FF; }
   .act-link.numorder .act-num { background: #8A3BA8; color: #FFFFFF; }
   .act-link.numorder .act-go { color: #8A3BA8; }
+  .act-link.tenplus { border-color: #F6D59D; background: #FFFBF2; }
+  .act-link.tenplus .act-num { background: #D97706; color: #FFFFFF; }
+  .act-link.tenplus .act-go { color: #D97706; }
+
+  /* Common Math Manipulatives */
+  .common-tool-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: 0 3px 10px rgba(74, 52, 32, 0.05);
+    min-width: 0;
+  }
+  .common-tool-card .act-link { min-height: 64px; }
+  .act-link.coinmodel { border-color: #BFDBFE; background: #F5F9FF; }
+  .act-link.coinmodel .act-num.coin-ico {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    background: #1E6FD9;
+    color: #FFFFFF;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .act-link.coinmodel .act-go { color: #1E6FD9; }
 
 
   /* Stage Tabs */
@@ -804,11 +828,11 @@
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">8개</div>
+          <div class="metric-val live">9개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">10개</div>
+          <div class="metric-val">12개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -917,7 +941,7 @@
 
       <div class="featured-card coral">
         <button class="feat-cover-btn" type="button" data-open-book="1-2" aria-label="1-2호 상세 보기">
-          <span class="cover-live-badge coral">활동 3개</span>
+          <span class="cover-live-badge coral">활동 4개</span>
           <img src="cover_1_2.jpg" alt="수와 노는 아이 1-2호 표지" />
         </button>
 
@@ -970,8 +994,36 @@
               </span>
               <span class="act-go">열기 ▶</span>
             </a>
+
+            <a class="act-link tenplus" href="ten-plus/">
+              <span class="act-num">4</span>
+              <span class="act-meta">
+                <div class="act-name">10 + 몇 · 십몇 만들기</div>
+                <div class="act-sub">동전 묶기 · 십몇 학습 · 도전! 10문제</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Common Math Manipulatives -->
+    <section>
+      <div class="sec-head">
+        <h2 class="sec-title">🛠️ 공통 수 교구</h2>
+        <span class="sec-note">어느 권에서든 바로 열기</span>
+      </div>
+
+      <div class="common-tool-card">
+        <a class="act-link coinmodel" href="coin-bundle/">
+          <span class="act-num coin-ico" aria-hidden="true">🪙</span>
+          <span class="act-meta">
+            <div class="act-name">동전 수 모형 (1~100)</div>
+            <div class="act-sub">10묶음·낱개 1 · +10/-10 · +1/-1 · 자동 받아올림·받아내림</div>
+          </span>
+          <span class="act-go">열기 ▶</span>
+        </a>
       </div>
     </section>
 
@@ -1160,6 +1212,12 @@
               name: "1~20 수 카드 배열",
               sub: "오름차순 → · 내림차순 ← · 도전! 10문제",
               url: "num-order/"
+            },
+            {
+              cls: "tenplus", num: "4",
+              name: "10 + 몇 · 십몇 만들기",
+              sub: "동전 묶기 · 십몇 학습 · 도전! 10문제",
+              url: "ten-plus/"
             }
           ]
         });
