@@ -981,6 +981,14 @@
       faceEl.classList.toggle("flip", dir < 0);
     }
 
+    // v14: set the starting direction at a problem switch with no turn animation
+    function faceDirInstant(dir) {
+      faceEl.style.transition = "none";
+      faceDir(dir);
+      void faceEl.offsetWidth;
+      faceEl.style.transition = "";
+    }
+
     function hopSeries(delta, opt, onDone) {
       if (animating) return;
       opt = opt || {};
@@ -1042,7 +1050,8 @@
       },
       isBusy: function () { return animating; },
       getPos: function () { return cur; },
-      faceRight: function () { facing = 1; faceEl.classList.remove("flip"); }
+      faceRight: function () { facing = 1; faceEl.classList.remove("flip"); },
+      setFace: faceDirInstant
     };
   }
 
@@ -1140,7 +1149,8 @@
     t2Idx = idx;
     var p = t2Problems[idx];
     line2.clearArcs();
-    line2.faceRight();
+    // v14: start facing the sign's direction — +, right (bigger numbers) / −, left (smaller numbers)
+    line2.setFace(p.op === "plus" ? 1 : -1);
     line2.setPos(p.start, true);
     t2SetBanner(p, false);
     var badge = document.getElementById("t2OpBadge");
@@ -1544,7 +1554,8 @@
     var p = t3Problems[idx];
     var askingSmall = p.side === "small";
     line3.clearArcs();
-    line3.faceRight();
+    // v14: start facing the asked direction — 작은 수, left / 큰 수, right
+    line3.setFace(askingSmall ? -1 : 1);
     line3.setPos(p.base, true);
     buildQRow("t3", p, { smallFilled: !askingSmall, bigFilled: askingSmall, asked: p.side });
     renderOptions("t3", makeChoices(p, askingSmall ? p.small : p.big));
