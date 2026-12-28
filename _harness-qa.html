@@ -130,6 +130,16 @@ window.detail = async function(name, vIdx, tabIdx, selectors){
   f.remove();
   return out;
 };
+
+window.show = async function(name, vIdx, tabIdx){
+  var app = APPS.filter(function(a){return a.name===name;})[0];
+  var v = VIEWS[vIdx];
+  document.getElementById("host").innerHTML = "";
+  var o = await openFrame(app, v);
+  var tabs = Array.prototype.slice.call(o.doc.querySelectorAll(".tabs .tab, nav.modes .mode-btn"));
+  if (tabIdx >= 0 && tabs[tabIdx]) { tabs[tabIdx].click(); await sleep(400); }
+  return "shown " + name + " " + v[2] + " tab" + (tabIdx+1) + " img=" + o.doc.querySelectorAll("img").length;
+};
 window.qaReady = true;
 </script>
 </body></html>
