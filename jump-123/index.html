@@ -1173,7 +1173,8 @@
     t2SetBanner(p, true);
     t2BumpEq();
     setFb("t2Feedback", "딩동댕! " + p.start + " " + t2Sign(p) + " " + p.d + " = " + p.answer + " ⭐", "ok");
-    line2.hop(p.op === "plus" ? p.d : -p.d, { arc: true, startDelay: 240 }, function () {
+    // v13: snd_good.mp3 is 900ms — wait 1100ms so "딩동댕" finishes + 200ms breath before the rabbit hops
+    line2.hop(p.op === "plus" ? p.d : -p.d, { arc: true, startDelay: 1100 }, function () {
       addStar(1);
       var last = (t2Idx >= 9);
       if (last) {
@@ -1578,7 +1579,8 @@
     slot.textContent = String(correct);
     slot.classList.add("filled", "pop");
     setFb("t3Feedback", "딩동댕! " + p.base + " " + (askingSmall ? "−" : "+") + " " + p.k + " = " + correct + " ⭐", "ok");
-    line3.hop(askingSmall ? -p.k : p.k, { arc: true, startDelay: 240 }, function () {
+    // v13: snd_good.mp3 is 900ms — wait 1100ms so "딩동댕" finishes + 200ms breath before the rabbit hops
+    line3.hop(askingSmall ? -p.k : p.k, { arc: true, startDelay: 1100 }, function () {
       addStar(1);
       var last = (t3Idx >= 9);
       if (last) {
