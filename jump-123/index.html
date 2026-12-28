@@ -847,8 +847,15 @@
       updateFades();
     }
 
+    // Single source of truth for a tick's center x inside the track.
+    // Cell index is (n - MIN_N): n = MIN_N is the first cell, so its center is 0.5 * cell.
+    // The tick center, the rabbit's foot center and the arc endpoints all use xOf(n).
+    function xOf(n) {
+      return (n - MIN_N + 0.5) * cell;
+    }
+
     function positionRabbit(animate) {
-      var x = (cur + 0.5) * cell;
+      var x = xOf(cur);
       if (!animate) {
         rabbit.style.transition = "none";
         rabbit.style.transform = "translateX(" + x.toFixed(2) + "px)";
@@ -861,13 +868,14 @@
 
     function windowStartFor(n, center, margin) {
       if (vis >= TOTAL) return 0;
-      if (center) return clampNum(n - Math.floor(vis / 2), 0, TOTAL - vis);
+      var idx = n - MIN_N;
+      if (center) return clampNum(idx - Math.floor(vis / 2), 0, TOTAL - vis);
       var s = winStart;
       if (margin == null) margin = 1;
-      while (n < s + margin && s > 0) s--;
-      while (n > s + vis - 1 - margin && s < TOTAL - vis) s++;
-      if (n < s) s = n;
-      if (n > s + vis - 1) s = n - vis + 1;
+      while (idx < s + margin && s > 0) s--;
+      while (idx > s + vis - 1 - margin && s < TOTAL - vis) s++;
+      if (idx < s) s = idx;
+      if (idx > s + vis - 1) s = idx - vis + 1;
       return clampNum(s, 0, TOTAL - vis);
     }
 
@@ -905,8 +913,8 @@
     }
 
     function drawArc(from, to, dir) {
-      var x1 = (from + 0.5) * cell;
-      var x2 = (to + 0.5) * cell;
+      var x1 = xOf(from);
+      var x2 = xOf(to);
       var color = dir > 0 ? "#1E88C8" : "#D9534F";
       var cx = (x1 + x2) / 2;
       var path = document.createElementNS(SVG_NS, "path");
