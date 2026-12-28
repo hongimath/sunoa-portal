@@ -127,7 +127,7 @@
   /* ===== Number line ===== */
   .line-card {
     position: relative; background: var(--surface); border: 2.5px solid var(--border);
-    border-radius: 22px; padding: 2px 6px 6px; flex-shrink: 0; min-width: 0;
+    border-radius: 22px; padding: 2px 12px 8px; flex-shrink: 0; min-width: 0;
   }
   .line-viewport {
     position: relative; width: 100%; height: clamp(150px, 40vw, 186px);
@@ -141,23 +141,37 @@
   .line-viewport.has-right .line-fade.right { opacity: 1; }
 
   .line-track {
-    position: absolute; left: 0; bottom: 0; height: 56px;
+    position: absolute; left: 0; bottom: 0; height: 60px;
     display: flex; align-items: flex-start;
     transition: transform 0.24s ease-in-out; will-change: transform;
   }
+  /* Horizontal number-line baseline: runs through every tick (y 26..28 in the 60px track) */
+  .line-base {
+    position: absolute; left: 0; right: 0; top: 26px; height: 2px; border-radius: 2px;
+    background: #B8AD9E; z-index: 0; pointer-events: none;
+  }
+  .line-base::before, .line-base::after {
+    content: ""; position: absolute; top: 50%; width: 0; height: 0; transform: translateY(-50%);
+    border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+  }
+  .line-base::before { right: 100%; margin-right: 3px; border-right: 7px solid #B8AD9E; }
+  .line-base::after { left: 100%; margin-left: 3px; border-left: 7px solid #B8AD9E; }
   .lcel {
-    flex: 0 0 var(--cell, 30px); width: var(--cell, 30px); height: 56px;
-    padding: 6px 0 0; margin: 0; border: none; background: transparent; font-family: inherit;
+    flex: 0 0 var(--cell, 30px); width: var(--cell, 30px); height: 60px;
+    padding: 0; margin: 0; border: none; background: transparent; font-family: inherit;
+    position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center;
     cursor: default; touch-action: manipulation; min-width: 0;
   }
   .line-card.clickable .lcel { cursor: pointer; }
-  .l-tick { width: 3px; height: 15px; border-radius: 2px; background: #DCD2C2; flex-shrink: 0; transition: background 0.15s ease, height 0.15s ease; }
-  .lcel.major .l-tick { height: 20px; background: #C4B7A3; }
+  /* Every tick stands on the same baseline (fixed 27px slot, bottom-aligned) so all numbers share one top line */
+  .l-tick-wrap { height: 27px; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; }
+  .l-tick { width: 2.5px; height: 15px; border-radius: 2px; background: #C8BEB0; flex-shrink: 0; transition: background 0.15s ease; }
+  .lcel.major .l-tick { width: 3.5px; height: 22px; background: #A3947F; }
   .l-num {
     margin-top: 4px; min-width: 0; text-align: center;
     font-size: clamp(12.5px, 3.4vw, 16px); font-weight: 700; line-height: 1; color: var(--muted);
-    font-variant-numeric: tabular-nums; padding: 3px 2px; border-radius: 999px;
+    font-variant-numeric: tabular-nums; padding: 2px 3px; border-radius: 999px;
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
   .lcel.is-cur .l-num { background: var(--ink); color: #fff; }
@@ -165,12 +179,12 @@
   .lcel.is-pulse .l-num { animation: cellPulse 0.45s ease; }
 
   .rabbit {
-    position: absolute; left: 0; bottom: 46px;
+    position: absolute; left: 0; bottom: 32px;
     --rab: clamp(58px, 16vw, 72px);
     width: var(--rab); height: var(--rab); margin-left: calc(-0.5 * var(--rab));
     z-index: 3; pointer-events: none; transition: transform 0.24s ease-in-out; will-change: transform;
   }
-  .line-card.compact .rabbit { --rab: clamp(50px, 13.5vw, 62px); bottom: 44px; }
+  .line-card.compact .rabbit { --rab: clamp(50px, 13.5vw, 62px); bottom: 32px; }
   .rabbit-hop { width: 100%; height: 100%; transform-origin: 50% 100%; }
   .rabbit-hop.hop { animation: hop 0.24s ease-in-out; }
   .rabbit-face { width: 100%; height: 100%; transform-origin: 50% 55%; transition: transform 0.13s ease; }
@@ -178,10 +192,10 @@
   .rabbit svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
   .arc-layer {
-    position: absolute; left: 0; bottom: 46px; width: 100%; height: 64px;
+    position: absolute; left: 0; bottom: 32px; width: 100%; height: 80px;
     overflow: visible; pointer-events: none; z-index: 2;
   }
-  .line-card.compact .arc-layer { bottom: 44px; }
+  .line-card.compact .arc-layer { bottom: 32px; }
   .arc-path { transition: stroke-dashoffset 0.24s linear; }
   .arc-text { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; animation: arcIn 0.22s ease both; }
   .arc-dot { transform-box: fill-box; transform-origin: center; animation: dotPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
@@ -259,7 +273,7 @@
   /* ===== Question card (tab 2 / 3) ===== */
   .qcard {
     background: var(--surface); border: 2.5px solid var(--border); border-radius: 24px;
-    padding: 4px 10px 12px; display: flex; flex-direction: column; align-items: stretch; flex-shrink: 0;
+    padding: 9px 10px 12px; display: flex; flex-direction: column; align-items: stretch; flex-shrink: 0;
     width: 100%; max-width: 640px; margin: 0 auto; min-width: 0;
   }
   .q-arrows { display: block; width: 100%; height: 40px; overflow: visible; }
@@ -412,12 +426,12 @@
     .line-viewport { height: 186px; }
     .line-card.compact .line-viewport { height: 166px; }
     .l-num { font-size: 18px; }
-    .l-tick { height: 17px; width: 3.5px; }
-    .lcel.major .l-tick { height: 23px; }
-    .rabbit { --rab: 66px; bottom: 48px; }
-    .line-card.compact .rabbit { --rab: 58px; bottom: 46px; }
-    .arc-layer { bottom: 48px; }
-    .line-card.compact .arc-layer { bottom: 46px; }
+    .l-tick { height: 17px; width: 2.5px; }
+    .lcel.major .l-tick { height: 25px; width: 3.5px; }
+    .rabbit { --rab: 66px; bottom: 32px; }
+    .line-card.compact .rabbit { --rab: 58px; bottom: 32px; }
+    .arc-layer { bottom: 32px; }
+    .line-card.compact .arc-layer { bottom: 32px; }
     .jbtn { min-height: 72px; font-size: 28px; }
     .reset-btn { min-height: 48px; font-size: 16px; }
     .feedback { font-size: 17px; }
@@ -785,6 +799,10 @@
     var faceEl = document.getElementById(pfx + "RabbitFace");
     var clickable = !!cfg.clickable;
     var MIN_N = 1, MAX_N = 15, TOTAL = MAX_N - MIN_N + 1;
+    var PAD_X = 20;            // inner side padding of the track inside the viewport (keeps rabbit clear of the card edge at 1 / 15)
+    var ARC_Y = 79;            // arc end/dot y inside the 80px arc layer -> lands on the baseline
+    var ARC_TOP = 0;           // arc control y
+    var ARC_LABEL_Y = 31;      // "+1" / "−1" label baseline y inside the arc layer
     var HOP_MS = 240;
     var HOP_GAP = 72;
     var cells = [];
@@ -799,6 +817,12 @@
 
     faceEl.innerHTML = RABBIT_SVG;
 
+    // Horizontal baseline drawn through every tick (behind the cells)
+    var baseEl = document.createElement("div");
+    baseEl.className = "line-base";
+    baseEl.setAttribute("aria-hidden", "true");
+    track.insertBefore(baseEl, track.firstChild);
+
     for (i = MIN_N; i <= MAX_N; i++) {
       (function (n) {
         var c = document.createElement("button");
@@ -806,7 +830,7 @@
         c.className = "lcel" + (n % 5 === 0 ? " major" : "");
         c.dataset.n = String(n);
         c.setAttribute("aria-label", n + " 눈금");
-        c.innerHTML = '<span class="l-tick"></span><span class="l-num">' + n + "</span>";
+        c.innerHTML = '<span class="l-tick-wrap"><span class="l-tick"></span></span><span class="l-num">' + n + "</span>";
         c.addEventListener("click", function () {
           if (!clickable) return;
           if (cfg.onPick) cfg.onPick(n);
@@ -883,7 +907,10 @@
       var vw = viewport.clientWidth;
       if (!vw) return;
       vis = TOTAL;
-      cell = vw / vis;
+      // The track is inset PAD_X on both sides; cell width and xOf(n) are measured inside that inset track.
+      var usable = Math.max(1, vw - 2 * PAD_X);
+      cell = usable / vis;
+      track.style.left = PAD_X + "px";
       track.style.setProperty("--cell", cell.toFixed(2) + "px");
       track.style.width = (cell * TOTAL).toFixed(2) + "px";
       winStart = windowStartFor(cur, true);
@@ -918,7 +945,7 @@
       var color = dir > 0 ? "#1E88C8" : "#D9534F";
       var cx = (x1 + x2) / 2;
       var path = document.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", "M " + x1.toFixed(1) + " 58 Q " + cx.toFixed(1) + " 0 " + x2.toFixed(1) + " 58");
+      path.setAttribute("d", "M " + x1.toFixed(1) + " " + ARC_Y + " Q " + cx.toFixed(1) + " " + ARC_TOP + " " + x2.toFixed(1) + " " + ARC_Y);
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", color);
       path.setAttribute("stroke-width", "3.4");
@@ -931,7 +958,7 @@
 
       var dot = document.createElementNS(SVG_NS, "circle");
       dot.setAttribute("cx", x2.toFixed(1));
-      dot.setAttribute("cy", "58");
+      dot.setAttribute("cy", String(ARC_Y));
       dot.setAttribute("r", "3.6");
       dot.setAttribute("fill", color);
       dot.setAttribute("class", "arc-dot");
@@ -939,7 +966,7 @@
 
       var label = document.createElementNS(SVG_NS, "text");
       label.setAttribute("x", cx.toFixed(1));
-      label.setAttribute("y", "21");
+      label.setAttribute("y", String(ARC_LABEL_Y));
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("fill", color);
       label.setAttribute("class", "arc-text");
