@@ -945,7 +945,7 @@
       var color = dir > 0 ? "#1E88C8" : "#D9534F";
       var cx = (x1 + x2) / 2;
       var path = document.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", "M " + x1.toFixed(1) + " " + ARC_Y + " Q " + cx.toFixed(1) + " " + ARC_TOP + " " + x2.toFixed(1) + " " + ARC_Y);
+      path.setAttribute("d", "M " + x1.toFixed(2) + " " + ARC_Y + " Q " + cx.toFixed(2) + " " + ARC_TOP + " " + x2.toFixed(2) + " " + ARC_Y);
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", color);
       path.setAttribute("stroke-width", "3.4");
@@ -957,7 +957,7 @@
       arcs.appendChild(path);
 
       var dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", x2.toFixed(1));
+      dot.setAttribute("cx", x2.toFixed(2));
       dot.setAttribute("cy", String(ARC_Y));
       dot.setAttribute("r", "3.6");
       dot.setAttribute("fill", color);
@@ -965,7 +965,7 @@
       arcs.appendChild(dot);
 
       var label = document.createElementNS(SVG_NS, "text");
-      label.setAttribute("x", cx.toFixed(1));
+      label.setAttribute("x", cx.toFixed(2));
       label.setAttribute("y", String(ARC_LABEL_Y));
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("fill", color);
