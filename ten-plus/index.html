@@ -571,6 +571,19 @@
     .opt { aspect-ratio: auto; height: clamp(72px, 10vh, 96px); font-size: clamp(30px, 3.6vw, 40px); }
   }
 
+  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
+  @media (orientation: landscape) and (max-height: 700px) {
+    .app { padding: 4px 16px 4px; gap: 6px; }
+    .tab { padding: 6px 2px; }
+    .sound-btn { width: 34px; height: 34px; }
+    .panel { gap: 6px; }
+    .sub-view { gap: 6px; }
+    .mini-btn { min-height: 30px; }
+    .mode-btn { min-height: 40px; padding: 4px 1px; }
+    .q-card { padding: 12px 12px 10px; min-height: 76px; }
+    .opt { height: clamp(56px, 9vh, 80px); }
+    .sunoa-wm img { height: 22px; }
+  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;

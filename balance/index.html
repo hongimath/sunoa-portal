@@ -295,6 +295,40 @@
   }
   .pop { animation: pop 0.28s ease; }
 
+  /* ===== Short landscape (tablet / electronic board with system bars): two-column panels ===== */
+  @media (orientation: landscape) and (max-height: 800px) and (min-width: 900px) {
+    #panel-1.active { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); column-gap: 12px; row-gap: 6px; align-items: center; grid-template-areas: "sub sub" "card eq" "card feed" "card act"; }
+    #panel-2.active { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); column-gap: 12px; row-gap: 6px; align-items: center; grid-template-areas: "sub sub" "card eq" "card feed" "card pad" "card act"; }
+    #panel-3.active { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); column-gap: 12px; row-gap: 6px; align-items: center; grid-template-areas: "sub sub" "card eq" "card sand" "card feed" "card pad" "card act"; }
+    #panel-1 > .subbar, #panel-2 > .subbar, #panel-3 > .subbar { grid-area: sub; }
+    #panel-1 > .seesaw-card, #panel-2 > .seesaw-card, #panel-3 > .seesaw-card { grid-area: card; align-self: stretch; }
+    #panel-1 > .eq-box, #panel-2 > .eq-box, #panel-3 > .eq-box { grid-area: eq; }
+    #panel-3 > .sandbox-controls { grid-area: sand; }
+    #panel-1 > .feedback, #panel-2 > .feedback, #panel-3 > .feedback { grid-area: feed; }
+    #panel-2 > .num-pad, #panel-3 > .num-pad { grid-area: pad; }
+    #panel-1 > .action-row, #panel-2 > .action-row, #panel-3 > .action-row { grid-area: act; }
+  }
+  /* ===== Small phone portrait: compact step 3 so every panel stays on one screen ===== */
+  @media (orientation: portrait) and (max-width: 480px) {
+    .app { padding: 6px 12px 8px; gap: 6px; }
+    .tab { padding: 6px 6px; font-size: 13.5px; }
+    .panel { gap: 6px; }
+    .seesaw-card { padding: 10px 12px 8px; gap: 4px; }
+    .balance-badge { padding: 3px 12px; }
+    .seesaw-arena { height: 196px; }
+    .eq-box { padding: 6px 14px; font-size: 30px; }
+    .eq-slot { height: 40px; min-width: 42px; font-size: 26px; }
+    .feedback { min-height: 20px; font-size: 13.5px; }
+    .num-pad { gap: 6px; }
+    .pad-btn { min-height: 44px; font-size: 22px; }
+    .sandbox-controls { gap: 8px; }
+    .sb-box { padding: 8px; gap: 4px; }
+    .sb-label { font-size: 12px; }
+    .sb-btns { gap: 10px; }
+    .sb-num { font-size: 22px; }
+    .btn { padding: 10px 12px; }
+    .sunoa-wm img { height: 24px; }
+  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;

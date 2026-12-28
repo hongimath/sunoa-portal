@@ -452,6 +452,36 @@
     75% { transform: translateX(7px); }
   }
 
+  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
+  @media (orientation: landscape) and (max-height: 700px) {
+    .app { padding: 4px 16px 4px; gap: 4px; }
+    .tab { padding: 6px 4px; min-height: 40px; font-size: 15px; }
+    .icon-btn { width: 34px; height: 34px; }
+    .panel { gap: 4px; }
+    .stage { gap: 4px; }
+    .seg button { min-height: 26px; padding: 3px 10px; }
+    .single-banner { padding: 4px 22px; gap: 10px; }
+    .single-word { font-size: 30px; }
+    .single-num { font-size: 40px; }
+    .single-div { height: 24px; }
+    .big-dot-frame { width: min(200px, 28dvh); height: min(200px, 28dvh); }
+    .big-dot-circle { width: 40px; height: 40px; }
+    .count-tag { font-size: 14px; padding: 1px 10px; }
+    .feedback { min-height: 20px; font-size: 16px; }
+    .btn { min-height: 44px; }
+    .action-row { gap: 6px; }
+    .controls { gap: 6px; }
+    .game-card { width: min(220px, 26dvh); height: min(220px, 26dvh); }
+    .choice-grid { grid-template-columns: repeat(4, minmax(0, 110px)); gap: 10px; }
+    .choice-card { max-width: 110px; }
+    .blank-eq { padding: 8px 20px; }
+    .beq-num, .beq-op { font-size: 44px; }
+    .beq-box { width: 58px; height: 58px; font-size: 40px; }
+    .reveal-wrap { min-height: 108px; padding: 6px 10px; }
+    .rev-card { width: 72px; height: 96px; }
+    .pad-btn { min-height: 48px; }
+    .sunoa-wm img { height: 22px; }
+  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
