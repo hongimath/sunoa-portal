@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>harness jump-123</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #e9e4db; }
+  body { display: flex; justify-content: center; align-items: flex-start; }
+  .stage { overflow: hidden; background: #fff; flex-shrink: 0; }
+  iframe { border: 0; background: #fff; display: block; transform-origin: top left; }
+</style></head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var w = +q.get("w") || 1024, h = +q.get("h") || 640, s = +q.get("s") || 1;
+  var src = q.get("src") || "./jump-123/?v=16";
+  var st = document.getElementById("stage");
+  st.style.width = (w * s) + "px";
+  st.style.height = (h * s) + "px";
+  var f = document.createElement("iframe");
+  f.width = w; f.height = h; f.src = src;
+  f.style.transform = "scale(" + s + ")";
+  st.appendChild(f);
+  window.__f = f;
+</script>
+</body></html>
