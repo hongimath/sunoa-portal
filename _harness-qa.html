@@ -57,31 +57,77 @@ function inspect(doc, win){
   };
 }
 
-window.runApp = async function(name, vIdx){
+async function openFrame(app, v){
+  var host = document.getElementById("host");
+  var f = document.createElement("iframe");
+  f.width = v[0]; f.height = v[1];
+  f.src = "./" + app.path + "/?qa=" + Date.now() + "-" + Math.random().toString(36).slice(2,7);
+  host.appendChild(f);
+  await new Promise(function(res){ f.onload = res; setTimeout(res, 8000); });
+  var doc = f.contentDocument, win = f.contentWindow;
+  try { await doc.fonts.ready; } catch(e){}
+  await sleep(300);
+  return {f:f, doc:doc, win:win};
+}
+
+window.runApp = async function(name, vIdx, css){
   var app = APPS.filter(function(a){return a.name===name;})[0];
   var out = [];
-  var host = document.getElementById("host");
   for (var vi=0; vi<VIEWS.length; vi++){
     if (vIdx && vIdx.indexOf(vi) < 0) continue;
     var v = VIEWS[vi];
-    var f = document.createElement("iframe");
-    f.width = v[0]; f.height = v[1];
-    f.src = "./" + app.path + "/?qa=" + Date.now() + "-" + Math.random().toString(36).slice(2,7);
-    host.appendChild(f);
-    await new Promise(function(res){ f.onload = res; setTimeout(res, 8000); });
-    var doc = f.contentDocument, win = f.contentWindow;
-    try { await doc.fonts.ready; } catch(e){}
-    await sleep(350);
+    var o = await openFrame(app, v);
+    var doc = o.doc, win = o.win, f = o.f;
+    if (css) { var st = doc.createElement("style"); st.textContent = css; doc.head.appendChild(st); await sleep(100); }
     var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
     if (!tabs.length) tabs = [null];
     for (var i=0;i<tabs.length;i++){
-      if (tabs[i]) { tabs[i].click(); await sleep(350); }
+      if (tabs[i]) { tabs[i].click(); await sleep(300); }
       var info = inspect(doc, win);
       out.push(Object.assign({app:name, view:v[2], vw:v[0], vh:v[1], tab:i+1, tabLabel: tabs[i] ? tabs[i].textContent.trim().slice(0,20) : "-"}, info));
     }
     f.remove();
   }
   window.__res = (window.__res || []).concat(out);
+  return out;
+};
+
+// measure with candidate css only at one viewport, all tabs
+window.tryCss = async function(name, vIdx, css){
+  var app = APPS.filter(function(a){return a.name===name;})[0];
+  var v = VIEWS[vIdx];
+  var o = await openFrame(app, v);
+  var doc = o.doc, win = o.win, f = o.f;
+  if (css) { var st = doc.createElement("style"); st.id="__cand"; st.textContent = css; doc.head.appendChild(st); await sleep(120); }
+  var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+  if (!tabs.length) tabs = [null];
+  var out = [];
+  for (var i=0;i<tabs.length;i++){
+    if (tabs[i]) { tabs[i].click(); await sleep(300); }
+    var info = inspect(doc, win);
+    out.push("t"+(i+1)+" overH="+info.overH+" overW="+info.overW+" broken="+info.broken.length+(info.deepB.length?" bottom:"+info.deepB.slice(0,2).map(function(d){return d.el+":"+d.bottom;}).join(","):""));
+  }
+  f.remove();
+  return VIEWS[vIdx][2] + " || " + out.join(" || ");
+};
+
+window.detail = async function(name, vIdx, tabIdx, selectors){
+  var app = APPS.filter(function(a){return a.name===name;})[0];
+  var v = VIEWS[vIdx];
+  var o = await openFrame(app, v);
+  var doc = o.doc, win = o.win, f = o.f;
+  var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+  if (tabIdx >= 0 && tabs[tabIdx]) { tabs[tabIdx].click(); await sleep(300); }
+  var out = {};
+  for (var k=0;k<selectors.length;k++){
+    var sel = selectors[k];
+    out[sel] = Array.prototype.slice.call(doc.querySelectorAll(sel)).map(function(e){
+      var r = e.getBoundingClientRect(); var cs = win.getComputedStyle(e);
+      return describe(e) + " top" + Math.round(r.top) + " h" + Math.round(r.height) + " w" + Math.round(r.width) + (cs.display==="none"?" (none)":"");
+    });
+  }
+  out.__scroll = "scrollH " + doc.documentElement.scrollHeight + " / innerH " + win.innerHeight + " / scrollW " + doc.documentElement.scrollWidth;
+  f.remove();
   return out;
 };
 window.qaReady = true;
