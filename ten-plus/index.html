@@ -170,7 +170,7 @@
   .live-num.bump { animation: numBump 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .live-desc {
     font-size: clamp(12.5px, 3.5vw, 15px); font-weight: 700; color: #5A5147; line-height: 1.35;
-    word-break: keep-all; min-width: 0;
+    word-break: keep-all; text-wrap: balance; min-width: 0;
   }
   .live-desc .d-blue { color: var(--blue-deep); }
   .live-desc .d-red { color: var(--red-deep); }
@@ -415,7 +415,7 @@
 
   .feedback {
     text-align: center; font-size: clamp(13.5px, 3.7vw, 15.5px); font-weight: 700;
-    min-height: 22px; color: var(--muted); line-height: 1.35; word-break: keep-all;
+    min-height: 22px; color: var(--muted); line-height: 1.35; word-break: keep-all; text-wrap: balance;
   }
   .feedback.ok { color: var(--mint); }
   .feedback.no { color: var(--wrong); }
@@ -1026,9 +1026,9 @@
     if (!aStarGiven) {
       aStarGiven = true;
       addStar(1);
-      aSetFb("🎉 100 완성! 10 묶음 10개 = 100! 정말 대단해요! 보너스 별 +1 ⭐", "ok");
+      aSetFb("정말 대단해요! 100 완성 기념 보너스 별 +1 ⭐", "ok");
     } else {
-      aSetFb("🎉 100 완성! 10 묶음 10개 = 100!", "ok");
+      aSetFb("100 완성! 다시 해도 척척! 🎉", "ok");
     }
   }
 
