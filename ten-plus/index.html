@@ -38,6 +38,8 @@
     --yellow-soft: #FFF8DD;
     --one-size: clamp(37px, 10vw, 56px);
     --ten-size: clamp(86px, 23.6vw, 118px);
+    --a-bcoin: clamp(40px, 14.8vw, 58px);
+    --a-ocoin: clamp(34px, 12.2vw, 48px);
   }
 
   html, body {
@@ -97,7 +99,7 @@
 
   .subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .subbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
-  .hint { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
+  .hint { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; word-break: keep-all; }
   .hint.progress { white-space: nowrap; font-weight: 700; }
   .mini-btn {
     border: 1.5px solid var(--border); background: var(--surface); color: #5A5147;
@@ -142,63 +144,144 @@
   .coin-label.red { background: var(--red-deep); }
   .coin-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
 
-  /* ===== Step 1 · View A (모으기) ===== */
+  /* ===== Step 1 · View A (1 → 100 연속 동전 묶기) ===== */
   .rule-banner {
     align-self: center; text-align: center;
     background: var(--amber-soft); border: 2px solid var(--amber-line); color: var(--amber-deep);
-    font-size: clamp(14.5px, 4vw, 18px); font-weight: 700; padding: 8px 16px; border-radius: 999px;
-    line-height: 1.3;
+    font-size: clamp(13px, 3.8vw, 17px); font-weight: 700; padding: 5px 14px; border-radius: 999px;
+    line-height: 1.3; word-break: keep-all;
   }
-  .rule-banner b { font-size: 1.15em; }
+  .rule-banner b { font-size: 1.12em; }
 
-  .tray {
-    background: var(--surface); border: 3px solid var(--amber-line); border-radius: 24px;
-    padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;
-    flex-shrink: 0;
+  .live-banner {
+    display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 18px);
+    background: var(--surface); border: 2.5px solid var(--amber-line); border-radius: 20px;
+    padding: 5px 14px; flex-shrink: 0; min-width: 0;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  .tray-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
-  .tray-title { font-size: 13.5px; font-weight: 700; color: var(--muted); }
-  .tray-count { font-size: 13px; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; line-height: 1.2; }
+  .live-num {
+    font-size: clamp(34px, 10.4vw, 46px); font-weight: 700; line-height: 1.05;
+    letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: baseline;
+  }
+  .live-num .ln-tens { color: var(--blue); }
+  .live-num .ln-ones { color: var(--red); }
+  .live-num .ln-hund { color: #C97A00; }
+  .live-num.bump { animation: numBump 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .live-desc {
+    font-size: clamp(12.5px, 3.5vw, 15px); font-weight: 700; color: #5A5147; line-height: 1.35;
+    word-break: keep-all; min-width: 0;
+  }
+  .live-desc .d-blue { color: var(--blue-deep); }
+  .live-desc .d-red { color: var(--red-deep); }
+  .live-desc .d-cheer { color: #B45309; }
+  .live-banner.is-100 {
+    background: linear-gradient(135deg, #FFF9E3 0%, #FFEEBB 52%, #FFF9E3 100%);
+    border-color: #EFB32E;
+    animation: goldPulse 1.8s ease-in-out infinite;
+  }
+  .live-desc.is-100 { color: #8A5A00; }
+
+  #p1ViewA { gap: 8px; }
+  .a-zones { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .zone {
+    min-width: 0; display: flex; flex-direction: column; gap: 4px;
+    border-radius: 22px; padding: 6px 10px 9px;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+  .zone-tens { background: #F2F8FF; border: 2.5px solid var(--blue-line); }
+  .zone-ones { background: #FFF6F6; border: 2.5px solid var(--red-line); }
+  .zone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .zone-title { font-size: clamp(12px, 3.4vw, 14px); font-weight: 700; white-space: nowrap; }
+  .zone-tens .zone-title { color: var(--blue-deep); }
+  .zone-ones .zone-title { color: var(--red-deep); }
+  .zone-body { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .tray-count { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; line-height: 1.2; }
   .tray-count.red { background: var(--red-soft); color: var(--red-deep); border-color: var(--red-line); }
   .tray-count.blue { background: var(--blue-soft); color: var(--blue-deep); border-color: var(--blue-line); }
-  .tray-count b { font-size: 16px; }
-  .tray-body { position: relative; width: 100%; min-height: 124px; display: flex; align-items: center; justify-content: center; }
-  .tray-grid { display: grid; grid-template-columns: repeat(5, var(--one-size)); gap: 6px; justify-content: center; }
-  .tray-slot {
-    width: var(--one-size); height: var(--one-size); border-radius: 50%;
-    border: 2px dashed #E3D6C4; background: #FBF6EE;
-    display: flex; align-items: center; justify-content: center;
+  .tray-count b { font-size: 15px; }
+
+  .bundle-grid { display: grid; grid-template-columns: repeat(5, var(--a-bcoin)); grid-auto-rows: var(--a-bcoin); column-gap: 5px; row-gap: 8px; justify-content: center; }
+  .ones-grid2 { display: grid; grid-template-columns: repeat(5, var(--a-ocoin)); grid-auto-rows: var(--a-ocoin); column-gap: 5px; row-gap: 6px; justify-content: center; }
+  .b-slot { width: var(--a-bcoin); height: var(--a-bcoin); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .o-slot { width: var(--a-ocoin); height: var(--a-ocoin); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .b-slot:not(.filled) { border: 2px dashed #BBD5F5; background: rgba(255,255,255,0.55); }
+  .o-slot:not(.filled) { border: 2px dashed #F0C4C4; background: rgba(255,255,255,0.62); }
+
+  .coin-ten.g {
+    width: var(--a-bcoin); height: var(--a-bcoin); border-width: 3px; gap: 0;
+    box-shadow: 0 4px 0 #0E3F85, 0 6px 10px rgba(17,74,153,0.28),
+                inset 0 0 0 2px rgba(255,255,255,0.45), inset 0 0 0 4.5px #1C61C4;
   }
-  .tray-slot.filled { border-color: transparent; background: transparent; }
-  .coin-one.pop { animation: coinPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .coin-one.gathering { transition: transform 0.5s ease-in, opacity 0.5s ease-in; }
-  .tray-merged { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: fadeIn 0.3s ease; }
+  .coin-ten.g .coin-ten-num { font-size: calc(var(--a-bcoin) * 0.40); }
+  .coin-ten.g .coin-ten-sub { font-size: calc(var(--a-bcoin) * 0.175); padding: 1px 5px; margin-top: 1px; line-height: 1.15; }
   .coin-ten.pop { animation: tenPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .sparkle-layer { position: absolute; inset: 0; pointer-events: none; }
-  .spark { position: absolute; font-size: 18px; line-height: 1; animation: sparkUp 0.6s ease-out forwards; opacity: 0; }
-
-  .tap-zone { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .tap-btn {
-    width: 94px; height: 94px; border-radius: 50%;
-    border: 2.5px dashed var(--red-line); background: var(--red-soft);
-    display: grid; place-items: center; cursor: pointer; padding: 0;
-    font-family: inherit; touch-action: manipulation;
-    animation: tapPulse 1.6s ease-in-out infinite;
+  .o-slot .coin-one {
+    width: var(--a-ocoin); height: var(--a-ocoin); border-width: 2px;
+    font-size: calc(var(--a-ocoin) * 0.47);
+    box-shadow: 0 2px 0 #9E2424, 0 2.5px 5px rgba(184,44,44,0.22);
   }
-  .tap-btn .coin-one { width: 52px; height: 52px; font-size: 24px; }
-  .tap-btn:active { transform: scale(0.93); }
-  .tap-btn:disabled { opacity: 0.45; animation: none; cursor: default; }
-  .tap-label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .coin-one.pop { animation: coinPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .coin-one.gathering { transition: transform 0.42s ease-in, opacity 0.42s ease-in; }
+  .sparkle-layer { position: absolute; inset: 0; pointer-events: none; }
+  .spark { position: absolute; font-size: 17px; line-height: 1; animation: sparkUp 0.62s ease-out forwards; opacity: 0; }
 
-  .a-actions, .b-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .merge-btn, .go-next-btn {
+  .zone-tens.is-full {
+    border-color: #EFB32E;
+    background: linear-gradient(160deg, #F2F8FF 0%, #FFF8E1 55%, #F2F8FF 100%);
+    animation: goldPulse 1.8s ease-in-out infinite;
+  }
+  .zone-tens.is-full .coin-ten.g {
+    box-shadow: 0 0 0 2.5px #F2BF3A, 0 4px 0 #0E3F85, 0 6px 10px rgba(17,74,153,0.28),
+                inset 0 0 0 2px rgba(255,255,255,0.45), inset 0 0 0 4.5px #1C61C4;
+  }
+  .zone-tens.is-full .tray-count.blue { background: #FFF3CC; color: #8A5A00; border-color: #EFC35B; }
+
+  .a-controls { display: flex; align-items: stretch; justify-content: center; gap: 7px; flex-shrink: 0; min-width: 0; }
+  .add1-btn {
+    flex: 1 1 140px; min-width: 0; min-height: 52px; border: none; border-radius: 16px;
+    background: linear-gradient(180deg, #F05858 0%, #DE3B3B 100%);
+    color: #fff; font-family: inherit; font-size: clamp(15px, 4.2vw, 18px); font-weight: 700;
+    padding: 6px 10px; cursor: pointer; box-shadow: 0 4px 0 #9E2424, 0 6px 12px rgba(184,44,44,0.28);
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    touch-action: manipulation; animation: tapPulse 1.8s ease-in-out infinite; white-space: nowrap;
+  }
+  .add1-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9E2424; }
+  .add1-btn:disabled { animation: none; cursor: default; }
+  .add1-btn .add1-ic {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--red-deep);
+    display: inline-grid; place-items: center; font-size: 16px; font-weight: 700; flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #F2B4B4; line-height: 1;
+  }
+  .add1-btn.is-done {
+    background: linear-gradient(180deg, #F5BD3F 0%, #DE9A12 100%);
+    box-shadow: 0 4px 0 #A86A00, 0 6px 12px rgba(201,122,0,0.3); opacity: 1;
+  }
+  .add1-btn.is-done .add1-ic { color: #A86A00; box-shadow: inset 0 0 0 2px #F7D98B; font-size: 14px; }
+
+  .ctrl-btn {
+    flex: 0 0 auto; min-height: 52px; border-radius: 16px; padding: 6px 11px;
+    font-family: inherit; font-size: clamp(12.5px, 3.5vw, 15.5px); font-weight: 700; cursor: pointer;
+    border: 2px solid var(--border); background: var(--surface); color: #5A5147;
+    box-shadow: 0 3px 0 #E4DBD0; touch-action: manipulation; white-space: nowrap;
+  }
+  .ctrl-btn.blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue-deep); box-shadow: 0 3px 0 #B7CFEE; }
+  .ctrl-btn:active { transform: translateY(2px); box-shadow: none; }
+  .ctrl-btn:disabled { opacity: 0.42; cursor: default; }
+
+  .b-actions, .a-nav { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+  .go-next-btn {
     border: none; border-radius: 16px; min-height: 46px; padding: 10px 20px;
     font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
     background: var(--amber-deep); color: #fff; box-shadow: 0 3px 0 #8A3F06;
     touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap;
   }
-  .merge-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8A3F06; }
+  .go-next-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8A3F06; }
   .go-next-btn.show { animation: nextPulse 1.5s ease-in-out infinite; }
+  .a-nav .go-next-btn { min-height: 42px; padding: 7px 13px; font-size: clamp(12.5px, 3.5vw, 15px); border-radius: 14px; }
+  .outline-next-btn { background: var(--surface); color: var(--amber-deep); border: 2px solid var(--amber-line); box-shadow: 0 3px 0 #EBD3AE; }
+  .outline-next-btn:active { transform: translateY(2px); box-shadow: none; }
 
   /* ===== Step 1 · View B (십몇) ===== */
   .num-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; flex-shrink: 0; }
@@ -332,7 +415,7 @@
 
   .feedback {
     text-align: center; font-size: clamp(13.5px, 3.7vw, 15.5px); font-weight: 700;
-    min-height: 22px; color: var(--muted); line-height: 1.35;
+    min-height: 22px; color: var(--muted); line-height: 1.35; word-break: keep-all;
   }
   .feedback.ok { color: var(--mint); }
   .feedback.no { color: var(--wrong); }
@@ -370,6 +453,7 @@
     position: fixed; top: -20px; z-index: 1; font-size: 24px;
     pointer-events: none; animation: confettiFall 2.4s ease-in forwards;
   }
+  .confetti-piece.free { z-index: 900; }
 
   @keyframes coinPop { 0% { transform: scale(0.4); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
   @keyframes tenPop { 0% { transform: scale(0.3) rotate(-16deg); opacity: 0; } 65% { transform: scale(1.12) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
@@ -398,6 +482,22 @@
   @keyframes popBounce { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
   @keyframes trophyWiggle { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.08); } }
   @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 0.15; } }
+  @keyframes numBump { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  @keyframes goldPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(239, 179, 46, 0.22), 0 0 18px rgba(239, 179, 46, 0.32); }
+    50% { box-shadow: 0 0 0 6px rgba(239, 179, 46, 0.34), 0 0 30px rgba(239, 179, 46, 0.55); }
+  }
+
+  /* Tablet portrait & wide: two trays side by side */
+  @media (min-width: 700px) {
+    :root { --a-bcoin: clamp(38px, calc(10vw - 14px), 70px); --a-ocoin: clamp(32px, calc(8.4vw - 12px), 60px); }
+    .a-zones { flex-direction: row; align-items: stretch; gap: 10px; }
+    .zone { flex: 1 1 0; }
+    .live-num { font-size: clamp(40px, 5.4vw, 52px); }
+    .live-desc { font-size: clamp(14px, 2.1vw, 17px); }
+    .add1-btn { flex: 0 1 auto; padding: 6px 22px; }
+    .ctrl-btn { padding: 6px 16px; }
+  }
 
   /* Tablet / electronic board landscape */
   @media (min-width: 820px) and (orientation: landscape) {
@@ -408,10 +508,10 @@
     .num-chips { grid-template-columns: repeat(10, 1fr); max-width: 800px; margin: 0 auto; }
     .chip { min-height: 40px; font-size: 21px; }
     .rule-banner { padding: 6px 20px; }
-    .tray { max-width: 720px; width: 100%; margin: 0 auto; padding: 8px 14px 12px; }
-    .tray-body { min-height: 132px; }
-    .tap-zone { flex-direction: row; justify-content: center; align-items: center; gap: 14px; }
-    .tap-label { font-size: 15px; }
+    .live-banner { padding: 4px 18px; }
+    .a-zones { gap: 12px; }
+    .zone { padding: 6px 14px 10px; }
+    .a-nav .go-next-btn { min-height: 44px; padding: 8px 18px; }
     .model-card { padding: 12px 20px 14px; gap: 8px; }
     .model-row { gap: 12px; }
     .plus-sign { font-size: 30px; }
@@ -460,26 +560,45 @@
 
   <!-- STEP 1: 원리 익히기 (동전 묶음) -->
   <section class="panel active" id="panel-1">
-    <!-- View A: 1 동전 10개 → 10 묶음 -->
+    <!-- View A: 1 동전 → 10 묶음 → 100까지 연속 묶기 -->
     <div class="sub-view" id="p1ViewA">
-      <div class="rule-banner">1이 10개 모이면 → <b>10</b> 한 덩어리!</div>
-      <div class="tray">
-        <div class="tray-head">
-          <span class="tray-title">10 묶음 접시</span>
-          <span class="tray-count red" id="aCount">1 동전 <b>0</b>개</span>
+      <div class="rule-banner">1이 10개 모이면 → <b>10 묶음</b> 1개! 100까지 계속!</div>
+      <div class="live-banner" id="aLiveBanner">
+        <div class="live-num" id="aLiveNum"><span class="ln-ones">0</span></div>
+        <div class="live-desc" id="aLiveDesc"><span class="d-red">1 동전 0개</span> = 0</div>
+      </div>
+      <div class="a-zones">
+        <div class="zone zone-tens" id="aTensZone">
+          <div class="zone-head">
+            <span class="zone-title">10 묶음 접시</span>
+            <span class="tray-count blue" id="aTensCount">10 묶음 <b>0</b>개</span>
+          </div>
+          <div class="zone-body">
+            <div class="bundle-grid" id="aTensGrid" aria-label="10 묶음 접시"></div>
+            <div class="sparkle-layer" id="aTensSpark" aria-hidden="true"></div>
+          </div>
         </div>
-        <div class="tray-body" id="aTrayBody"></div>
+        <div class="zone zone-ones" id="aOnesZone">
+          <div class="zone-head">
+            <span class="zone-title">1 낱개 접시</span>
+            <span class="tray-count red" id="aOnesCount">1 동전 <b>0</b>개</span>
+          </div>
+          <div class="zone-body">
+            <div class="ones-grid2" id="aOnesGrid" aria-label="1 낱개 접시"></div>
+            <div class="sparkle-layer" id="aOnesSpark" aria-hidden="true"></div>
+          </div>
+        </div>
       </div>
-      <div class="tap-zone" id="aTapZone">
-        <button class="tap-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 올리기"><span class="coin-one">1</span></button>
-        <span class="tap-label">1 동전을 톡톡 눌러 모아 보세요!</span>
+      <div class="a-controls">
+        <button class="add1-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 추가"><span class="add1-ic">1</span><span class="add1-tx">+1 동전 추가</span></button>
+        <button class="ctrl-btn blue" id="aAdd10Btn" type="button" aria-label="10 묶음 1개 바로 추가">+10</button>
+        <button class="ctrl-btn" id="aResetBtn" type="button" aria-label="처음부터 다시 (0)">↺ 처음부터 (0)</button>
       </div>
-      <div class="a-actions">
-        <button class="mini-btn big" id="aAllBtn" type="button">한 번에 모으기</button>
-        <button class="merge-btn" id="aAgainBtn" type="button" hidden>↺ 다시 10 모으기</button>
-        <button class="go-next-btn" id="aNextBtn" type="button" hidden>십몇 만들어 보기 →</button>
+      <div class="a-nav">
+        <button class="go-next-btn outline-next-btn" id="aNextBtn" type="button">십몇 만들어 보기 →</button>
+        <button class="go-next-btn" id="aPracticeBtn" type="button">2. 만들기·가르기 →</button>
       </div>
-      <div class="feedback" id="aFeedback">1 동전을 하나씩 눌러 10개를 모아 보세요!</div>
+      <div class="feedback" id="aFeedback">빨강 1 동전을 눌러 모아 보세요! 10개가 모이면 파랑 10 묶음이 돼요.</div>
     </div>
 
     <!-- View B: 10 묶음 + 1 동전 = 십몇 -->
@@ -506,7 +625,7 @@
         <div class="b-caption" id="bCaption"></div>
       </div>
       <div class="b-actions">
-        <button class="mini-btn big" id="bBackBtn" type="button">↺ 다시 10 모으기</button>
+        <button class="mini-btn big" id="bBackBtn" type="button">↺ 처음부터 다시 모으기</button>
         <button class="go-next-btn show" id="bPracticeBtn" type="button">연습하러 가기 →</button>
       </div>
     </div>
@@ -727,91 +846,203 @@
   }
 
   // ============================================================
-  // Step 1 · View A : 1 동전 10개 → 10 묶음 변신
+  // Step 1 · View A : 1 동전 → 10 묶음 → 100까지 연속 묶기
   // ============================================================
-  var aCount = 0;
-  var aMerged = false;
-  var aMerging = false;
+  var aBundles = 0;      // 10 묶음 개수 (0 ~ 10)
+  var aOnes = 0;         // 1 낱개 개수 (0 ~ 9, 합치는 동안 잠깐 10)
+  var aMerging = false;  // 1 동전 10개 → 10 묶음 변신 중
   var aTimer = null;
-  var aSlots = [];
-  var aGrid = null;
+  var aStarGiven = false;
+  var aBundleSlots = [];
+  var aOneSlots = [];
 
   function aBuildSlots() {
-    var body = document.getElementById("aTrayBody");
-    body.innerHTML = "";
-    var grid = document.createElement("div");
-    grid.className = "tray-grid";
-    aSlots = [];
+    var tg = document.getElementById("aTensGrid");
+    var og = document.getElementById("aOnesGrid");
+    tg.innerHTML = "";
+    og.innerHTML = "";
+    aBundleSlots = [];
+    aOneSlots = [];
     for (var i = 0; i < 10; i++) {
-      var s = document.createElement("div");
-      s.className = "tray-slot";
-      grid.appendChild(s);
-      aSlots.push(s);
+      var bs = document.createElement("div");
+      bs.className = "b-slot";
+      tg.appendChild(bs);
+      aBundleSlots.push(bs);
+
+      var os = document.createElement("div");
+      os.className = "o-slot";
+      og.appendChild(os);
+      aOneSlots.push(os);
     }
-    body.appendChild(grid);
-    aGrid = grid;
   }
 
-  function aRenderAll() {
-    var body = document.getElementById("aTrayBody");
-    var head = document.getElementById("aCount");
-    var tapZone = document.getElementById("aTapZone");
-    var allBtn = document.getElementById("aAllBtn");
-    var againBtn = document.getElementById("aAgainBtn");
-    var nextBtn = document.getElementById("aNextBtn");
-    var fb = document.getElementById("aFeedback");
+  function aMakeTenCoin(pop) {
+    var c = document.createElement("span");
+    c.className = "coin-ten g" + (pop ? " pop" : "");
+    c.setAttribute("aria-hidden", "true");
+    c.innerHTML = '<span class="coin-ten-num">10</span><span class="coin-ten-sub">묶음</span>';
+    return c;
+  }
 
-    if (aMerged) {
-      body.innerHTML = '<div class="tray-merged"><div class="coin-ten pop"><span class="coin-ten-num">10</span><span class="coin-ten-sub">묶음</span></div><span class="coin-label blue">10 묶음</span></div>';
-      head.className = "tray-count blue";
-      head.innerHTML = "10 묶음 <b>1</b>개";
-      tapZone.hidden = true;
-      allBtn.hidden = true;
-      againBtn.hidden = false;
-      nextBtn.hidden = false;
-      fb.textContent = "낱개 1 동전 10개가 큰 10 묶음 동전 1개가 됐어요! 10과 1은 크기도 역할도 달라요.";
-      fb.className = "feedback ok";
-      aSlots = []; aGrid = null;
-      return;
-    }
+  function aMakeOneCoin(pop) {
+    var c = document.createElement("span");
+    c.className = "coin-one" + (pop ? " pop" : "");
+    c.setAttribute("aria-hidden", "true");
+    c.textContent = "1";
+    return c;
+  }
 
-    if (!aGrid) aBuildSlots();
+  function aRenderTens(popIndex) {
     for (var i = 0; i < 10; i++) {
-      var s = aSlots[i];
-      if (i < aCount) {
-        s.classList.add("filled");
-        if (!s.firstChild) {
-          var c = document.createElement("span");
-          c.className = "coin-one" + (i === aCount - 1 ? " pop" : "");
-          c.textContent = "1";
-          s.appendChild(c);
+      var slot = aBundleSlots[i];
+      if (i < aBundles) {
+        if (!slot.firstChild) {
+          slot.appendChild(aMakeTenCoin(i === popIndex));
+          slot.classList.add("filled");
         }
-      } else {
-        s.classList.remove("filled");
-        if (s.firstChild) s.innerHTML = "";
+      } else if (slot.firstChild) {
+        slot.innerHTML = "";
+        slot.classList.remove("filled");
       }
     }
-    head.className = "tray-count red";
-    head.innerHTML = "1 동전 <b>" + aCount + "</b>개";
-    tapZone.hidden = false;
-    allBtn.hidden = false;
-    allBtn.disabled = aMerging || aCount >= 10;
-    againBtn.hidden = true;
-    nextBtn.hidden = true;
-    if (!aMerging) {
-      fb.textContent = aCount === 0
-        ? "1 동전을 하나씩 눌러 10개를 모아 보세요!"
-        : "잘하고 있어요! " + (10 - aCount) + "개 더 모으면 10 묶음이 돼요!";
-      fb.className = "feedback";
+    document.getElementById("aTensCount").innerHTML = "10 묶음 <b>" + aBundles + "</b>개";
+    document.getElementById("aTensZone").classList.toggle("is-full", aBundles === 10);
+  }
+
+  function aRenderOnes(popIndex) {
+    for (var i = 0; i < 10; i++) {
+      var slot = aOneSlots[i];
+      if (i < aOnes) {
+        if (!slot.firstChild) {
+          slot.appendChild(aMakeOneCoin(i === popIndex));
+          slot.classList.add("filled");
+        }
+      } else if (slot.firstChild) {
+        slot.innerHTML = "";
+        slot.classList.remove("filled");
+      }
+    }
+    document.getElementById("aOnesCount").innerHTML = "1 동전 <b>" + aOnes + "</b>개";
+  }
+
+  function aIsFull() { return aBundles === 10 && aOnes === 0; }
+
+  function aUpdateLive(bump) {
+    var b = aBundles, o = aOnes, n = b * 10 + o;
+    var numEl = document.getElementById("aLiveNum");
+    var descEl = document.getElementById("aLiveDesc");
+    var banner = document.getElementById("aLiveBanner");
+    var full = (b === 10 && o === 0);
+    var numHTML;
+    if (full) numHTML = '<span class="ln-hund">1</span><span class="ln-tens">0</span><span class="ln-tens">0</span>';
+    else if (b > 0) numHTML = '<span class="ln-tens">' + b + '</span><span class="ln-ones">' + o + '</span>';
+    else numHTML = '<span class="ln-ones">' + o + '</span>';
+    numEl.innerHTML = numHTML;
+    numEl.classList.toggle("is-100", full);
+    banner.classList.toggle("is-100", full);
+    descEl.classList.toggle("is-100", full);
+    if (bump) {
+      numEl.classList.remove("bump");
+      void numEl.offsetWidth;
+      numEl.classList.add("bump");
+    }
+    var d;
+    if (full) {
+      d = '<span class="d-cheer">🎉 100 완성!</span> <span class="d-blue">10 묶음 10개 = 100!</span>';
+    } else if (b > 0 && o > 0) {
+      d = '<span class="d-blue">10 묶음 ' + b + '개</span> + <span class="d-red">1 동전 ' + o + '개</span> = ' + n;
+    } else if (b > 0) {
+      d = '<span class="d-blue">10 묶음 ' + b + '개</span> = ' + n;
+    } else {
+      d = '<span class="d-red">1 동전 ' + o + '개</span> = ' + n;
+    }
+    descEl.innerHTML = d;
+  }
+
+  function aSetFb(text, cls) {
+    var fb = document.getElementById("aFeedback");
+    fb.textContent = text;
+    fb.className = "feedback" + (cls ? " " + cls : "");
+  }
+
+  function aUpdateControls() {
+    var tapBtn = document.getElementById("aTapCoin");
+    var add10Btn = document.getElementById("aAdd10Btn");
+    var done = aIsFull();
+    var wasDone = tapBtn.classList.contains("is-done");
+    if (done && !wasDone) {
+      tapBtn.disabled = true;
+      tapBtn.classList.add("is-done");
+      tapBtn.innerHTML = '<span class="add1-ic">🎉</span><span class="add1-tx">완료!</span>';
+      tapBtn.setAttribute("aria-label", "100 완성! 완료");
+    } else if (!done && wasDone) {
+      tapBtn.disabled = false;
+      tapBtn.classList.remove("is-done");
+      tapBtn.innerHTML = '<span class="add1-ic">1</span><span class="add1-tx">+1 동전 추가</span>';
+      tapBtn.setAttribute("aria-label", "1 동전 1개 추가");
+    }
+    add10Btn.disabled = done || aBundles >= 10 || (aBundles === 9 && aOnes > 0);
+  }
+
+  function aLaunchConfetti() {
+    var emojis = ["🎉", "✨", "⭐", "🎊", "🏅", "💙", "❤️", "💯"];
+    for (var k = 0; k < 26; k++) {
+      var el = document.createElement("span");
+      el.className = "confetti-piece free";
+      el.textContent = emojis[k % emojis.length];
+      el.style.left = (4 + Math.random() * 92) + "vw";
+      el.style.animationDelay = (Math.random() * 0.5) + "s";
+      el.style.animationDuration = (1.9 + Math.random() * 1.0) + "s";
+      document.body.appendChild(el);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3400);
+      })(el);
     }
   }
 
-  function aStartMerge() {
-    if (aMerging || aMerged) return;
+  function aSparkBurst(layer, count, maxDist) {
+    layer.innerHTML = "";
+    for (var k = 0; k < count; k++) {
+      var sp = document.createElement("span");
+      sp.className = "spark";
+      sp.textContent = (k % 3 === 0) ? "⭐" : "✨";
+      var ang = (k / count) * Math.PI * 2;
+      var dist = maxDist * (0.7 + (k % 3) * 0.15);
+      sp.style.left = (layer.clientWidth / 2) + "px";
+      sp.style.top = (layer.clientHeight / 2) + "px";
+      sp.style.setProperty("--sx", (Math.cos(ang) * dist).toFixed(0) + "px");
+      sp.style.setProperty("--sy", (Math.sin(ang) * dist).toFixed(0) + "px");
+      sp.style.animationDelay = (0.16 + (k % 4) * 0.03) + "s";
+      layer.appendChild(sp);
+    }
+  }
+
+  function aCelebrate100() {
+    play("fanfare");
+    aLaunchConfetti();
+    var tlayer = document.getElementById("aTensSpark");
+    aSparkBurst(tlayer, 12, 78);
+    setTimeout(function () { if (tlayer) tlayer.innerHTML = ""; }, 1300);
+    if (!aStarGiven) {
+      aStarGiven = true;
+      addStar(1);
+      aSetFb("🎉 100 완성! 10 묶음 10개 = 100! 정말 대단해요! 보너스 별 +1 ⭐", "ok");
+    } else {
+      aSetFb("🎉 100 완성! 10 묶음 10개 = 100!", "ok");
+    }
+  }
+
+  function aOnesToBundle() {
     aMerging = true;
-    var body = document.getElementById("aTrayBody");
-    var coins = body.querySelectorAll(".tray-slot .coin-one");
-    var br = body.getBoundingClientRect();
+    play("tap");
+    aOnes = 10;
+    aRenderOnes(9);
+    aUpdateControls();
+    aSetFb("반짝반짝… 빨강 1 동전 10개가 파랑 10 묶음 1개로 변신!", "ok");
+
+    var grid = document.getElementById("aOnesGrid");
+    var coins = grid.querySelectorAll(".o-slot .coin-one");
+    var br = grid.getBoundingClientRect();
     var cx = br.left + br.width / 2;
     var cy = br.top + br.height / 2;
     for (var i = 0; i < coins.length; i++) {
@@ -819,67 +1050,90 @@
       var r = c.getBoundingClientRect();
       var dx = cx - (r.left + r.width / 2);
       var dy = cy - (r.top + r.height / 2);
-      c.style.transitionDelay = (14 * i) + "ms";
+      c.style.transitionDelay = (12 * i) + "ms";
       c.classList.add("gathering");
-      c.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(0.3) rotate(" + ((i % 2) ? 100 : -100) + "deg)";
+      c.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(0.28) rotate(" + ((i % 2) ? 100 : -100) + "deg)";
       c.style.opacity = "0";
     }
-    var layer = document.createElement("div");
-    layer.className = "sparkle-layer";
-    body.appendChild(layer);
-    for (var k = 0; k < 12; k++) {
-      var sp = document.createElement("span");
-      sp.className = "spark";
-      sp.textContent = (k % 3 === 0) ? "⭐" : "✨";
-      var ang = (k / 12) * Math.PI * 2;
-      var dist = 34 + (k % 3) * 16;
-      sp.style.left = (body.clientWidth / 2) + "px";
-      sp.style.top = (body.clientHeight / 2) + "px";
-      sp.style.setProperty("--sx", (Math.cos(ang) * dist).toFixed(0) + "px");
-      sp.style.setProperty("--sy", (Math.sin(ang) * dist).toFixed(0) + "px");
-      sp.style.animationDelay = (0.25 + (k % 4) * 0.03) + "s";
-      layer.appendChild(sp);
-    }
-    document.getElementById("aFeedback").textContent = "반짝반짝… 1 동전 10개가 모이고 있어요!";
-    document.getElementById("aFeedback").className = "feedback ok";
+    var layer = document.getElementById("aOnesSpark");
+    aSparkBurst(layer, 10, 40);
+
     aTimer = setTimeout(function () {
       aTimer = null;
       aMerging = false;
-      aMerged = true;
-      play("good");
-      aRenderAll();
-    }, 620);
+      aOnes = 0;
+      aBundles++;
+      layer.innerHTML = "";
+      aRenderOnes(-1);
+      aRenderTens(aBundles - 1);
+      aUpdateLive(true);
+      aUpdateControls();
+      if (aBundles === 10) {
+        aCelebrate100();
+      } else {
+        play("good");
+        aSetFb("1 동전 10개가 파랑 10 묶음이 됐어요! 10 묶음 " + aBundles + "개! 이어서 또 모아 보세요!", "ok");
+      }
+    }, 430);
   }
 
   function aTap() {
-    if (aMerging || aMerged || aCount >= 10) return;
-    aCount++;
+    if (aMerging || aIsFull()) return;
+    if (aOnes >= 9) { aOnesToBundle(); return; }
     play("tap");
-    aRenderAll();
-    if (aCount >= 10) aStartMerge();
+    aOnes++;
+    aRenderOnes(aOnes - 1);
+    aUpdateLive(true);
+    aUpdateControls();
+    if (aBundles === 0) {
+      aSetFb("1 동전 " + aOnes + "개! " + (10 - aOnes) + "개 더 모으면 파랑 10 묶음 1개가 돼요!", "");
+    } else {
+      aSetFb("10 묶음 " + aBundles + "개 + 1 동전 " + aOnes + "개! " + (10 - aOnes) + "개 더 모으면 10 묶음이 하나 더!", "");
+    }
+  }
+
+  function aAdd10() {
+    if (aMerging || aIsFull()) return;
+    if (aBundles >= 10) return;
+    if (aBundles === 9 && aOnes > 0) return;
+    aBundles++;
+    aRenderTens(aBundles - 1);
+    aUpdateLive(true);
+    aUpdateControls();
+    if (aBundles === 10) {
+      aCelebrate100();
+    } else {
+      play("good");
+      aSetFb("파랑 10 묶음 1개를 바로 놓았어요! 10 묶음 " + aBundles + "개" + (aOnes > 0 ? " + 1 동전 " + aOnes + "개!" : "!"), "ok");
+    }
   }
 
   function aReset() {
     if (aTimer) { clearTimeout(aTimer); aTimer = null; }
-    aCount = 0;
-    aMerged = false;
     aMerging = false;
-    aSlots = [];
-    aGrid = null;
-    aRenderAll();
+    aBundles = 0;
+    aOnes = 0;
+    document.getElementById("aOnesSpark").innerHTML = "";
+    document.getElementById("aTensSpark").innerHTML = "";
+    aRenderTens(-1);
+    aRenderOnes(-1);
+    aUpdateLive(false);
+    aUpdateControls();
+    aSetFb("빨강 1 동전을 눌러 모아 보세요! 10개가 모이면 파랑 10 묶음이 돼요.", "");
+  }
+
+  function aInit() {
+    aBuildSlots();
+    aRenderTens(-1);
+    aRenderOnes(-1);
+    aUpdateLive(false);
+    aUpdateControls();
+    aSetFb("빨강 1 동전을 눌러 모아 보세요! 10개가 모이면 파랑 10 묶음이 돼요.", "");
   }
 
   document.getElementById("aTapCoin").addEventListener("click", aTap);
-  document.getElementById("aAllBtn").addEventListener("click", function () {
-    if (aMerging || aMerged || aCount >= 10) return;
-    aCount = 10;
-    play("tap");
-    aRenderAll();
-    setTimeout(function () {
-      if (!aMerged && !aMerging) aStartMerge();
-    }, 240);
-  });
-  document.getElementById("aAgainBtn").addEventListener("click", function () {
+  document.getElementById("aAdd10Btn").addEventListener("click", aAdd10);
+  document.getElementById("aResetBtn").addEventListener("click", function () {
     play("tap");
     aReset();
   });
@@ -1274,6 +1528,9 @@
   document.getElementById("bPracticeBtn").addEventListener("click", function () {
     switchTab(2);
   });
+  document.getElementById("aPracticeBtn").addEventListener("click", function () {
+    switchTab(2);
+  });
 
   // ============================================================
   // Celebration modal
@@ -1336,7 +1593,7 @@
   });
 
   // ===== Init step 1 =====
-  aRenderAll();
+  aInit();
   bRender();
 </script>
 </body>
