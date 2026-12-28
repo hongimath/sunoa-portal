@@ -1082,7 +1082,7 @@
     var row = document.getElementById(pfx + "Row");
     var slotL = document.getElementById(pfx + "SlotL");
     var slotR = document.getElementById(pfx + "SlotR");
-    var baseEl = row.querySelector(".q-base");
+    var baseEl = row.querySelector(".q-box.base");
     if (!slotL || !slotR || !baseEl) return;
     var sr = svg.getBoundingClientRect();
     if (!sr.width) return;
