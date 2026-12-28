@@ -531,7 +531,7 @@
     </div>
     <div class="eq-banner plus" id="t2Banner">
       <div class="eq-main" id="t2Eq"><span>8</span><span class="eq-op">+</span><span>2</span><span class="eq-op">=</span><span class="eq-res">?</span></div>
-      <div class="eq-sub" id="t2Sub">8에서 오른쪽으로 2칸 가면?</div>
+      <div class="eq-sub" id="t2Sub">8에서 큰 수 방향으로 2칸 가면?</div>
     </div>
     <div class="line-card" id="t2CardLine">
       <div class="line-viewport" id="t2Viewport">
@@ -1105,7 +1105,7 @@
     return picks;
   }
   function t2Sign(p) { return p.op === "plus" ? "+" : "−"; }
-  function t2SideWord(p) { return p.op === "plus" ? "오른쪽" : "왼쪽"; }
+  function t2SideWord(p) { return p.op === "plus" ? "큰 수 방향" : "작은 수 방향"; }
   function t2SetBanner(p, solved) {
     var banner = document.getElementById("t2Banner");
     var sub = document.getElementById("t2Sub");
@@ -1406,7 +1406,7 @@
     line1.clearArcs();
     line1.faceRight();
     line1.setPos(p.base, true);
-    setFb("t1Feedback", "토끼가 " + (dir < 0 ? "왼쪽" : "오른쪽") + "으로 " + p.k + "칸 깡총깡총!", "");
+    setFb("t1Feedback", "토끼가 " + (dir < 0 ? "작은 수 방향" : "큰 수 방향") + "으로 " + p.k + "칸 깡총깡총!", "");
     line1.hop(dir * p.k, { arc: true, startDelay: 120 }, function () {
       t1Busy = false;
       var correct = side === "small" ? p.small : p.big;
