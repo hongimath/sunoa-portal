@@ -401,6 +401,7 @@
 
   /* Tablet / electronic board landscape */
   @media (min-width: 820px) and (orientation: landscape) {
+    :root { --one-size: clamp(48px, 5.4vw, 62px); --ten-size: clamp(104px, 11.5vw, 136px); }
     .app { padding-top: 8px; gap: 10px; max-width: 900px; }
     .tabs { width: 100%; max-width: 720px; margin: 0 auto; }
     .sub-view { gap: 9px; }
@@ -409,7 +410,7 @@
     .rule-banner { padding: 6px 20px; }
     .tray { max-width: 720px; width: 100%; margin: 0 auto; padding: 8px 14px 12px; }
     .tray-body { min-height: 132px; }
-    .tap-zone { flex-direction: row; gap: 14px; }
+    .tap-zone { flex-direction: row; justify-content: center; align-items: center; gap: 14px; }
     .tap-label { font-size: 15px; }
     .model-card { padding: 12px 20px 14px; gap: 8px; }
     .model-row { gap: 12px; }
