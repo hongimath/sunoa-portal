@@ -206,7 +206,7 @@
   .arc-text { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; animation: arcIn 0.22s ease both; }
   .arc-dot { transform-box: fill-box; transform-origin: center; animation: dotPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
-  /* ===== Tab 2 op badge (v10: 식 맞히기 — 덧셈 파랑 / 뺄셈 코랄) ===== */
+  /* ===== 식 맞히기 op badge (v10: 덧셈 파랑 / 뺄셈 코랄; v15: tab 3) ===== */
   .kbadge.op-plus { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue-deep); }
   .kbadge.op-minus { background: var(--coral-soft); border-color: var(--coral-line); color: var(--coral-deep); }
 
@@ -480,8 +480,8 @@
 
   <nav class="tabs" aria-label="학습 단계">
     <button class="tab active" data-step="1" type="button">1. 익히기</button>
-    <button class="tab" data-step="2" type="button">2. 식 맞히기</button>
-    <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
+    <button class="tab" data-step="2" type="button">2. 큰 수·작은 수</button>
+    <button class="tab" data-step="3" type="button">3. 식 맞히기</button>
   </nav>
 
   <!-- STEP 1: 익히기 (ㅁ칸을 톡 누르면 토끼가 뛰어가며 수를 알려줌) -->
@@ -521,8 +521,38 @@
     <div class="feedback" id="t1Feedback"></div>
   </section>
 
-  <!-- STEP 2: 식 맞히기 (1 ~ 15, ±1·±2·±3 덧셈·뺄셈 10문제) -->
+  <!-- STEP 2 (v15): 큰 수·작은 수 — 예전 3번 탭이 2번으로 이동 -->
   <section class="panel" id="panel-2">
+    <div class="chip-row">
+      <span class="kbadge" id="t3KBadge">±1</span>
+      <span class="chip-spacer"></span>
+      <button class="mini-btn" id="t3ResetBtn" type="button" aria-label="큰 수·작은 수 다시 시작">↺ 다시</button>
+      <span class="progress-chip" id="t3Progress">1 / 10</span>
+    </div>
+    <div class="line-card compact" id="t3CardLine">
+      <div class="line-viewport" id="t3Viewport">
+        <div class="line-track" id="t3Track">
+          <svg class="arc-layer" id="t3Arcs" aria-hidden="true"></svg>
+          <div class="rabbit" id="t3Rabbit" aria-hidden="true">
+            <div class="rabbit-hop" id="t3RabbitHop">
+              <div class="rabbit-face" id="t3RabbitFace"></div>
+            </div>
+          </div>
+        </div>
+        <div class="line-fade left"></div>
+        <div class="line-fade right"></div>
+      </div>
+    </div>
+    <div class="qcard" id="t3Card">
+      <svg class="q-arrows" id="t3Arrows" aria-hidden="true"></svg>
+      <div class="q-row" id="t3Row" aria-label="큰 수·작은 수 문제"></div>
+    </div>
+    <div class="options" id="t3Options" role="group" aria-label="답 고르기"></div>
+    <div class="feedback" id="t3Feedback"></div>
+  </section>
+
+  <!-- STEP 3 (v15): 식 맞히기 — 예전 2번 탭이 3번으로 이동 (1 ~ 15, ±1·±2·±3 덧셈·뺄셈 10문제) -->
+  <section class="panel" id="panel-3">
     <div class="chip-row">
       <span class="kbadge op-plus" id="t2OpBadge">+2</span>
       <span class="chip-spacer"></span>
@@ -551,36 +581,6 @@
     <div class="feedback" id="t2Feedback">수직선을 보며 답을 골라 보세요!</div>
   </section>
 
-  <!-- STEP 3: 도전! 10문제 -->
-  <section class="panel" id="panel-3">
-    <div class="chip-row">
-      <span class="kbadge" id="t3KBadge">±1</span>
-      <span class="chip-spacer"></span>
-      <button class="mini-btn" id="t3ResetBtn" type="button" aria-label="도전 다시 시작">↺ 다시</button>
-      <span class="progress-chip" id="t3Progress">1 / 10</span>
-    </div>
-    <div class="line-card compact" id="t3CardLine">
-      <div class="line-viewport" id="t3Viewport">
-        <div class="line-track" id="t3Track">
-          <svg class="arc-layer" id="t3Arcs" aria-hidden="true"></svg>
-          <div class="rabbit" id="t3Rabbit" aria-hidden="true">
-            <div class="rabbit-hop" id="t3RabbitHop">
-              <div class="rabbit-face" id="t3RabbitFace"></div>
-            </div>
-          </div>
-        </div>
-        <div class="line-fade left"></div>
-        <div class="line-fade right"></div>
-      </div>
-    </div>
-    <div class="qcard" id="t3Card">
-      <svg class="q-arrows" id="t3Arrows" aria-hidden="true"></svg>
-      <div class="q-row" id="t3Row" aria-label="도전 문제"></div>
-    </div>
-    <div class="options" id="t3Options" role="group" aria-label="답 고르기"></div>
-    <div class="feedback" id="t3Feedback"></div>
-  </section>
-
   <!-- v9: 하단 중앙 은은한 로고 워터마크 -->
   <footer class="sunoa-wm" aria-label="수와 노는 아이">
     <img src="../logo.png?v=9" alt="수와 노는 아이" draggable="false" />
@@ -596,7 +596,7 @@
     <p class="celeb-sub" id="celebSub">큰 수·작은 수 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐</p>
     <div class="celeb-btns">
       <button class="btn" style="background:#F3EFE8;color:#4E453C;" id="celebCloseBtn" type="button">닫기</button>
-      <button class="btn btn-amber" id="celebRetryBtn" type="button">다시 도전하기 ↻</button>
+      <button class="btn btn-amber" id="celebRetryBtn" type="button">다시 풀기 ↻</button>
     </div>
   </div>
 </div>
@@ -1056,7 +1056,7 @@
   }
 
   // ============================================================
-  // STEP 2 — 식 맞히기 (1 ~ 15, ±1·±2·±3 덧셈·뺄셈 10문제, v10)
+  // STEP 3 — 식 맞히기 (1 ~ 15, ±1·±2·±3 덧셈·뺄셈 10문제, v10; v15: tab 2 → tab 3)
   // ============================================================
   var line2 = createLine("t2", { clickable: false });
   var t2EqEl = document.getElementById("t2Eq");
@@ -1496,7 +1496,7 @@
   });
 
   // ============================================================
-  // STEP 3 — 도전! 10문제
+  // STEP 2 — 큰 수·작은 수 (○보다 k 큰/작은 수 10문제; v15: tab 3 → tab 2)
   // ============================================================
   var line3 = createLine("t3", { clickable: false });
   var t3Problems = [];
@@ -1641,9 +1641,10 @@
     for (i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", Number(tabs[i].dataset.step) === step);
     for (i = 0; i < panels.length; i++) panels[i].classList.toggle("active", panels[i].id === "panel-" + step);
     t1Leave(); t2Leave(); t3Leave();
+    // v15: tab 2 = 큰 수·작은 수 (line3 / t3), tab 3 = 식 맞히기 (line2 / t2)
     if (step === 1) t1Enter();
-    else if (step === 2) t2Enter();
-    else t3Enter();
+    else if (step === 2) t3Enter();
+    else t2Enter();
   }
   (function () {
     var tabs = document.querySelectorAll(".tab");
@@ -1689,13 +1690,13 @@
       celebRibbon.textContent = "🎉 10 / 10 모두 완성!";
       celebTitle.textContent = "정말 최고예요!";
       celebSub.innerHTML = "큰 수·작은 수 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐";
-      celebRetryBtn.textContent = "다시 도전하기 ↻";
+      celebRetryBtn.textContent = "다시 풀기 ↻";
       addStar(5);
     } else if (ctx === "t2") {
       celebRibbon.textContent = "🎉 10 / 10 모두 완성!";
       celebTitle.textContent = "정말 최고예요!";
       celebSub.innerHTML = "식 맞히기 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐";
-      celebRetryBtn.textContent = "다시 도전하기 ↻";
+      celebRetryBtn.textContent = "다시 풀기 ↻";
       addStar(5);
     }
     play("fanfare");
@@ -1730,10 +1731,12 @@
         line1.measure();
         if (t1Problems.length) layoutQArrows("t1", t1Problems[t1Idx].k);
       } else if (curStep === 2) {
-        line2.measure();
-      } else {
+        // v15: tab 2 = 큰 수·작은 수
         line3.measure();
         if (t3Problems.length) layoutQArrows("t3", t3Problems[t3Idx].k);
+      } else {
+        // v15: tab 3 = 식 맞히기
+        line2.measure();
       }
     }, 120);
   });
