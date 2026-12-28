@@ -237,8 +237,11 @@
                 inset 0 0 0 2px rgba(255,255,255,0.45), inset 0 0 0 4.5px #1C61C4;
   }
   .zone-tens.is-full .tray-count.blue { background: #FFF3CC; color: #8A5A00; border-color: #EFC35B; }
+  .zone-ones.pop { animation: zonePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
   .a-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; flex-shrink: 0; min-width: 0; }
+  .ctrl-col { display: flex; align-items: stretch; gap: 5px; min-width: 0; }
+  .ctrl-col .add-btn { flex: 1 1 0; }
   .add-btn {
     min-width: 0; min-height: 54px; border: none; border-radius: 16px;
     color: #fff; font-family: inherit; font-size: clamp(13.5px, 3.9vw, 18px); font-weight: 700;
@@ -251,6 +254,19 @@
     display: inline-grid; place-items: center; font-size: 15px; font-weight: 700; flex-shrink: 0; line-height: 1;
   }
   .add-btn .add-tx { min-width: 0; }
+  .add-btn .tx-l { display: none; }
+  .sub-btn {
+    flex: 0 0 auto; min-width: 70px; min-height: 54px; border-radius: 16px; padding: 6px 8px;
+    font-family: inherit; font-size: clamp(15px, 4.3vw, 19px); font-weight: 700; line-height: 1;
+    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .sub10-btn { background: var(--blue-soft); border: 2px solid var(--blue-line); color: var(--blue-deep); box-shadow: 0 4px 0 #B7CFEE; }
+  .sub1-btn { background: var(--red-soft); border: 2px solid var(--red-line); color: var(--red-deep); box-shadow: 0 4px 0 #E8B4B4; }
+  .sub10-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #B7CFEE; }
+  .sub1-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #E8B4B4; }
+  .sub-btn:disabled { opacity: 0.42; cursor: default; box-shadow: none; }
+  .sub-btn:disabled:active { transform: none; }
   .add10-btn {
     background: linear-gradient(180deg, #3F8FF0 0%, #1E6FD9 100%);
     box-shadow: 0 4px 0 #1554A8, 0 6px 12px rgba(21,84,168,0.30);
@@ -503,6 +519,7 @@
   @keyframes trophyWiggle { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.08); } }
   @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 0.15; } }
   @keyframes numBump { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  @keyframes zonePop { 0% { transform: scale(1); } 45% { transform: scale(1.025); } 100% { transform: scale(1); } }
   @keyframes goldPulse {
     0%, 100% { box-shadow: 0 0 0 4px rgba(239, 179, 46, 0.22), 0 0 18px rgba(239, 179, 46, 0.32); }
     50% { box-shadow: 0 0 0 6px rgba(239, 179, 46, 0.34), 0 0 30px rgba(239, 179, 46, 0.55); }
@@ -516,9 +533,13 @@
     .live-num { font-size: clamp(40px, 5.4vw, 52px); }
     .live-desc { font-size: clamp(14px, 2.1vw, 17px); }
     .a-controls { gap: 10px; }
-    .add-btn { width: min(100%, 360px); justify-self: center; min-height: 60px; padding: 8px 22px; gap: 8px; font-size: clamp(17px, 2.4vw, 20px); }
+    .ctrl-col { gap: 8px; }
+    .add-btn { min-height: 60px; padding: 8px 10px; gap: 8px; font-size: clamp(16px, 2.3vw, 19px); }
     .add-btn .add-ic { width: 32px; height: 32px; font-size: 17px; }
     .add10-btn .add-ic { font-size: 16px; }
+    .add-btn .tx-s { display: none; }
+    .add-btn .tx-l { display: inline; }
+    .sub-btn { min-width: 80px; min-height: 60px; font-size: clamp(17px, 2.3vw, 19px); }
     .a-nav { gap: 10px; }
     .a-nav .ctrl-btn, .a-nav .go-next-btn { min-height: 50px; padding: 7px 18px; font-size: clamp(13.5px, 2vw, 16px); }
     .ctrl-btn { padding: 6px 16px; }
@@ -617,8 +638,14 @@
         </div>
       </div>
       <div class="a-controls">
-        <button class="add-btn add10-btn" id="aAdd10Btn" type="button" aria-label="10 묶음 1개 바로 추가"><span class="add-ic">10</span><span class="add-tx">+10 동전 추가</span></button>
-        <button class="add-btn add1-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 추가"><span class="add-ic">1</span><span class="add-tx">+1 동전 추가</span></button>
+        <div class="ctrl-col ctrl-tens">
+          <button class="add-btn add10-btn" id="aAdd10Btn" type="button" aria-label="10 묶음 1개 추가"><span class="add-ic">10</span><span class="add-tx"><span class="tx-s">+10</span><span class="tx-l">+10 추가</span></span></button>
+          <button class="sub-btn sub10-btn" id="aSub10Btn" type="button" aria-label="10 묶음 1개 빼기">-10</button>
+        </div>
+        <div class="ctrl-col ctrl-ones">
+          <button class="add-btn add1-btn" id="aTapCoin" type="button" aria-label="1 동전 1개 추가"><span class="add-ic">1</span><span class="add-tx"><span class="tx-s">+1</span><span class="tx-l">+1 추가</span></span></button>
+          <button class="sub-btn sub1-btn" id="aSub1Btn" type="button" aria-label="1 동전 1개 빼기">-1</button>
+        </div>
       </div>
       <div class="a-nav">
         <button class="ctrl-btn" id="aResetBtn" type="button" aria-label="처음부터 다시 (0)">↺ 처음부터 (0)</button>
@@ -940,12 +967,12 @@
     document.getElementById("aTensZone").classList.toggle("is-full", aBundles === 10);
   }
 
-  function aRenderOnes(popIndex) {
+  function aRenderOnes(popIndex, popAll) {
     for (var i = 0; i < 10; i++) {
       var slot = aOneSlots[i];
       if (i < aOnes) {
         if (!slot.firstChild) {
-          slot.appendChild(aMakeOneCoin(i === popIndex));
+          slot.appendChild(aMakeOneCoin(popAll || i === popIndex));
           slot.classList.add("filled");
         }
       } else if (slot.firstChild) {
@@ -999,6 +1026,8 @@
   function aUpdateControls() {
     var tapBtn = document.getElementById("aTapCoin");
     var add10Btn = document.getElementById("aAdd10Btn");
+    var sub10Btn = document.getElementById("aSub10Btn");
+    var sub1Btn = document.getElementById("aSub1Btn");
     var done = aIsFull();
     var wasDone = tapBtn.classList.contains("is-done");
     if (done && !wasDone) {
@@ -1009,10 +1038,12 @@
     } else if (!done && wasDone) {
       tapBtn.disabled = false;
       tapBtn.classList.remove("is-done");
-      tapBtn.innerHTML = '<span class="add-ic">1</span><span class="add-tx">+1 동전 추가</span>';
+      tapBtn.innerHTML = '<span class="add-ic">1</span><span class="add-tx"><span class="tx-s">+1</span><span class="tx-l">+1 추가</span></span>';
       tapBtn.setAttribute("aria-label", "1 동전 1개 추가");
     }
     add10Btn.disabled = done || aBundles >= 10 || (aBundles === 9 && aOnes > 0);
+    sub10Btn.disabled = aMerging || aBundles < 1;
+    sub1Btn.disabled = aMerging || (aBundles <= 0 && aOnes <= 0);
   }
 
   function aLaunchConfetti() {
@@ -1139,8 +1170,51 @@
     }
   }
 
+  function aPopOnesZone() {
+    var z = document.getElementById("aOnesZone");
+    z.classList.remove("pop");
+    void z.offsetWidth;
+    z.classList.add("pop");
+  }
+
+  // -10 : 10 묶음 1개 빼기
+  function aSub10() {
+    if (aMerging) return;
+    if (aBundles < 1) return;
+    play("tap");
+    aBundles -= 1;
+    aRenderTens(-1);
+    aUpdateLive(true);
+    aUpdateControls();
+    aSetFb("10 묶음 1개를 뺐어요!", "");
+  }
+
+  // -1 : 1 동전 1개 빼기 (낱개 0개면 10 묶음 1개를 낱개 10개로 풀어 받아내림!)
+  function aSub1() {
+    if (aMerging) return;
+    if (aBundles <= 0 && aOnes <= 0) return;
+    play("tap");
+    if (aOnes > 0) {
+      aOnes -= 1;
+      aRenderOnes(-1);
+      aUpdateLive(true);
+      aUpdateControls();
+      aSetFb("1 동전 1개를 뺐어요!", "");
+      return;
+    }
+    aBundles -= 1;
+    aOnes = 9;
+    aRenderTens(-1);
+    aRenderOnes(-1, true);
+    aPopOnesZone();
+    aUpdateLive(true);
+    aUpdateControls();
+    aSetFb("10 묶음 1개를 낱개 10개로 풀어 1개를 뺐어요!", "");
+  }
+
   function aReset() {
     if (aTimer) { clearTimeout(aTimer); aTimer = null; }
+    document.getElementById("aOnesZone").classList.remove("pop");
     aMerging = false;
     aBundles = 0;
     aOnes = 0;
@@ -1164,6 +1238,8 @@
 
   document.getElementById("aTapCoin").addEventListener("click", aTap);
   document.getElementById("aAdd10Btn").addEventListener("click", aAdd10);
+  document.getElementById("aSub10Btn").addEventListener("click", aSub10);
+  document.getElementById("aSub1Btn").addEventListener("click", aSub1);
   document.getElementById("aResetBtn").addEventListener("click", function () {
     play("tap");
     aReset();
