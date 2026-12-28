@@ -86,9 +86,10 @@
   }
   .tab {
     border: none; background: transparent; color: var(--muted);
-    font-family: inherit; font-size: clamp(12px, 3.25vw, 14.5px); font-weight: 700;
-    padding: 10px 4px; border-radius: 12px; cursor: pointer; white-space: nowrap;
-    touch-action: manipulation;
+    font-family: inherit; font-size: clamp(11.5px, 3.15vw, 14.5px); font-weight: 700;
+    letter-spacing: -0.02em;
+    padding: 10px 2px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    min-width: 0; touch-action: manipulation;
   }
   .tab.active { background: var(--surface); color: var(--amber-deep); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
@@ -353,17 +354,18 @@
 
   /* ===== Step 2 & 3 · quiz ===== */
   .mode-row {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
     background: #F1EBE0; padding: 4px; border-radius: 16px; flex-shrink: 0;
+    min-width: 0;
   }
   .mode-btn {
     border: none; background: transparent; color: var(--muted);
-    font-family: inherit; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    font-family: inherit; padding: 6px 1px; border-radius: 12px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-height: 46px; touch-action: manipulation; line-height: 1.2;
+    min-height: 46px; min-width: 0; touch-action: manipulation; line-height: 1.2;
   }
-  .mode-btn .mode-main { font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; }
-  .mode-btn .mode-sub { font-size: 10.5px; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .mode-btn .mode-main { font-size: clamp(12.5px, 3.4vw, 15px); font-weight: 700; white-space: nowrap; }
+  .mode-btn .mode-sub { font-size: clamp(9.5px, 2.6vw, 11.5px); font-weight: 600; opacity: 0.85; white-space: nowrap; letter-spacing: -0.02em; }
   .mode-btn.active { background: var(--surface); color: var(--amber-deep); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
   .q-card {
@@ -504,6 +506,7 @@
     :root { --one-size: clamp(48px, 5.4vw, 62px); --ten-size: clamp(104px, 11.5vw, 136px); }
     .app { padding-top: 8px; gap: 10px; max-width: 900px; }
     .tabs { width: 100%; max-width: 720px; margin: 0 auto; }
+    .mode-row { width: 100%; max-width: 720px; margin: 0 auto; }
     .sub-view { gap: 9px; }
     .num-chips { grid-template-columns: repeat(10, 1fr); max-width: 800px; margin: 0 auto; }
     .chip { min-height: 40px; font-size: 21px; }
@@ -553,12 +556,12 @@
   </header>
 
   <nav class="tabs" aria-label="학습 단계">
-    <button class="tab active" data-step="1" type="button">1. 원리 익히기</button>
-    <button class="tab" data-step="2" type="button">2. 만들기·가르기</button>
+    <button class="tab active" data-step="1" type="button">1. 동전 묶기</button>
+    <button class="tab" data-step="2" type="button">2. 십몇 학습</button>
     <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
   </nav>
 
-  <!-- STEP 1: 원리 익히기 (동전 묶음) -->
+  <!-- STEP 1: 동전 묶기 (1 → 100 연속 동전 묶기) -->
   <section class="panel active" id="panel-1">
     <!-- View A: 1 동전 → 10 묶음 → 100까지 연속 묶기 -->
     <div class="sub-view" id="p1ViewA">
@@ -595,14 +598,23 @@
         <button class="ctrl-btn" id="aResetBtn" type="button" aria-label="처음부터 다시 (0)">↺ 처음부터 (0)</button>
       </div>
       <div class="a-nav">
-        <button class="go-next-btn outline-next-btn" id="aNextBtn" type="button">십몇 만들어 보기 →</button>
-        <button class="go-next-btn" id="aPracticeBtn" type="button">2. 만들기·가르기 →</button>
+        <button class="go-next-btn show" id="aNextBtn" type="button">2. 십몇 학습 →</button>
       </div>
       <div class="feedback" id="aFeedback">빨강 1 동전을 눌러 모아 보세요! 10개가 모이면 파랑 10 묶음이 돼요.</div>
     </div>
+  </section>
 
-    <!-- View B: 10 묶음 + 1 동전 = 십몇 -->
-    <div class="sub-view" id="p1ViewB" hidden>
+  <!-- STEP 2: 십몇 학습 (원리 보기 · 만들기 · 가르기 · 섞어서) -->
+  <section class="panel" id="panel-2">
+    <div class="mode-row" id="p2Modes" role="group" aria-label="십몇 학습 모드 선택">
+      <button class="mode-btn active" data-mode="principle" type="button" aria-pressed="true"><span class="mode-main">원리 보기</span><span class="mode-sub">11~20 동전</span></button>
+      <button class="mode-btn" data-mode="make" type="button" aria-pressed="false"><span class="mode-main">만들기</span><span class="mode-sub">10 + ?</span></button>
+      <button class="mode-btn" data-mode="split" type="button" aria-pressed="false"><span class="mode-main">가르기</span><span class="mode-sub">10+?, ?+10</span></button>
+      <button class="mode-btn" data-mode="mix" type="button" aria-pressed="false"><span class="mode-main">섞어서</span><span class="mode-sub">모두 섞기</span></button>
+    </div>
+
+    <!-- 원리 보기: 10 묶음 + 1 동전 = 십몇 -->
+    <div class="sub-view" id="p2Principle">
       <div class="subbar">
         <span class="hint">10 묶음과 1 동전으로 십몇을 만들어 봐요!</span>
         <div class="subbar-right">
@@ -625,32 +637,27 @@
         <div class="b-caption" id="bCaption"></div>
       </div>
       <div class="b-actions">
-        <button class="mini-btn big" id="bBackBtn" type="button">↺ 처음부터 다시 모으기</button>
-        <button class="go-next-btn show" id="bPracticeBtn" type="button">연습하러 가기 →</button>
+        <button class="mini-btn big" id="bBackBtn" type="button">← 1. 동전 묶기</button>
+        <button class="go-next-btn show" id="bPracticeBtn" type="button">만들기 하러 가기 →</button>
       </div>
     </div>
-  </section>
 
-  <!-- STEP 2: 만들기 · 가르기 -->
-  <section class="panel" id="panel-2">
-    <div class="mode-row" id="p2Modes" role="group" aria-label="연습 모드 선택">
-      <button class="mode-btn active" data-mode="make" type="button" aria-pressed="true"><span class="mode-main">만들기</span><span class="mode-sub">10 + ?</span></button>
-      <button class="mode-btn" data-mode="split" type="button" aria-pressed="false"><span class="mode-main">가르기</span><span class="mode-sub">10+?, ?+10</span></button>
-      <button class="mode-btn" data-mode="mix" type="button" aria-pressed="false"><span class="mode-main">섞어서</span><span class="mode-sub">모두 섞기</span></button>
-    </div>
-    <div class="subbar">
-      <button class="mini-btn hint-toggle on" id="p2HintBtn" type="button" aria-pressed="true">🎨 색깔 힌트 ON</button>
-      <div class="subbar-right">
-        <button class="mini-btn" id="p2ResetBtn" type="button" aria-label="처음부터 다시">↺ 다시</button>
-        <span class="hint progress" id="p2Progress">1 / 10</span>
+    <!-- 만들기 · 가르기 · 섞어서 퀴즈 -->
+    <div class="sub-view" id="p2Quiz" hidden>
+      <div class="subbar">
+        <button class="mini-btn hint-toggle on" id="p2HintBtn" type="button" aria-pressed="true">🎨 색깔 힌트 ON</button>
+        <div class="subbar-right">
+          <button class="mini-btn" id="p2ResetBtn" type="button" aria-label="처음부터 다시">↺ 다시</button>
+          <span class="hint progress" id="p2Progress">1 / 10</span>
+        </div>
       </div>
+      <div class="q-card" id="p2Card">
+        <span class="stamp" aria-hidden="true">딩동댕! ⭐</span>
+        <div class="q-eq" id="p2Eq"></div>
+      </div>
+      <div class="options" id="p2Options" role="group" aria-label="보기 선택"></div>
+      <div class="feedback" id="p2Feedback">정답이라고 생각하는 수를 눌러 보세요!</div>
     </div>
-    <div class="q-card" id="p2Card">
-      <span class="stamp" aria-hidden="true">딩동댕! ⭐</span>
-      <div class="q-eq" id="p2Eq"></div>
-    </div>
-    <div class="options" id="p2Options" role="group" aria-label="보기 선택"></div>
-    <div class="feedback" id="p2Feedback">정답이라고 생각하는 수를 눌러 보세요!</div>
   </section>
 
   <!-- STEP 3: 도전! 10문제 -->
@@ -1213,19 +1220,7 @@
   document.getElementById("bPrevBtn").addEventListener("click", function () { bGo(-1); });
   document.getElementById("bNextBtn").addEventListener("click", function () { bGo(1); });
   document.getElementById("bBackBtn").addEventListener("click", function () {
-    play("tap");
-    aReset();
-    p1ShowView("A");
-  });
-
-  function p1ShowView(which) {
-    document.getElementById("p1ViewA").hidden = (which !== "A");
-    document.getElementById("p1ViewB").hidden = (which !== "B");
-    if (which === "B") bRender();
-  }
-  document.getElementById("aNextBtn").addEventListener("click", function () {
-    play("tap");
-    p1ShowView("B");
+    switchTab(1);
   });
 
   // ============================================================
@@ -1322,7 +1317,6 @@
     var progEl = document.getElementById(pfx + "Progress");
     var resetBtn = document.getElementById(pfx + "ResetBtn");
     var hintBtn = isChallenge ? null : document.getElementById(pfx + "HintBtn");
-    var modesEl = isChallenge ? null : document.getElementById(pfx + "Modes");
 
     var hintOn = !isChallenge;
     var mode = "make";
@@ -1431,16 +1425,6 @@
       hintBtn.setAttribute("aria-pressed", hintOn ? "true" : "false");
     }
 
-    function updateModeUI() {
-      if (!modesEl) return;
-      var btns = modesEl.querySelectorAll(".mode-btn");
-      for (var i = 0; i < btns.length; i++) {
-        var on = btns[i].dataset.mode === mode;
-        btns[i].classList.toggle("active", on);
-        btns[i].setAttribute("aria-pressed", on ? "true" : "false");
-      }
-    }
-
     if (hintBtn) {
       hintBtn.addEventListener("click", function () {
         hintOn = !hintOn;
@@ -1448,22 +1432,6 @@
         play("tap");
         render();
       });
-    }
-    if (modesEl) {
-      var allModeBtns = modesEl.querySelectorAll(".mode-btn");
-      for (var m = 0; m < allModeBtns.length; m++) {
-        (function (btn) {
-          btn.addEventListener("click", function () {
-            var md = btn.dataset.mode;
-            if (md === mode) return;
-            mode = md;
-            clearTimer();
-            updateModeUI();
-            play("tap");
-            startDeck();
-          });
-        })(allModeBtns[m]);
-      }
     }
     resetBtn.addEventListener("click", function () {
       clearTimer();
@@ -1483,12 +1451,18 @@
       }
     }
 
+    function setMode(md) {
+      if (md === mode && started) { enter(); return; }
+      mode = md;
+      clearTimer();
+      startDeck();
+    }
+
     function cleanup() { clearTimer(); }
 
     updateHintUI();
-    updateModeUI();
 
-    return { enter: enter, cleanup: cleanup, restartAll: restartAll };
+    return { enter: enter, cleanup: cleanup, restartAll: restartAll, setMode: setMode };
   }
 
   // ============================================================
@@ -1500,6 +1474,39 @@
   function cleanupQuizzes() {
     p2.cleanup();
     p3.cleanup();
+  }
+
+  // ============================================================
+  // Tab 2 · mode switch : 원리 보기 / 만들기 / 가르기 / 섞어서
+  // ============================================================
+  var p2Mode = "principle";
+  var p2ModeBtns = document.querySelectorAll("#p2Modes .mode-btn");
+  function updateP2ModeUI() {
+    for (var i = 0; i < p2ModeBtns.length; i++) {
+      var on = p2ModeBtns[i].dataset.mode === p2Mode;
+      p2ModeBtns[i].classList.toggle("active", on);
+      p2ModeBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function setP2Mode(md) {
+    if (md === p2Mode) return;
+    p2Mode = md;
+    updateP2ModeUI();
+    var isPrin = (p2Mode === "principle");
+    document.getElementById("p2Principle").hidden = !isPrin;
+    document.getElementById("p2Quiz").hidden = isPrin;
+    if (isPrin) {
+      p2.cleanup();
+      bRender();
+    } else {
+      p2.setMode(md);
+    }
+    play("tap");
+  }
+  for (var mi = 0; mi < p2ModeBtns.length; mi++) {
+    (function (btn) {
+      btn.addEventListener("click", function () { setP2Mode(btn.dataset.mode); });
+    })(p2ModeBtns[mi]);
   }
 
   // ===== Tabs =====
@@ -1517,7 +1524,10 @@
       panels[j].classList.toggle("active", panels[j].id === "panel-" + curStep);
     }
     play("tap");
-    if (curStep === 2) p2.enter();
+    if (curStep === 2) {
+      if (p2Mode === "principle") bRender();
+      else p2.enter();
+    }
     if (curStep === 3) p3.enter();
   }
   for (var ti = 0; ti < tabBtns.length; ti++) {
@@ -1526,9 +1536,9 @@
     })(tabBtns[ti]);
   }
   document.getElementById("bPracticeBtn").addEventListener("click", function () {
-    switchTab(2);
+    setP2Mode("make");
   });
-  document.getElementById("aPracticeBtn").addEventListener("click", function () {
+  document.getElementById("aNextBtn").addEventListener("click", function () {
     switchTab(2);
   });
 
