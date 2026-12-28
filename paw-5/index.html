@@ -487,22 +487,6 @@
     75% { transform: translateX(8px); }
   }
 
-  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
-  @media (orientation: landscape) and (max-height: 700px) {
-    .app { padding: 6px 14px 2px; gap: 6px; }
-    .tab { padding: 6px 6px; min-height: 40px; font-size: 14px; }
-    .icon-btn { width: 34px; height: 34px; }
-    .panel { gap: 5px; }
-    .seg button { padding: 4px 10px; min-height: 28px; }
-    .stage { gap: 8px; }
-    .paw-card { max-height: 36dvh; max-width: 36dvh; }
-    .learn-label { padding: 6px 22px; }
-    .learn-word { font-size: 34px; }
-    .learn-num { font-size: 42px; }
-    .num-btn { min-height: 48px; }
-    .btn { min-height: 44px; }
-    .sunoa-wm img { height: 22px; }
-  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
@@ -527,6 +511,22 @@
   }
   @media (min-width: 820px) and (orientation: landscape) {
     .sunoa-wm img { height: 26px; }
+  }
+  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
+  @media (orientation: landscape) and (max-height: 700px) {
+    .app { padding: 6px 14px 2px; gap: 6px; }
+    .tab { padding: 6px 6px; min-height: 40px; font-size: 14px; }
+    .icon-btn { width: 34px; height: 34px; }
+    .panel { gap: 5px; }
+    .seg button { padding: 4px 10px; min-height: 28px; }
+    .stage { gap: 8px; }
+    .paw-card { max-height: 36dvh; max-width: 36dvh; }
+    .learn-label { padding: 6px 22px; }
+    .learn-word { font-size: 34px; }
+    .learn-num { font-size: 42px; }
+    .num-btn { min-height: 48px; }
+    .btn { min-height: 44px; }
+    .sunoa-wm img { height: 22px; }
   }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">

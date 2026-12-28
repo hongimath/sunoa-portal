@@ -257,28 +257,6 @@
   @keyframes popReveal { 0%{transform:scale(0.94);opacity:0.3} 100%{transform:scale(1);opacity:1} }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
 
-  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
-  @media (orientation: landscape) and (max-height: 700px) {
-    .app { padding: 4px 16px 4px; gap: 6px; }
-    .tab { padding: 5px 6px; }
-    .sound-btn { width: 34px; height: 34px; }
-    .panel { gap: 6px; }
-    .seg button { padding: 3px 10px; }
-    .pair-stage { padding: 8px 14px; gap: 6px; }
-    .paw-card { width: 112px; }
-    .twin-half { width: 112px; }
-    .word-banner { padding: 6px 20px; }
-    .word-ko { font-size: 26px; }
-    .word-num { font-size: 32px; }
-    .num-pill { min-height: 44px; }
-    .bond-stage { padding: 8px 14px; gap: 4px; }
-    .bond-connectors { height: 22px; }
-    .bond-result { width: 84px; }
-    .pad-btn { min-height: 48px; }
-    .btn { padding: 9px 16px; }
-    .feedback { min-height: 20px; }
-    .sunoa-wm img { height: 22px; }
-  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
@@ -303,6 +281,28 @@
   }
   @media (min-width: 820px) and (orientation: landscape) {
     .sunoa-wm img { height: 26px; }
+  }
+  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
+  @media (orientation: landscape) and (max-height: 700px) {
+    .app { padding: 4px 16px 4px; gap: 6px; }
+    .tab { padding: 5px 6px; }
+    .sound-btn { width: 34px; height: 34px; }
+    .panel { gap: 6px; }
+    .seg button { padding: 3px 10px; }
+    .pair-stage { padding: 8px 14px; gap: 6px; }
+    .paw-card { width: 112px; }
+    .twin-half { width: 112px; }
+    .word-banner { padding: 6px 20px; }
+    .word-ko { font-size: 26px; }
+    .word-num { font-size: 32px; }
+    .num-pill { min-height: 44px; }
+    .bond-stage { padding: 8px 14px; gap: 4px; }
+    .bond-connectors { height: 22px; }
+    .bond-result { width: 84px; }
+    .pad-btn { min-height: 48px; }
+    .btn { padding: 9px 16px; }
+    .feedback { min-height: 20px; }
+    .sunoa-wm img { height: 22px; }
   }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">

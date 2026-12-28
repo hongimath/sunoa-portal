@@ -274,30 +274,6 @@
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
   @keyframes popReveal { 0%{transform:scale(0.95);opacity:0.3} 100%{transform:scale(1);opacity:1} }
 
-  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
-  @media (orientation: landscape) and (max-height: 700px) {
-    .app { padding: 4px 16px 4px; gap: 6px; }
-    .tab { padding: 5px 6px; }
-    .sound-btn { width: 34px; height: 34px; }
-    .panel { gap: 6px; }
-    .seesaw-card { padding: 6px 14px 6px; gap: 4px; }
-    .seesaw-arena { height: 150px; }
-    .beam { bottom: 50px; }
-    .fulcrum { height: 58px; bottom: 6px; }
-    .fulcrum-post { height: 30px; }
-    .peg-big { width: 56px; height: 70px; }
-    .peg-five { width: 50px; height: 62px; }
-    .peg-slot { width: 42px; height: 52px; }
-    .peg-label { font-size: 20px; }
-    .peg-five .peg-label { font-size: 18px; }
-    .peg-slot .peg-label { font-size: 17px; }
-    .eq-box { padding: 6px 16px; font-size: 30px; }
-    .eq-slot { height: 38px; min-width: 44px; font-size: 26px; }
-    .feedback { min-height: 20px; }
-    .pad-btn { min-height: 46px; }
-    .btn { padding: 9px 16px; }
-    .sunoa-wm img { height: 22px; }
-  }
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
@@ -322,6 +298,30 @@
   }
   @media (min-width: 820px) and (orientation: landscape) {
     .sunoa-wm img { height: 26px; }
+  }
+  /* ===== Short landscape (tablet / electronic board with system bars): compact ===== */
+  @media (orientation: landscape) and (max-height: 700px) {
+    .app { padding: 4px 16px 4px; gap: 6px; }
+    .tab { padding: 5px 6px; }
+    .sound-btn { width: 34px; height: 34px; }
+    .panel { gap: 6px; }
+    .seesaw-card { padding: 6px 14px 6px; gap: 4px; }
+    .seesaw-arena { height: 150px; }
+    .beam { bottom: 50px; }
+    .fulcrum { height: 58px; bottom: 6px; }
+    .fulcrum-post { height: 30px; }
+    .peg-big { width: 56px; height: 70px; }
+    .peg-five { width: 50px; height: 62px; }
+    .peg-slot { width: 42px; height: 52px; }
+    .peg-label { font-size: 20px; }
+    .peg-five .peg-label { font-size: 18px; }
+    .peg-slot .peg-label { font-size: 17px; }
+    .eq-box { padding: 6px 16px; font-size: 30px; }
+    .eq-slot { height: 38px; min-width: 44px; font-size: 26px; }
+    .feedback { min-height: 20px; }
+    .pad-btn { min-height: 46px; }
+    .btn { padding: 9px 16px; }
+    .sunoa-wm img { height: 22px; }
   }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
