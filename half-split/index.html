@@ -687,32 +687,6 @@
     });
   }
 
-  // Warm up the reusable <audio> instances inside the first user gesture
-  var audioWarmed = false;
-  function warmAudioElements() {
-    if (audioWarmed) return;
-    audioWarmed = true;
-    Object.keys(sounds).forEach(function (k) {
-      var a = sounds[k];
-      try {
-        var count = a._playCount;
-        a.muted = true;
-        var p = a.play();
-        function warmDone() {
-          try {
-            if (a._playCount === count) { a.pause(); a.currentTime = 0; }
-            a.muted = false;
-          } catch (e) { try { a.muted = false; } catch (e2) {} }
-        }
-        if (p && typeof p.then === "function") {
-          p.then(warmDone, function () { try { a.muted = false; } catch (e) {} });
-        } else {
-          setTimeout(warmDone, 80);
-        }
-      } catch (e) { try { a.muted = false; } catch (e2) {} }
-    });
-  }
-
   // Unlock audio on the first user gesture and resume whenever the context falls asleep
   function unlockAudio() {
     var ctx = getAudioCtx();
@@ -720,7 +694,6 @@
       try { var rp = ctx.resume(); if (rp && typeof rp.catch === "function") rp.catch(function () {}); } catch (e) {}
     }
     if (ctx) loadSoundBuffers();
-    warmAudioElements();
   }
   ["pointerdown", "touchstart", "mousedown", "click", "keydown"].forEach(function (evt) {
     document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
