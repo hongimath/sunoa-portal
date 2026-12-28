@@ -308,6 +308,32 @@
     .card { font-size: clamp(30px, 3.4vw, 44px); }
     .b-arrow { flex-basis: 16px; }
   }
+
+  /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
+  .sunoa-wm {
+    flex-shrink: 0; margin-top: auto;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 2px 0 0; opacity: 0.72;
+    pointer-events: none; user-select: none; -webkit-user-select: none;
+  }
+  .sunoa-wm img {
+    display: block; height: 27px; width: auto; max-width: 100%;
+    -webkit-user-drag: none; user-drag: none;
+  }
+  .sunoa-wm-cap {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 11px; font-weight: 500; color: #9B9182; line-height: 1;
+    letter-spacing: -0.01em; white-space: nowrap;
+    transform: translateY(3px); /* logo.png 한글 글자 중심(로고 높이의 61%)에 맞춤 */
+  }
+  @media (min-width: 700px) {
+    .sunoa-wm { gap: 8px; }
+    .sunoa-wm img { height: 29px; }
+    .sunoa-wm-cap { font-size: 11.5px; transform: translateY(2.5px); }
+  }
+  @media (min-width: 820px) and (orientation: landscape) {
+    .sunoa-wm img { height: 26px; }
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
@@ -423,6 +449,11 @@
     </div>
     <div class="feedback" id="g3Feedback">차례대로 놓아 보세요!</div>
   </section>
+  <!-- 하단 중앙 로고 워터마크 -->
+  <footer class="sunoa-wm" aria-label="수와 노는 아이">
+    <img src="../logo.png?v=9" alt="수와 노는 아이" draggable="false" />
+    <span class="sunoa-wm-cap">© 수와 노는 아이</span>
+  </footer>
 </div>
 
 <div class="celeb-overlay" id="celebOverlay" role="dialog" aria-modal="true" aria-label="10문제 완성 축하">
