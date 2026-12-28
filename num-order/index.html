@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>1~20 수 카드 배열</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #FFFBF5;
+    --surface: #FFFFFF;
+    --border: #EAE1D5;
+    --ink: #24201B;
+    --muted: #786E63;
+    --purple: #8A3BA8;
+    --purple-deep: #6F2B8A;
+    --purple-soft: #F3E9F8;
+    --purple-line: #D9BCE8;
+    --mint: #1F9D75;
+    --mint-soft: #E8F8F2;
+    --gold: #D69F3B;
+    --yellow-soft: #FFF8DD;
+    --red: #DF5A5A;
+    --red-soft: #FDECEC;
+  }
+
+  html, body {
+    margin: 0; padding: 0; min-height: 100dvh;
+    overflow-x: hidden; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    background-image: radial-gradient(#EBE3D6 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .app {
+    flex: 1 1 auto; width: 100%; max-width: 860px;
+    margin: 0 auto; padding: 12px 16px 14px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-pill {
+    background: var(--purple); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .brand-title { font-size: clamp(18px, 4.3vw, 24px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-chip {
+    background: var(--yellow-soft); border: 1.5px solid #F2D783; color: #8F5B00;
+    font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .sound-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 17px; cursor: pointer; display: grid; place-items: center;
+    font-family: inherit;
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: #F1EBE0; padding: 4px; border-radius: 16px; flex-shrink: 0;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: clamp(12.5px, 3.3vw, 14.5px); font-weight: 700;
+    padding: 10px 4px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .tab.active[data-step="1"] { color: #1B7FAE; }
+  .tab.active[data-step="2"] { color: #C74F3A; }
+  .tab.active[data-step="3"] { color: var(--purple); }
+
+  .panel { display: none; flex-direction: column; gap: 12px; flex: 1 1 auto; }
+  .panel.active { display: flex; }
+
+  .subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .subbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+  .hint { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .hint.progress { white-space: nowrap; }
+  .mini-btn {
+    border: 1.5px solid var(--border); background: var(--surface); color: #5A5147;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    min-height: 34px;
+    touch-action: manipulation;
+  }
+  .mini-btn.on { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
+
+  /* ---------- Pastel themes (textbook pink → green → sky → purple) ---------- */
+  .card-stage[data-theme="0"], .theme-0 { --pa: #E45C86; --pa-line: #F0B6CB; --pa-soft: #FDEAF1; --pa-ink: #AE3A61; --pa-shadow: #E2A3B9; }
+  .card-stage[data-theme="1"], .theme-1 { --pa: #2F9E57; --pa-line: #A9D9B8; --pa-soft: #EDF8E4; --pa-ink: #26793F; --pa-shadow: #A9D2B3; }
+  .card-stage[data-theme="2"], .theme-2 { --pa: #1E93D0; --pa-line: #A5D4EC; --pa-soft: #E4F4FC; --pa-ink: #146F9F; --pa-shadow: #9CCBE2; }
+  .card-stage[data-theme="3"], .theme-3 { --pa: #8A3BA8; --pa-line: #CFB0E0; --pa-soft: #F3E9F8; --pa-ink: #6A2B82; --pa-shadow: #C4A5D6; }
+
+  /* ---------- Card stage ---------- */
+  .card-stage {
+    background: var(--surface);
+    border: 3px solid var(--pa-line, var(--border));
+    border-radius: 26px;
+    padding: clamp(10px, 2.6vw, 18px);
+    display: flex; flex-direction: column; gap: clamp(10px, 2.4vw, 14px);
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .card-stage.solved { background: var(--mint-soft); border-color: var(--mint); }
+
+  .dir-row { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .dir-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 10px 7px 16px; border-radius: 999px; color: #fff;
+    box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.28);
+    white-space: nowrap; line-height: 1.1;
+  }
+  .dir-badge.asc { background: linear-gradient(135deg, #1F77B4 0%, #1F8E62 100%); }
+  .dir-badge.desc { background: linear-gradient(135deg, #CE5239 0%, #8A3BA8 100%); }
+  .dir-main {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: clamp(17px, 4.5vw, 24px); font-weight: 700; letter-spacing: -0.02em;
+  }
+  .dir-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(0, 0, 0, 0.22); border-radius: 999px; padding: 4px 12px;
+    font-size: clamp(15px, 3.9vw, 20px); font-weight: 700;
+  }
+  .dir-arrow { font-weight: 700; font-style: normal; }
+  .dir-guide {
+    font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 700; color: var(--muted);
+    text-align: center; line-height: 1.3;
+  }
+
+  /* ---------- 5-slot board ---------- */
+  .board {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; max-width: 560px; margin: 0 auto;
+  }
+  .bslot {
+    flex: 1 1 0; min-width: 0; aspect-ratio: 1 / 1.12;
+    border-radius: 16px; border: 3px dashed var(--pa-line);
+    background: #FFFFFF; position: relative;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .bslot.filled { border-color: transparent; background: transparent; }
+  .bslot.drop-hover { border-color: var(--pa); background: var(--pa-soft); transform: scale(1.05); }
+  .bslot.filled.drop-hover { transform: scale(1.05); background: transparent; border-color: transparent; }
+  .bslot.filled.drop-hover > .card { box-shadow: 0 0 0 4px var(--pa-line), 0 3px 0 var(--pa-shadow); }
+  .b-arrow {
+    flex: 0 0 12px; text-align: center; line-height: 1;
+    font-size: clamp(12px, 3.2vw, 18px); font-weight: 700; color: var(--pa);
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* ---------- Shuffled card tray ---------- */
+  .tray-zone {
+    width: 100%; max-width: 560px; margin: 0 auto;
+    background: #F6EFE2; border: 2px solid #E6DAC8; border-radius: 20px;
+    padding: 8px 10px 10px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tray-zone.drop-hover { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(138, 59, 168, 0.14); }
+  .tray-label {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 12.5px; font-weight: 700; color: #8A7A63; margin-bottom: 6px; line-height: 1.1;
+  }
+  .tray-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid #E0D2BC; color: #8A7A63;
+    font-size: 12px; line-height: 1; font-weight: 700;
+  }
+  .tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .tcell {
+    aspect-ratio: 1 / 1.12; border-radius: 16px; position: relative;
+    border: 2.5px dashed #D9CCB8; background: rgba(255, 255, 255, 0.55);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .tcell.has-card { border-color: transparent; background: transparent; }
+  .tcell.drop-hover { border-color: var(--purple); background: rgba(138, 59, 168, 0.08); }
+  .tcell.has-card.drop-hover { border-color: transparent; background: transparent; }
+
+  /* ---------- Number card ---------- */
+  .card {
+    appearance: none; -webkit-appearance: none;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%; margin: 0; padding: 0;
+    border: 3px solid var(--pa); border-radius: 16px;
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--pa-soft) 100%);
+    color: var(--pa-ink);
+    font-family: inherit; font-size: clamp(24px, 6.8vw, 36px); font-weight: 700;
+    line-height: 1; letter-spacing: -0.01em;
+    position: relative; cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 3px 0 var(--pa-shadow), 0 5px 8px -4px rgba(60, 40, 20, 0.25);
+    transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.2s ease;
+  }
+  .bslot > .card, .tcell > .card { position: absolute; inset: 0; width: auto; height: auto; }
+  .card:active { transform: scale(0.95); }
+  .card.dragging { opacity: 0.25; }
+  .card-ghost {
+    position: fixed; z-index: 900; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.96; cursor: grabbing;
+    box-shadow: 0 10px 18px -4px rgba(60, 40, 20, 0.35);
+  }
+
+  .card.ok {
+    border-color: var(--mint);
+    background: linear-gradient(180deg, #FFFFFF 0%, #E1F6EC 100%);
+    color: #157A58;
+    animation-name: okPop, okGlow;
+    animation-duration: 0.5s, 0.8s;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1), ease-in-out;
+    animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.25s);
+    animation-iteration-count: 1, 2;
+    animation-direction: normal, alternate;
+    animation-fill-mode: both, none;
+  }
+  .card.wrong {
+    border-color: var(--red);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FDE4E4 100%);
+    color: #C24040;
+    box-shadow: 0 0 0 3px rgba(223, 90, 90, 0.16), 0 3px 0 #E8B4B4;
+    animation: cardShake 0.42s ease;
+  }
+  .card.wrong::after {
+    content: "✕"; position: absolute; top: -9px; right: -9px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--red); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  .feedback {
+    text-align: center; font-size: clamp(14px, 3.8vw, 16px); font-weight: 700;
+    min-height: 24px; color: var(--muted); line-height: 1.35;
+  }
+  .feedback.ok { color: var(--mint); }
+  .feedback.no { color: var(--red); }
+
+  /* ---------- Celebration modal ---------- */
+  .celeb-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(36, 32, 27, 0.52); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
+  }
+  .celeb-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
+  .celeb-card {
+    position: relative; z-index: 2;
+    background: #FFFFFF; border: 4px solid #F59E0B; border-radius: 30px;
+    padding: 28px 28px 24px; max-width: 380px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .celeb-trophy { font-size: 86px; line-height: 1.05; display: inline-block; animation: trophyWiggle 1.1s ease-in-out infinite; }
+  .celeb-ribbon {
+    display: inline-block; margin-top: 10px;
+    background: #FEF3C7; color: #B45309; border: 1.5px solid #FCD34D;
+    padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+  }
+  .celeb-title { margin: 12px 0 6px; font-size: 26px; font-weight: 700; }
+  .celeb-sub { margin: 0 0 20px; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .celeb-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .btn {
+    border: none; border-radius: 16px; padding: 13px 16px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .confetti-piece {
+    position: fixed; top: -20px; z-index: 1; font-size: 24px;
+    pointer-events: none; animation: confettiFall 2.4s ease-in forwards;
+  }
+
+  @keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px) rotate(-2deg); }
+    40% { transform: translateX(5px) rotate(2deg); }
+    60% { transform: translateX(-4px) rotate(-1deg); }
+    80% { transform: translateX(4px) rotate(1deg); }
+  }
+  @keyframes okPop { 0% { transform: scale(0.82); } 55% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes okGlow {
+    from { box-shadow: 0 0 0 3px rgba(31, 157, 117, 0.20), 0 4px 10px -2px rgba(31, 157, 117, 0.30); }
+    to { box-shadow: 0 0 0 8px rgba(31, 157, 117, 0.34), 0 4px 14px -2px rgba(31, 157, 117, 0.45); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popBounce { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes trophyWiggle { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.08); } }
+  @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 0.15; } }
+
+  /* Tablet / electronic board landscape */
+  @media (min-width: 820px) and (orientation: landscape) {
+    .app { padding-top: 8px; gap: 11px; max-width: 900px; }
+    .tabs { width: 100%; max-width: 640px; margin: 0 auto; }
+    .card-stage { padding: 12px 20px 16px; gap: 12px; }
+    .board, .tray-zone { max-width: 560px; }
+    .dir-row { flex-direction: row; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .card { font-size: clamp(30px, 3.4vw, 44px); }
+    .b-arrow { flex-basis: 16px; }
+  }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  body { display: flex !important; flex-direction: column !important; }
+  .portal-topbar { flex-shrink: 0; display: flex; align-items: center; padding: 8px 14px 0; background: transparent; }
+  .portal-back-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.92); border: 1.5px solid #E5DDD0; color: #2A241E; text-decoration: none;
+    font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .portal-back-btn:hover { background: #FFF5EE; }
+  .app { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<div class="portal-topbar"><a class="portal-back-btn" href="../">← 학습 포털</a></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-pill">수노아 1-2</span>
+      <span class="brand-title">1~20 수 카드 배열</span>
+    </div>
+    <div class="header-right">
+      <span class="score-chip" id="starChip">⭐ 0</span>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="학습 단계">
+    <button class="tab active" data-step="1" type="button">1. 오름차순 →</button>
+    <button class="tab" data-step="2" type="button">2. 내림차순 ←</button>
+    <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
+  </nav>
+
+  <!-- STEP 1: 오름차순 → -->
+  <section class="panel active" id="panel-1">
+    <div class="subbar">
+      <span class="hint">뒤섞인 카드를 작은 수부터 놓아 보세요!</span>
+      <div class="subbar-right">
+        <button class="mini-btn" id="g1ResetBtn" type="button" aria-label="다시 섞기">↺ 다시</button>
+        <button class="mini-btn" id="g1ModeBtn" type="button">🔀 랜덤으로</button>
+        <span class="hint progress" id="g1Progress">1 / 8</span>
+      </div>
+    </div>
+    <div class="card-stage" id="g1Stage" data-theme="0">
+      <div class="dir-row">
+        <div class="dir-badge asc" id="g1Dir">
+          <span class="dir-main">작은 수 <b class="dir-arrow">→</b> 큰 수</span>
+          <span class="dir-tag">오름차순 <b class="dir-arrow">→</b></span>
+        </div>
+        <div class="dir-guide" id="g1Guide">작은 수부터 차례대로! 예: 1 → 2 → 3 → 4 → 5</div>
+      </div>
+      <div class="board" id="g1Board" aria-label="수 카드 배열 보드"></div>
+      <div class="tray-zone" id="g1TrayZone">
+        <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g1TrayCount">5</span></div>
+        <div class="tray" id="g1Tray" aria-label="뒤섞인 수 카드"></div>
+      </div>
+    </div>
+    <div class="feedback" id="g1Feedback">카드를 끌어다 놓거나 톡 눌러 놓아 보세요!</div>
+  </section>
+
+  <!-- STEP 2: 내림차순 ← -->
+  <section class="panel" id="panel-2">
+    <div class="subbar">
+      <span class="hint">뒤섞인 카드를 큰 수부터 놓아 보세요!</span>
+      <div class="subbar-right">
+        <button class="mini-btn" id="g2ResetBtn" type="button" aria-label="다시 섞기">↺ 다시</button>
+        <button class="mini-btn" id="g2ModeBtn" type="button">🔀 랜덤으로</button>
+        <span class="hint progress" id="g2Progress">1 / 8</span>
+      </div>
+    </div>
+    <div class="card-stage" id="g2Stage" data-theme="0">
+      <div class="dir-row">
+        <div class="dir-badge desc" id="g2Dir">
+          <span class="dir-main">큰 수 <b class="dir-arrow">→</b> 작은 수</span>
+          <span class="dir-tag"><b class="dir-arrow">←</b> 내림차순</span>
+        </div>
+        <div class="dir-guide" id="g2Guide">큰 수부터 차례대로! 예: 5 → 4 → 3 → 2 → 1</div>
+      </div>
+      <div class="board" id="g2Board" aria-label="수 카드 배열 보드"></div>
+      <div class="tray-zone" id="g2TrayZone">
+        <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g2TrayCount">5</span></div>
+        <div class="tray" id="g2Tray" aria-label="뒤섞인 수 카드"></div>
+      </div>
+    </div>
+    <div class="feedback" id="g2Feedback">카드를 끌어다 놓거나 톡 눌러 놓아 보세요!</div>
+  </section>
+
+  <!-- STEP 3: 도전! 10문제 -->
+  <section class="panel" id="panel-3">
+    <div class="subbar">
+      <span class="hint">오름차순인지 내림차순인지 잘 보고 놓아 보세요!</span>
+      <div class="subbar-right">
+        <button class="mini-btn" id="g3ResetBtn" type="button" aria-label="다시 섞기">↺ 다시</button>
+        <span class="hint progress" id="g3Progress">1 / 10</span>
+      </div>
+    </div>
+    <div class="card-stage" id="g3Stage" data-theme="0">
+      <div class="dir-row">
+        <div class="dir-badge asc" id="g3Dir">
+          <span class="dir-main">작은 수 <b class="dir-arrow">→</b> 큰 수</span>
+          <span class="dir-tag">오름차순 <b class="dir-arrow">→</b></span>
+        </div>
+        <div class="dir-guide" id="g3Guide">작은 수부터 차례대로! 예: 1 → 2 → 3 → 4 → 5</div>
+      </div>
+      <div class="board" id="g3Board" aria-label="수 카드 배열 보드"></div>
+      <div class="tray-zone" id="g3TrayZone">
+        <div class="tray-label">뒤섞인 수 카드 <span class="tray-count" id="g3TrayCount">5</span></div>
+        <div class="tray" id="g3Tray" aria-label="뒤섞인 수 카드"></div>
+      </div>
+    </div>
+    <div class="feedback" id="g3Feedback">차례대로 놓아 보세요!</div>
+  </section>
+</div>
+
+<div class="celeb-overlay" id="celebOverlay" role="dialog" aria-modal="true" aria-label="10문제 완성 축하">
+  <div class="celeb-card">
+    <div class="celeb-trophy">🏆</div>
+    <div><span class="celeb-ribbon" id="celebRibbon">🎉 10 / 10 모두 완성!</span></div>
+    <h2 class="celeb-title" id="celebTitle">정말 최고예요!</h2>
+    <p class="celeb-sub" id="celebSub">1~20 수 카드 배열 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐</p>
+    <div class="celeb-btns">
+      <button class="btn" style="background:#F3EFE8;color:#4E453C;" id="celebCloseBtn" type="button">닫기</button>
+      <button class="btn btn-purple" id="celebRetryBtn" type="button">다시 도전하기 ↻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Sounds (hybrid: reused <audio> instances + Web Audio buffers for mobile) =====
+  var SOUND_FILES = {
+    tap: "snd_tap.mp3",
+    good: "snd_good.mp3",
+    wrong: "snd_wrong.mp3",
+    fanfare: "snd_fanfare.mp3"
+  };
+  var SOUND_VOLUMES = { tap: 0.65, good: 0.9, wrong: 0.9, fanfare: 0.9 };
+  var sounds = {};
+  Object.keys(SOUND_FILES).forEach(function (k) {
+    var a = new Audio(SOUND_FILES[k]);
+    a.preload = "auto";
+    a._playCount = 0;
+    sounds[k] = a;
+  });
+
+  var soundOn = true;
+  try { if (localStorage.getItem("sn_order_sound") === "0") soundOn = false; } catch (e) {}
+  var soundBtnEl = document.getElementById("soundBtn");
+  function updateSoundUI() { soundBtnEl.textContent = soundOn ? "🔊" : "🔇"; }
+  updateSoundUI();
+  soundBtnEl.addEventListener("click", function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem("sn_order_sound", soundOn ? "1" : "0"); } catch (e) {}
+    updateSoundUI();
+    if (soundOn) play("tap");
+  });
+
+  // --- Web Audio: decoded buffers give instant, unblocked playback on Android/iOS ---
+  var audioCtx = null;
+  var soundBuffers = {};
+  var buffersLoading = false;
+  var bufferLoadAttempts = 0;
+
+  function getAudioCtx() {
+    if (audioCtx && audioCtx.state !== "closed") return audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+
+  function decodeSound(ctx, data) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function ok(buf) { if (!settled) { settled = true; resolve(buf || null); } }
+      function fail() { if (!settled) { settled = true; resolve(null); } }
+      try {
+        var p = ctx.decodeAudioData(data, ok, fail);
+        if (p && typeof p.then === "function") p.then(ok, fail);
+      } catch (e) { fail(); }
+    });
+  }
+
+  function loadSoundBuffers() {
+    if (buffersLoading || bufferLoadAttempts >= 3) return;
+    if (typeof Promise === "undefined" || typeof fetch !== "function") return;
+    var names = Object.keys(SOUND_FILES).filter(function (n) { return !soundBuffers[n]; });
+    if (!names.length) return;
+    var ctx = getAudioCtx();
+    if (!ctx || typeof ctx.decodeAudioData !== "function") return;
+    buffersLoading = true;
+    bufferLoadAttempts++;
+    var remaining = names.length;
+    function oneDone() {
+      remaining--;
+      if (remaining === 0) buffersLoading = false;
+    }
+    names.forEach(function (name) {
+      try {
+        fetch(SOUND_FILES[name])
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : "?"));
+            return res.arrayBuffer();
+          })
+          .then(function (data) { return decodeSound(ctx, data); })
+          .then(function (buf) { if (buf) soundBuffers[name] = buf; oneDone(); })
+          .catch(function () { oneDone(); });
+      } catch (e) { oneDone(); }
+    });
+  }
+
+  // Warm up the reusable <audio> instances inside the first user gesture
+  var audioWarmed = false;
+  function warmAudioElements() {
+    if (audioWarmed) return;
+    audioWarmed = true;
+    Object.keys(sounds).forEach(function (k) {
+      var a = sounds[k];
+      try {
+        var count = a._playCount;
+        a.muted = true;
+        var p = a.play();
+        function warmDone() {
+          try {
+            if (a._playCount === count) { a.pause(); a.currentTime = 0; }
+            a.muted = false;
+          } catch (e) { try { a.muted = false; } catch (e2) {} }
+        }
+        if (p && typeof p.then === "function") {
+          p.then(warmDone, function () { try { a.muted = false; } catch (e) {} });
+        } else {
+          setTimeout(warmDone, 80);
+        }
+      } catch (e) { try { a.muted = false; } catch (e2) {} }
+    });
+  }
+
+  // Unlock audio on the first user gesture and resume whenever the context falls asleep
+  function unlockAudio() {
+    var ctx = getAudioCtx();
+    if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+      try { var rp = ctx.resume(); if (rp && typeof rp.catch === "function") rp.catch(function () {}); } catch (e) {}
+    }
+    if (ctx) loadSoundBuffers();
+    warmAudioElements();
+  }
+  ["pointerdown", "touchstart", "mousedown", "click", "keydown"].forEach(function (evt) {
+    document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+  });
+
+  function play(name) {
+    if (!soundOn) return;
+    var vol = SOUND_VOLUMES[name];
+    if (vol === undefined) return;
+    var ctx = audioCtx;
+    if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+      try { var rp = ctx.resume(); if (rp && typeof rp.catch === "function") rp.catch(function () {}); } catch (e) {}
+    }
+    // 1) Web Audio buffer (0ms latency, never blocked once unlocked)
+    var buf = soundBuffers[name];
+    if (ctx && buf && ctx.state === "running") {
+      try {
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var gain = ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
+    // 2) Fallback: reuse the single <audio> instance (pause -> rewind -> play)
+    var a = sounds[name];
+    if (!a) return;
+    try {
+      a._playCount++;
+      a.muted = false;
+      a.pause();
+      try { a.currentTime = 0; } catch (e) {}
+      a.volume = vol;
+      var p = a.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) {}
+  }
+
+  // ===== Stars =====
+  var starChipEl = document.getElementById("starChip");
+  var stars = 0;
+  try { stars = parseInt(localStorage.getItem("sn_order_stars"), 10) || 0; } catch (e) {}
+  starChipEl.textContent = "⭐ " + stars;
+  function addStar(n) {
+    stars += n;
+    try { localStorage.setItem("sn_order_stars", String(stars)); } catch (e) {}
+    starChipEl.textContent = "⭐ " + stars;
+  }
+
+  // ===== Shared helpers =====
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function preventDefaultHandler(ev) { ev.preventDefault(); }
+
+  var S1_RANGES = [[1, 5], [11, 15], [3, 7], [13, 17], [5, 9], [15, 19], [6, 10], [16, 20]];
+  var S2_RANGES = [[5, 1], [15, 11], [8, 4], [18, 14], [6, 2], [16, 12], [10, 6], [20, 16]];
+
+  function rangeToAnswer(a, b) {
+    var arr = [];
+    var n;
+    if (a <= b) { for (n = a; n <= b; n++) arr.push(n); }
+    else { for (n = a; n >= b; n--) arr.push(n); }
+    return arr;
+  }
+
+  function buildOrderDeck(ranges, dir) {
+    var deck = [];
+    for (var i = 0; i < ranges.length; i++) {
+      deck.push({ answer: rangeToAnswer(ranges[i][0], ranges[i][1]), dir: dir, theme: i % 4 });
+    }
+    return deck;
+  }
+
+  function buildChallengeDeck() {
+    var starts = [];
+    var s;
+    for (s = 1; s <= 16; s++) starts.push(s);
+    shuffleArr(starts);
+    var chosen = starts.slice(0, 10);
+    var dirs = ["asc", "asc", "asc", "asc", "asc", "desc", "desc", "desc", "desc", "desc"];
+    for (var tryN = 0; tryN < 40; tryN++) {
+      shuffleArr(dirs);
+      var bad = false;
+      for (var c = 2; c < dirs.length; c++) {
+        if (dirs[c] === dirs[c - 1] && dirs[c] === dirs[c - 2]) { bad = true; break; }
+      }
+      if (!bad) break;
+    }
+    var deck = [];
+    for (var k = 0; k < 10; k++) {
+      var st = chosen[k];
+      var ans = dirs[k] === "asc"
+        ? [st, st + 1, st + 2, st + 3, st + 4]
+        : [st + 4, st + 3, st + 2, st + 1, st];
+      deck.push({ answer: ans, dir: dirs[k], theme: k % 4 });
+    }
+    return deck;
+  }
+
+  // Shuffle the 5 cards so the starting order is never the answer order
+  // and the leftmost tray card never already matches the first slot.
+  function shuffleTray(answer) {
+    var arr = answer.slice();
+    var guard = 0;
+    do {
+      shuffleArr(arr);
+      guard++;
+    } while (guard < 60 && (arr[0] === answer[0] || arr.join(",") === answer.join(",")));
+    return arr;
+  }
+
+  // ============================================================
+  // Card game engine (used by step 1, step 2 and step 3)
+  // ============================================================
+  function createCardGame(cfg) {
+    var pfx = cfg.pfx;
+    var kind = cfg.kind; // "asc" | "desc" | "challenge"
+
+    var stageEl = document.getElementById(pfx + "Stage");
+    var boardEl = document.getElementById(pfx + "Board");
+    var trayEl = document.getElementById(pfx + "Tray");
+    var trayZoneEl = document.getElementById(pfx + "TrayZone");
+    var trayCountEl = document.getElementById(pfx + "TrayCount");
+    var feedbackEl = document.getElementById(pfx + "Feedback");
+    var progressEl = document.getElementById(pfx + "Progress");
+    var dirBadgeEl = document.getElementById(pfx + "Dir");
+    var guideEl = document.getElementById(pfx + "Guide");
+    var modeBtn = document.getElementById(pfx + "ModeBtn");
+    var resetBtn = document.getElementById(pfx + "ResetBtn");
+
+    var problems = kind === "challenge" ? buildChallengeDeck() : buildOrderDeck(cfg.ranges, kind);
+    var idx = 0;
+    var orderMode = "order";
+    var randomSolved = 0;
+    var problem = null;
+    var slots = [null, null, null, null, null];
+    var cardOrder = [0, 1, 2, 3, 4];
+    var wrongSet = [];
+    var solved = false;
+    var timer = null;
+    var drag = null;
+    var slotEls = [];
+    var cellEls = [];
+    var i;
+
+    // ----- build static board (5 slots + thin arrows) and tray (5 fixed cells) -----
+    for (i = 0; i < 5; i++) {
+      var sEl = document.createElement("div");
+      sEl.className = "bslot empty";
+      sEl.dataset.slot = String(i);
+      boardEl.appendChild(sEl);
+      slotEls.push(sEl);
+      if (i < 4) {
+        var ar = document.createElement("span");
+        ar.className = "b-arrow";
+        ar.setAttribute("aria-hidden", "true");
+        ar.textContent = "→";
+        boardEl.appendChild(ar);
+      }
+    }
+    for (i = 0; i < 5; i++) {
+      var cEl = document.createElement("div");
+      cEl.className = "tcell";
+      cEl.dataset.cell = String(i);
+      trayEl.appendChild(cEl);
+      cellEls.push(cEl);
+    }
+
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+
+    function promptFor(p) {
+      if (kind === "challenge") {
+        return p.dir === "asc" ? "작은 수부터 차례대로 놓아 보세요!" : "큰 수부터 차례대로 놓아 보세요!";
+      }
+      return cfg.prompt;
+    }
+
+    function updateDirectionUI(dir) {
+      if (kind !== "challenge" || !dirBadgeEl) return;
+      if (dir === "asc") {
+        dirBadgeEl.className = "dir-badge asc";
+        dirBadgeEl.innerHTML = '<span class="dir-main">작은 수 <b class="dir-arrow">→</b> 큰 수</span><span class="dir-tag">오름차순 <b class="dir-arrow">→</b></span>';
+        if (guideEl) guideEl.textContent = "작은 수부터 차례대로! 예: 1 → 2 → 3 → 4 → 5";
+      } else {
+        dirBadgeEl.className = "dir-badge desc";
+        dirBadgeEl.innerHTML = '<span class="dir-main">큰 수 <b class="dir-arrow">→</b> 작은 수</span><span class="dir-tag"><b class="dir-arrow">←</b> 내림차순</span>';
+        if (guideEl) guideEl.textContent = "큰 수부터 차례대로! 예: 5 → 4 → 3 → 2 → 1";
+      }
+    }
+
+    function updateProgress() {
+      if (kind === "challenge" || orderMode === "order") {
+        progressEl.textContent = (idx + 1) + " / " + problems.length;
+      } else {
+        progressEl.textContent = "🎲 " + randomSolved + "문제";
+      }
+    }
+
+    function makeCard(v, from) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "card";
+      b.dataset.val = String(v);
+      b.dataset.from = from;
+      b.setAttribute("aria-label", "수 카드 " + v);
+      b.textContent = String(v);
+      b.addEventListener("pointerdown", onPointerDown);
+      b.addEventListener("dragstart", preventDefaultHandler);
+      b.addEventListener("contextmenu", preventDefaultHandler);
+      return b;
+    }
+
+    function render() {
+      var k;
+      for (k = 0; k < 5; k++) {
+        var sEl = slotEls[k];
+        while (sEl.firstChild) sEl.removeChild(sEl.firstChild);
+        sEl.classList.remove("filled", "empty", "drop-hover");
+        if (slots[k] == null) {
+          sEl.classList.add("empty");
+        } else {
+          sEl.classList.add("filled");
+          sEl.appendChild(makeCard(slots[k], "s" + k));
+        }
+      }
+      for (k = 0; k < 5; k++) {
+        var cEl = cellEls[k];
+        while (cEl.firstChild) cEl.removeChild(cEl.firstChild);
+        cEl.classList.remove("has-card", "drop-hover");
+        if (slots.indexOf(cardOrder[k]) === -1) {
+          cEl.classList.add("has-card");
+          cEl.appendChild(makeCard(cardOrder[k], "t"));
+        }
+      }
+      stageEl.classList.toggle("solved", solved);
+      if (solved) {
+        for (k = 0; k < 5; k++) {
+          var okCard = slotEls[k].querySelector(".card");
+          if (okCard) {
+            okCard.style.setProperty("--d", (k * 0.08) + "s");
+            okCard.classList.add("ok");
+          }
+        }
+      }
+      for (k = 0; k < wrongSet.length; k++) {
+        var wc = slotEls[wrongSet[k]].querySelector(".card");
+        if (wc) {
+          wc.classList.remove("wrong");
+          void wc.offsetWidth;
+          wc.classList.add("wrong");
+        }
+      }
+      var remain = 0;
+      for (k = 0; k < 5; k++) { if (slots.indexOf(cardOrder[k]) === -1) remain++; }
+      if (trayCountEl) trayCountEl.textContent = String(remain);
+    }
+
+    function startProblem(p) {
+      clearTimer();
+      cleanupDrag();
+      problem = p;
+      solved = false;
+      wrongSet = [];
+      slots = [null, null, null, null, null];
+      cardOrder = shuffleTray(p.answer);
+      stageEl.dataset.theme = String(p.theme);
+      updateDirectionUI(p.dir);
+      feedbackEl.textContent = promptFor(p);
+      feedbackEl.className = "feedback";
+      updateProgress();
+      render();
+    }
+
+    function cleanupDrag() {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+      if (drag) {
+        if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+        if (drag.el) drag.el.classList.remove("dragging");
+        drag = null;
+      }
+      for (var k = 0; k < 5; k++) slotEls[k].classList.remove("drop-hover");
+      for (var j = 0; j < 5; j++) cellEls[j].classList.remove("drop-hover");
+      trayZoneEl.classList.remove("drop-hover");
+    }
+
+    function onPointerDown(e) {
+      if (solved) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var el = e.currentTarget;
+      e.preventDefault();
+      cleanupDrag();
+      drag = {
+        val: Number(el.dataset.val),
+        from: el.dataset.from,
+        el: el,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        ghost: null
+      };
+      window.addEventListener("pointermove", onPointerMove, { passive: false });
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerCancel);
+    }
+
+    function beginGhost(d, x, y) {
+      var rect = d.el.getBoundingClientRect();
+      var g = document.createElement("div");
+      g.className = "card card-ghost theme-" + stageEl.dataset.theme;
+      g.style.width = rect.width + "px";
+      g.style.height = rect.height + "px";
+      g.style.left = x + "px";
+      g.style.top = y + "px";
+      g.textContent = String(d.val);
+      document.body.appendChild(g);
+      d.ghost = g;
+      d.el.classList.add("dragging");
+    }
+
+    function moveGhost(d, x, y) {
+      if (!d.ghost) return;
+      d.ghost.style.left = x + "px";
+      d.ghost.style.top = y + "px";
+    }
+
+    function hitSlot(x, y) {
+      var best = -1;
+      var bestD = Infinity;
+      for (var k = 0; k < 5; k++) {
+        var r = slotEls[k].getBoundingClientRect();
+        var dx = Math.max(r.left - x, 0, x - r.right);
+        var dy = Math.max(r.top - y, 0, y - r.bottom);
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      return bestD <= 28 ? best : -1;
+    }
+
+    function hitTray(x, y) {
+      var r = trayZoneEl.getBoundingClientRect();
+      var pad = 14;
+      return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+    }
+
+    function setHover(target) {
+      for (var k = 0; k < 5; k++) slotEls[k].classList.toggle("drop-hover", target === k);
+      for (var j = 0; j < 5; j++) cellEls[j].classList.toggle("drop-hover", target === "tray");
+      trayZoneEl.classList.toggle("drop-hover", target === "tray");
+    }
+
+    function onPointerMove(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      if (!drag.moved) {
+        if (Math.sqrt(dx * dx + dy * dy) < 8) return;
+        drag.moved = true;
+        beginGhost(drag, e.clientX, e.clientY);
+      }
+      if (e.cancelable) e.preventDefault();
+      moveGhost(drag, e.clientX, e.clientY);
+      var si = hitSlot(e.clientX, e.clientY);
+      if (si >= 0) setHover(si);
+      else if (hitTray(e.clientX, e.clientY)) setHover("tray");
+      else setHover(null);
+    }
+
+    function onPointerUp(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      var d = drag;
+      var x = e.clientX, y = e.clientY;
+      cleanupDrag();
+      if (!d.moved) { tapCard(d.val, d.from); return; }
+      dropCard(d.val, d.from, x, y);
+    }
+
+    function onPointerCancel(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      cleanupDrag();
+    }
+
+    function tapCard(val, from) {
+      if (solved) return;
+      if (from === "t") {
+        var firstEmpty = slots.indexOf(null);
+        if (firstEmpty === -1) return;
+        slots[firstEmpty] = val;
+      } else {
+        var si = Number(from.slice(1));
+        slots[si] = null;
+      }
+      play("tap");
+      afterChange();
+    }
+
+    function dropCard(val, from, x, y) {
+      if (solved) return;
+      var srcSlot = from === "t" ? -1 : Number(from.slice(1));
+      var target = hitSlot(x, y);
+      var changed = false;
+      if (target >= 0) {
+        if (srcSlot === -1) {
+          if (slots[target] !== val) { slots[target] = val; changed = true; }
+        } else if (target !== srcSlot) {
+          var tmp = slots[target];
+          slots[target] = val;
+          slots[srcSlot] = tmp;
+          changed = true;
+        }
+      } else if (hitTray(x, y)) {
+        if (srcSlot >= 0) { slots[srcSlot] = null; changed = true; }
+      }
+      if (!changed) return;
+      play("tap");
+      afterChange();
+    }
+
+    function afterChange() {
+      wrongSet = [];
+      render();
+      if (solved) return;
+      if (slots.indexOf(null) !== -1) {
+        feedbackEl.textContent = promptFor(problem);
+        feedbackEl.className = "feedback";
+        return;
+      }
+      judge();
+    }
+
+    function judge() {
+      var ans = problem.answer;
+      var wrong = [];
+      for (var k = 0; k < 5; k++) {
+        if (slots[k] !== ans[k]) wrong.push(k);
+      }
+      if (wrong.length === 0) { onSolved(); return; }
+      wrongSet = wrong;
+      play("wrong");
+      feedbackEl.textContent = "자리와 다른 카드를 다시 놓아 볼까요?";
+      feedbackEl.className = "feedback no";
+      render();
+    }
+
+    function onSolved() {
+      solved = true;
+      wrongSet = [];
+      feedbackEl.textContent = problem.answer.join(" → ") + " 완벽해요! ⭐";
+      feedbackEl.className = "feedback ok";
+      var isFinal = false;
+      if (kind === "challenge") isFinal = (idx === problems.length - 1);
+      else if (orderMode === "order") isFinal = (idx === problems.length - 1);
+      if (isFinal && kind === "challenge") {
+        addStar(6);
+        render();
+        play("fanfare");
+        timer = setTimeout(function () { timer = null; showCelebration("g3"); }, 700);
+        return;
+      }
+      addStar(1);
+      render();
+      play("good");
+      if (isFinal) {
+        timer = setTimeout(function () {
+          timer = null;
+          play("fanfare");
+          showCelebration(pfx);
+        }, 1700);
+      } else {
+        timer = setTimeout(function () { timer = null; advance(); }, 1700);
+      }
+    }
+
+    function advance() {
+      if (kind === "challenge") {
+        if (idx < problems.length - 1) { idx++; startProblem(problems[idx]); }
+        return;
+      }
+      if (orderMode === "random") {
+        randomSolved++;
+        var nextIdx = idx;
+        var guard = 0;
+        while (nextIdx === idx && guard < 30) {
+          nextIdx = Math.floor(Math.random() * problems.length);
+          guard++;
+        }
+        idx = nextIdx;
+        startProblem(problems[idx]);
+      } else if (idx < problems.length - 1) {
+        idx++;
+        startProblem(problems[idx]);
+      }
+    }
+
+    function restartAll() {
+      clearTimer();
+      cleanupDrag();
+      if (kind === "challenge") problems = buildChallengeDeck();
+      idx = 0;
+      randomSolved = 0;
+      startProblem(problems[0]);
+    }
+
+    function enter() {
+      clearTimer();
+      cleanupDrag();
+      if (problem) startProblem(problem);
+      else startProblem(problems[idx]);
+    }
+
+    function cleanup() {
+      clearTimer();
+      cleanupDrag();
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        clearTimer();
+        cleanupDrag();
+        play("tap");
+        if (solved && idx === problems.length - 1 && (kind === "challenge" || orderMode === "order")) {
+          restartAll();
+        } else {
+          startProblem(problem);
+        }
+      });
+    }
+
+    if (modeBtn) {
+      modeBtn.addEventListener("click", function () {
+        clearTimer();
+        cleanupDrag();
+        orderMode = orderMode === "order" ? "random" : "order";
+        modeBtn.textContent = orderMode === "random" ? "🔢 순서대로" : "🔀 랜덤으로";
+        modeBtn.classList.toggle("on", orderMode === "random");
+        play("tap");
+        if (orderMode === "random") {
+          randomSolved = 0;
+          idx = Math.floor(Math.random() * problems.length);
+          startProblem(problems[idx]);
+        } else {
+          idx = 0;
+          startProblem(problems[0]);
+        }
+      });
+    }
+
+    return { enter: enter, restartAll: restartAll, cleanup: cleanup };
+  }
+
+  // ============================================================
+  // Games: step 1 (ascending), step 2 (descending), step 3 (challenge 10)
+  // ============================================================
+  var g1 = createCardGame({
+    pfx: "g1", kind: "asc", ranges: S1_RANGES,
+    prompt: "뒤섞인 카드를 작은 수부터 차례대로 놓아 보세요!"
+  });
+  var g2 = createCardGame({
+    pfx: "g2", kind: "desc", ranges: S2_RANGES,
+    prompt: "뒤섞인 카드를 큰 수부터 차례대로 놓아 보세요!"
+  });
+  var g3 = createCardGame({
+    pfx: "g3", kind: "challenge", ranges: null,
+    prompt: "차례대로 놓아 보세요!"
+  });
+  var allGames = [g1, g2, g3];
+
+  // ===== Tabs =====
+  var curStep = 1;
+
+  function cleanupAllGames() {
+    for (var k = 0; k < allGames.length; k++) allGames[k].cleanup();
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      cleanupAllGames();
+      curStep = Number(tab.dataset.step);
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t === tab); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + curStep); });
+      play("tap");
+      if (curStep === 1) g1.enter();
+      if (curStep === 2) g2.enter();
+      if (curStep === 3) g3.enter();
+    });
+  });
+
+  // ============================================================
+  // Celebration modal (top-level functions)
+  // ============================================================
+  var celebOverlay = document.getElementById("celebOverlay");
+  var celebRibbon = document.getElementById("celebRibbon");
+  var celebTitle = document.getElementById("celebTitle");
+  var celebSub = document.getElementById("celebSub");
+  var celebRetryBtn = document.getElementById("celebRetryBtn");
+  var celebContext = null;
+
+  function launchConfetti() {
+    var emojis = ["🎉", "✨", "⭐", "🎊", "🏅", "🃏"];
+    for (var k = 0; k < 28; k++) {
+      var el = document.createElement("span");
+      el.className = "confetti-piece";
+      el.textContent = emojis[k % emojis.length];
+      el.style.left = (4 + Math.random() * 92) + "vw";
+      el.style.animationDelay = (Math.random() * 0.6) + "s";
+      el.style.animationDuration = (1.9 + Math.random() * 1.1) + "s";
+      celebOverlay.appendChild(el);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3400);
+      })(el);
+    }
+  }
+
+  function showCelebration(ctx) {
+    celebContext = ctx;
+    if (ctx === "g3") {
+      celebRibbon.textContent = "🎉 10 / 10 모두 완성!";
+      celebTitle.textContent = "정말 최고예요!";
+      celebSub.innerHTML = "1~20 수 카드 배열 10문제를 전부 맞혔어요!<br>보너스 별 <strong>+5개</strong> 선물 ⭐";
+      celebRetryBtn.textContent = "다시 도전하기 ↻";
+    } else if (ctx === "g1") {
+      celebRibbon.textContent = "🎉 8 / 8 모두 완성!";
+      celebTitle.textContent = "정말 최고예요!";
+      celebSub.innerHTML = "오름차순 8문제를 모두 맞혔어요!<br>작은 수부터 큰 수까지 척척! ⭐";
+      celebRetryBtn.textContent = "다시 풀기 ↻";
+    } else {
+      celebRibbon.textContent = "🎉 8 / 8 모두 완성!";
+      celebTitle.textContent = "정말 최고예요!";
+      celebSub.innerHTML = "내림차순 8문제를 모두 맞혔어요!<br>큰 수부터 작은 수까지 척척! ⭐";
+      celebRetryBtn.textContent = "다시 풀기 ↻";
+    }
+    celebOverlay.classList.add("show");
+    launchConfetti();
+  }
+
+  function hideCelebration() {
+    celebOverlay.classList.remove("show");
+    celebOverlay.querySelectorAll(".confetti-piece").forEach(function (x) { x.remove(); });
+  }
+
+  document.getElementById("celebCloseBtn").addEventListener("click", function () {
+    hideCelebration();
+  });
+  celebRetryBtn.addEventListener("click", function () {
+    hideCelebration();
+    play("tap");
+    var ctx = celebContext;
+    if (ctx === "g1") g1.restartAll();
+    else if (ctx === "g2") g2.restartAll();
+    else if (ctx === "g3") g3.restartAll();
+  });
+
+  // ===== Init =====
+  g1.enter();
+  g2.enter();
+  g3.enter();
+</script>
+</body>
+</html>
