@@ -292,7 +292,7 @@
   }
   .act-link:active { transform: scale(0.985); }
   .act-link.paw { border-color: #F8C4C9; background: #FFF7F8; }
-  .act-link.dot { border-color: #C7E6D8; background: #F4FBF8; }
+  .act-link.dot, .act-link.half { border-color: #C7E6D8; background: #F4FBF8; }
   .act-link.bal { border-color: #DEC4F2; background: #FBF6FF; }
   .act-link.sixten { border-color: #F6D59D; background: #FFFBF2; }
   .act-link.sixtenbal { border-color: #BFDBFE; background: #F5F9FF; }
@@ -305,7 +305,7 @@
     flex: none;
   }
   .act-link.paw .act-num { background: #F9848F; color: #FFF; }
-  .act-link.dot .act-num { background: #2BA57A; color: #FFF; }
+  .act-link.dot .act-num, .act-link.half .act-num { background: #2BA57A; color: #FFF; }
   .act-link.bal .act-num { background: #8A3BA8; color: #FFF; }
   .act-link.sixten .act-num { background: #D97706; color: #FFF; }
   .act-link.sixtenbal .act-num { background: #2563EB; color: #FFF; }
@@ -326,7 +326,7 @@
     color: var(--coral-deep);
     white-space: nowrap;
   }
-  .act-link.dot .act-go { color: var(--mint); }
+  .act-link.dot .act-go, .act-link.half .act-go { color: var(--mint); }
   .act-link.bal .act-go { color: #8A3BA8; }
   .act-link.sixten .act-go { color: #D97706; }
   .act-link.sixtenbal .act-go { color: #2563EB; }
@@ -750,7 +750,7 @@
             <div class="brand-name">학습 포털</div>
           </div>
         </div>
-        <span class="status-pill"><span class="status-dot"></span>구축 중 · 1-1호 오픈</span>
+        <span class="status-pill"><span class="status-dot"></span>구축 중 · 1-1·1-2호 오픈</span>
       </div>
 
       <div class="hero-copy">
@@ -766,15 +766,15 @@
 
       <div class="metrics">
         <div class="metric">
-          <div class="metric-val coral">1 / 18</div>
+          <div class="metric-val coral">2 / 18</div>
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">6개</div>
+          <div class="metric-val live">7개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">8개</div>
+          <div class="metric-val">9개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -883,7 +883,7 @@
 
       <div class="featured-card coral">
         <button class="feat-cover-btn" type="button" data-open-book="1-2" aria-label="1-2호 상세 보기">
-          <span class="cover-live-badge coral">활동 1개</span>
+          <span class="cover-live-badge coral">활동 2개</span>
           <img src="cover_1_2.jpg" alt="수와 노는 아이 1-2호 표지" />
         </button>
 
@@ -918,6 +918,15 @@
               <span class="song-time" id="dongsuTime">0:00 / 0:52</span>
               <button class="song-close" type="button" id="dongsuClose" aria-label="닫기">×</button>
             </div>
+
+            <a class="act-link half" href="half-split/">
+              <span class="act-num">2</span>
+              <span class="act-meta">
+                <div class="act-name">짝수 반 가르기</div>
+                <div class="act-sub">사과 나누기 · 같은 수 가르기 · 도전! 10문제</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1096,6 +1105,12 @@
               name: "같은 수(1~5)의 합",
               sub: "점으로 익히기(음성) · 수 모으기 · 도전! 10문제",
               url: "doubles-5/"
+            },
+            {
+              cls: "half", num: "2",
+              name: "짝수 반 가르기",
+              sub: "사과 나누기 · 같은 수 가르기 · 도전! 10문제",
+              url: "half-split/"
             }
           ]
         });
@@ -1139,7 +1154,7 @@
         <div class="book-body">
           <div class="book-code">${b.code}호</div>
           <div class="book-meta${b.live ? " live-text" : ""}">
-            ${b.live ? "웹 활동 2개 연결됨" : "표지·활동 대기"}
+            ${b.live ? "웹 활동 " + b.activities.length + "개 연결됨" : "표지·활동 대기"}
           </div>
         </div>
       </button>
