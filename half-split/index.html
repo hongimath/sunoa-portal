@@ -95,7 +95,8 @@
     border: 1.5px solid var(--border); background: var(--surface); color: #5A5147;
     font-family: inherit; font-size: 12.5px; font-weight: 700;
     padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-    min-height: 30px;
+    min-height: 34px;
+    touch-action: manipulation;
   }
   .mini-btn.on { background: var(--apple-soft); border-color: var(--apple-line); color: var(--apple); }
 
@@ -538,6 +539,10 @@
   }
   starChipEl.textContent = "⭐ " + stars;
 
+  // Korean particles after a number (2,4 -> 를/와; 5 -> 와; others -> 을/과)
+  function josaEul(n) { return (n === 2 || n === 4) ? "를" : "을"; }
+  function josaGwa(n) { return (n === 2 || n === 4 || n === 5) ? "와" : "과"; }
+
   // ===== Timers / Tabs =====
   var curStep = 1;
   var s1Timer = null, s2Timer = null, s3Timer = null;
@@ -844,7 +849,7 @@
       s1Stage.classList.add("solved");
       s1Result.innerHTML = "<span>" + s1Target + "</span><span>=</span><span>" + half + "</span><span>+</span><span>" + half + "</span>";
       s1Result.classList.add("show");
-      s1Feedback.textContent = "딩동댕! " + s1Target + "을 똑같이 나누면 " + half + "과 " + half + "! ⭐";
+      s1Feedback.textContent = "딩동댕! " + s1Target + josaEul(s1Target) + " 똑같이 나누면 " + half + josaGwa(half) + " " + half + "! ⭐";
       s1Feedback.className = "feedback ok";
       addStar(1);
       play("good");
@@ -951,7 +956,7 @@
       s2Locked = true;
       btn.classList.add("correct");
       renderS2(true);
-      s2Feedback.textContent = "딩동댕! " + n + "을 똑같이 나누면 " + half + "과 " + half + " ⭐";
+      s2Feedback.textContent = "딩동댕! " + n + josaEul(n) + " 똑같이 나누면 " + half + josaGwa(half) + " " + half + " ⭐";
       s2Feedback.className = "feedback ok";
       play("good");
       addStar(1);
