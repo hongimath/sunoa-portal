@@ -605,14 +605,21 @@
 </div>
 
 <script>
-  // ===== Sounds =====
-  var sounds = {
-    tap: new Audio("snd_tap.mp3"),
-    good: new Audio("snd_good.mp3"),
-    wrong: new Audio("snd_wrong.mp3"),
-    fanfare: new Audio("snd_fanfare.mp3")
+  // ===== Sounds (hybrid: reused <audio> instances + Web Audio buffers for mobile) =====
+  var SOUND_FILES = {
+    tap: "snd_tap.mp3",
+    good: "snd_good.mp3",
+    wrong: "snd_wrong.mp3",
+    fanfare: "snd_fanfare.mp3"
   };
-  Object.values(sounds).forEach(function (a) { a.preload = "auto"; });
+  var SOUND_VOLUMES = { tap: 0.65, good: 0.9, wrong: 0.9, fanfare: 0.9 };
+  var sounds = {};
+  Object.keys(SOUND_FILES).forEach(function (k) {
+    var a = new Audio(SOUND_FILES[k]);
+    a.preload = "auto";
+    a._playCount = 0;
+    sounds[k] = a;
+  });
 
   var soundOn = true;
   try { if (localStorage.getItem("sn_half_sound") === "0") soundOn = false; } catch (e) {}
@@ -625,16 +632,133 @@
     updateSoundUI();
     if (soundOn) play("tap");
   });
+
+  // --- Web Audio: decoded buffers give instant, unblocked playback on Android/iOS ---
+  var audioCtx = null;
+  var soundBuffers = {};
+  var buffersLoading = false;
+  var bufferLoadAttempts = 0;
+
+  function getAudioCtx() {
+    if (audioCtx && audioCtx.state !== "closed") return audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+
+  function decodeSound(ctx, data) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function ok(buf) { if (!settled) { settled = true; resolve(buf || null); } }
+      function fail() { if (!settled) { settled = true; resolve(null); } }
+      try {
+        var p = ctx.decodeAudioData(data, ok, fail);
+        if (p && typeof p.then === "function") p.then(ok, fail);
+      } catch (e) { fail(); }
+    });
+  }
+
+  function loadSoundBuffers() {
+    if (buffersLoading || bufferLoadAttempts >= 3) return;
+    if (typeof Promise === "undefined" || typeof fetch !== "function") return;
+    var names = Object.keys(SOUND_FILES).filter(function (n) { return !soundBuffers[n]; });
+    if (!names.length) return;
+    var ctx = getAudioCtx();
+    if (!ctx || typeof ctx.decodeAudioData !== "function") return;
+    buffersLoading = true;
+    bufferLoadAttempts++;
+    var remaining = names.length;
+    function oneDone() {
+      remaining--;
+      if (remaining === 0) buffersLoading = false;
+    }
+    names.forEach(function (name) {
+      try {
+        fetch(SOUND_FILES[name])
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : "?"));
+            return res.arrayBuffer();
+          })
+          .then(function (data) { return decodeSound(ctx, data); })
+          .then(function (buf) { if (buf) soundBuffers[name] = buf; oneDone(); })
+          .catch(function () { oneDone(); });
+      } catch (e) { oneDone(); }
+    });
+  }
+
+  // Warm up the reusable <audio> instances inside the first user gesture
+  var audioWarmed = false;
+  function warmAudioElements() {
+    if (audioWarmed) return;
+    audioWarmed = true;
+    Object.keys(sounds).forEach(function (k) {
+      var a = sounds[k];
+      try {
+        var count = a._playCount;
+        a.muted = true;
+        var p = a.play();
+        function warmDone() {
+          try {
+            if (a._playCount === count) { a.pause(); a.currentTime = 0; }
+            a.muted = false;
+          } catch (e) { try { a.muted = false; } catch (e2) {} }
+        }
+        if (p && typeof p.then === "function") {
+          p.then(warmDone, function () { try { a.muted = false; } catch (e) {} });
+        } else {
+          setTimeout(warmDone, 80);
+        }
+      } catch (e) { try { a.muted = false; } catch (e2) {} }
+    });
+  }
+
+  // Unlock audio on the first user gesture and resume whenever the context falls asleep
+  function unlockAudio() {
+    var ctx = getAudioCtx();
+    if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+      try { var rp = ctx.resume(); if (rp && typeof rp.catch === "function") rp.catch(function () {}); } catch (e) {}
+    }
+    if (ctx) loadSoundBuffers();
+    warmAudioElements();
+  }
+  ["pointerdown", "touchstart", "mousedown", "click", "keydown"].forEach(function (evt) {
+    document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+  });
+
   function play(name) {
     if (!soundOn) return;
-    var base = sounds[name];
-    if (!base) return;
+    var vol = SOUND_VOLUMES[name];
+    if (vol === undefined) return;
+    var ctx = audioCtx;
+    if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+      try { var rp = ctx.resume(); if (rp && typeof rp.catch === "function") rp.catch(function () {}); } catch (e) {}
+    }
+    // 1) Web Audio buffer (0ms latency, never blocked once unlocked)
+    var buf = soundBuffers[name];
+    if (ctx && buf && ctx.state === "running") {
+      try {
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var gain = ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
+    // 2) Fallback: reuse the single <audio> instance (pause -> rewind -> play)
+    var a = sounds[name];
+    if (!a) return;
     try {
-      var a = base.cloneNode();
-      a.volume = name === "tap" ? 0.65 : 0.9;
-      a.play().catch(function () {
-        try { base.currentTime = 0; base.play().catch(function () {}); } catch (e2) {}
-      });
+      a._playCount++;
+      a.muted = false;
+      a.pause();
+      try { a.currentTime = 0; } catch (e) {}
+      a.volume = vol;
+      var p = a.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
     } catch (e) {}
   }
 
