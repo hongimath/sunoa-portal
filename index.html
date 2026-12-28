@@ -336,6 +336,9 @@
   .act-link.dbl5 { border-color: #F6C5AA; background: #FFF8F4; }
   .act-link.dbl5 .act-num { background: #E87D4B; color: #FFF; }
   .act-link.dbl5 .act-go { color: #E87D4B; }
+  .act-link.numorder { border-color: #DEC4F2; background: #FBF6FF; }
+  .act-link.numorder .act-num { background: #8A3BA8; color: #FFFFFF; }
+  .act-link.numorder .act-go { color: #8A3BA8; }
 
 
   /* Stage Tabs */
@@ -770,11 +773,11 @@
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">7개</div>
+          <div class="metric-val live">8개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">9개</div>
+          <div class="metric-val">10개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -883,7 +886,7 @@
 
       <div class="featured-card coral">
         <button class="feat-cover-btn" type="button" data-open-book="1-2" aria-label="1-2호 상세 보기">
-          <span class="cover-live-badge coral">활동 2개</span>
+          <span class="cover-live-badge coral">활동 3개</span>
           <img src="cover_1_2.jpg" alt="수와 노는 아이 1-2호 표지" />
         </button>
 
@@ -924,6 +927,15 @@
               <span class="act-meta">
                 <div class="act-name">짝수 반 가르기</div>
                 <div class="act-sub">사과 나누기 · 같은 수 가르기 · 도전! 10문제</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
+
+            <a class="act-link numorder" href="./num-order/">
+              <span class="act-num">3</span>
+              <span class="act-meta">
+                <div class="act-name">1~20 수 카드 배열</div>
+                <div class="act-sub">오름차순 → · 내림차순 ← · 도전! 10문제</div>
               </span>
               <span class="act-go">열기 ▶</span>
             </a>
@@ -1111,6 +1123,12 @@
               name: "짝수 반 가르기",
               sub: "사과 나누기 · 같은 수 가르기 · 도전! 10문제",
               url: "half-split/"
+            },
+            {
+              cls: "numorder", num: "3",
+              name: "1~20 수 카드 배열",
+              sub: "오름차순 → · 내림차순 ← · 도전! 10문제",
+              url: "num-order/"
             }
           ]
         });
