@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>SNOA QA harness</title>
+<style>body{margin:0;background:#222}#host{position:absolute;left:0;top:0}iframe{border:0;background:#fff;display:block;position:absolute;left:0;top:0}</style>
+</head><body>
+<div id="host"></div>
+<script>
+var APPS = [
+  {name:"paw-5", path:"paw-5"},
+  {name:"dot-5", path:"dot-5"},
+  {name:"balance", path:"balance"},
+  {name:"six-to-ten", path:"six-to-ten"},
+  {name:"six-to-ten-balance", path:"six-to-ten-balance"},
+  {name:"doubles-5", path:"doubles-5"},
+  {name:"half-split", path:"half-split"},
+  {name:"num-order", path:"num-order"},
+  {name:"ten-plus", path:"ten-plus"},
+  {name:"coin-bundle", path:"coin-bundle"},
+  {name:"make-ten", path:"make-ten"},
+  {name:"tetrabolo", path:"tetrabolo"}
+];
+var VIEWS = [[375,812,"phone"],[768,1024,"tab-port"],[1024,768,"tab-land"],[1024,640,"tab-land-640"]];
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+function describe(el){
+  var s = el.tagName.toLowerCase();
+  if (el.id) s += "#" + el.id;
+  if (el.className && typeof el.className === "string") s += "." + el.className.trim().split(/\s+/).slice(0,3).join(".");
+  return s;
+}
+
+function inspect(doc, win){
+  var de = doc.documentElement;
+  var imgs = Array.prototype.slice.call(doc.querySelectorAll("img"));
+  var broken = imgs.filter(function(im){ return !(im.complete && im.naturalWidth > 0); })
+                   .map(function(im){ return im.getAttribute("src"); });
+  var offendersB = [], offendersR = [];
+  var all = doc.querySelectorAll("body *");
+  for (var i=0;i<all.length;i++){
+    var el = all[i];
+    var cs = win.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") continue;
+    var r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    if (r.bottom > win.innerHeight + 1) offendersB.push({el: describe(el), bottom: Math.round(r.bottom - win.innerHeight)});
+    if (r.right > win.innerWidth + 1) offendersR.push({el: describe(el), right: Math.round(r.right - win.innerWidth)});
+  }
+  offendersB.sort(function(a,b){return b.bottom-a.bottom;});
+  offendersR.sort(function(a,b){return b.right-a.right;});
+  return {
+    scrollH: de.scrollHeight, scrollW: de.scrollWidth,
+    innerH: win.innerHeight, innerW: win.innerWidth,
+    overH: de.scrollHeight - win.innerHeight, overW: de.scrollWidth - win.innerWidth,
+    imgCount: imgs.length, broken: broken,
+    brokenSrcs: imgs.map(function(im){return im.getAttribute("src") + ":" + im.naturalWidth;}),
+    deepB: offendersB.slice(0,6), deepR: offendersR.slice(0,4)
+  };
+}
+
+window.runApp = async function(name, vIdx){
+  var app = APPS.filter(function(a){return a.name===name;})[0];
+  var out = [];
+  var host = document.getElementById("host");
+  for (var vi=0; vi<VIEWS.length; vi++){
+    if (vIdx && vIdx.indexOf(vi) < 0) continue;
+    var v = VIEWS[vi];
+    var f = document.createElement("iframe");
+    f.width = v[0]; f.height = v[1];
+    f.src = "./" + app.path + "/?qa=" + Date.now() + "-" + Math.random().toString(36).slice(2,7);
+    host.appendChild(f);
+    await new Promise(function(res){ f.onload = res; setTimeout(res, 8000); });
+    var doc = f.contentDocument, win = f.contentWindow;
+    try { await doc.fonts.ready; } catch(e){}
+    await sleep(350);
+    var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+    if (!tabs.length) tabs = [null];
+    for (var i=0;i<tabs.length;i++){
+      if (tabs[i]) { tabs[i].click(); await sleep(350); }
+      var info = inspect(doc, win);
+      out.push(Object.assign({app:name, view:v[2], vw:v[0], vh:v[1], tab:i+1, tabLabel: tabs[i] ? tabs[i].textContent.trim().slice(0,20) : "-"}, info));
+    }
+    f.remove();
+  }
+  window.__res = (window.__res || []).concat(out);
+  return out;
+};
+window.qaReady = true;
+</script>
+</body></html>
