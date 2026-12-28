@@ -50,7 +50,7 @@
 
   .app {
     flex: 1 1 auto; width: 100%; max-width: 920px;
-    margin: 0 auto; padding: 12px 16px 24px;
+    margin: 0 auto; padding: 12px 16px 14px;
     display: flex; flex-direction: column; gap: 14px;
   }
 
@@ -275,7 +275,7 @@
   /* Step-1 result: Y-shaped half-split number bond */
   .s1-result {
     display: flex; justify-content: center; align-items: center;
-    min-height: clamp(160px, 40vw, 190px);
+    min-height: clamp(155px, 40vw, 190px);
     opacity: 0; transform: scale(0.82);
     transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
@@ -445,7 +445,7 @@
     .basket { flex: 1 1 42%; width: auto; }
     .tray { padding: 8px clamp(10px, 1.6vw, 20px); min-height: calc(2 * var(--tray-apple) + 22px); }
     .plates { flex: 1 1 58%; gap: 16px; }
-    .s1-result { min-height: 170px; }
+    .s1-result { min-height: 205px; }
     .bond-stage { padding: 18px 16px 14px; gap: 8px; }
     .quiz-stage { padding: 24px 14px; }
   }
@@ -543,8 +543,8 @@
         </div>
       </div>
     </div>
-    <div class="s1-result" id="s1Result" aria-live="polite"></div>
     <div class="feedback" id="s1Feedback">사과를 끌어다 놓거나 톡 눌러 옮겨요!</div>
+    <div class="s1-result" id="s1Result" aria-live="polite"></div>
   </section>
 
   <!-- STEP 2: Same-number split bond card -->
