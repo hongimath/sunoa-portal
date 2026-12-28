@@ -79,7 +79,7 @@ window.runApp = async function(name, vIdx, css){
     var o = await openFrame(app, v);
     var doc = o.doc, win = o.win, f = o.f;
     if (css) { var st = doc.createElement("style"); st.textContent = css; doc.head.appendChild(st); await sleep(100); }
-    var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+    var tabs = Array.prototype.slice.call(doc.querySelectorAll(".tabs .tab, nav.modes .mode-btn"));
     if (!tabs.length) tabs = [null];
     for (var i=0;i<tabs.length;i++){
       if (tabs[i]) { tabs[i].click(); await sleep(300); }
@@ -99,7 +99,7 @@ window.tryCss = async function(name, vIdx, css){
   var o = await openFrame(app, v);
   var doc = o.doc, win = o.win, f = o.f;
   if (css) { var st = doc.createElement("style"); st.id="__cand"; st.textContent = css; doc.head.appendChild(st); await sleep(120); }
-  var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+  var tabs = Array.prototype.slice.call(doc.querySelectorAll(".tabs .tab, nav.modes .mode-btn"));
   if (!tabs.length) tabs = [null];
   var out = [];
   for (var i=0;i<tabs.length;i++){
@@ -116,7 +116,7 @@ window.detail = async function(name, vIdx, tabIdx, selectors){
   var v = VIEWS[vIdx];
   var o = await openFrame(app, v);
   var doc = o.doc, win = o.win, f = o.f;
-  var tabs = Array.prototype.slice.call(doc.querySelectorAll("nav.tabs .tab, nav.modes .mode-btn"));
+  var tabs = Array.prototype.slice.call(doc.querySelectorAll(".tabs .tab, nav.modes .mode-btn"));
   if (tabIdx >= 0 && tabs[tabIdx]) { tabs[tabIdx].click(); await sleep(300); }
   var out = {};
   for (var k=0;k<selectors.length;k++){
