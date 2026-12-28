@@ -200,7 +200,7 @@
     display: grid;
     grid-template-columns: 126px minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
+    align-items: center;
     min-width: 0;
   }
   @media (min-width: 680px) {
@@ -210,19 +210,9 @@
       padding: 20px;
     }
   }
-  @media (max-width: 440px) {
-    .featured-card {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .feat-cover-btn {
-      align-self: flex-start;
-      max-width: 190px;
-      margin: 0 auto;
-    }
-  }
   .feat-cover-btn {
     display: block;
-    align-self: start;
+    align-self: center;
     width: 100%;
     height: auto;
     margin: 0;
@@ -237,6 +227,17 @@
     font-size: 0;
     box-shadow: 0 8px 18px rgba(249, 132, 143, 0.22);
     transition: transform 0.14s ease;
+  }
+  @media (max-width: 440px) {
+    .featured-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feat-cover-btn {
+      justify-self: center;
+      width: 100%;
+      max-width: 190px;
+      margin: 0 auto;
+    }
   }
   .feat-cover-btn:active { transform: scale(0.97); }
   .feat-cover-btn img {
