@@ -239,6 +239,26 @@
   @keyframes trophyWiggle { 0%,100%{transform:rotate(-5deg) scale(1)} 50%{transform:rotate(5deg) scale(1.08)} }
   @keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(520deg);opacity:0.15} }
 
+  /* ===== 도전! 10문제 진행 중 이탈 확인 모달 ===== */
+  .leave-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(36, 32, 27, 0.52); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; overflow: hidden;
+  }
+  .leave-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
+  .leave-card {
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 26px;
+    padding: 26px 24px 22px; max-width: 360px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    animation: popBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .leave-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+  .leave-desc { margin: 0 0 20px; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+  .leave-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .leave-btns .btn { min-height: 48px; }
+  .btn-leave { background: #F3EFE8; color: #4E453C; }
+
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
@@ -401,6 +421,18 @@
   </div>
 </div>
 
+<!-- 도전! 10문제 진행 중 이탈 확인 모달 -->
+<div class="leave-overlay" id="leaveConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmDesc">
+  <div class="leave-card">
+    <h2 class="leave-title" id="leaveConfirmTitle">정말 그만두시겠어요?</h2>
+    <p class="leave-desc" id="leaveConfirmDesc">지금 나가면 도전! 10문제를 처음부터 다시 풀어야 해요.</p>
+    <div class="leave-btns">
+      <button class="btn btn-leave" id="leaveConfirmQuitBtn" type="button">나가기</button>
+      <button class="btn btn-coral" id="leaveConfirmStayBtn" type="button">계속 풀기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const PIP_MAP = {
@@ -494,16 +526,22 @@
   let autoTimer = null;
   function clearAuto() { stopChant(); if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
 
+  function applyTab(step) {
+    clearAuto();
+    curStep = step;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", Number(t.dataset.step) === curStep));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
+    if (curStep === 1) renderS1(false);
+    if (curStep === 2) renderS2(false);
+    if (curStep === 3) { makeS3Deck(); renderS3(false); } // 도전! 10문제 진입 시 항상 새 랜덤 10문제(1 / 10)로 시작 (2026-12-29)
+  }
   document.querySelectorAll(".tab").forEach(tab => {
     tab.addEventListener("click", () => {
-      clearAuto();
-      curStep = Number(tab.dataset.step);
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${curStep}`));
+      const target = Number(tab.dataset.step);
+      if (target === curStep) return;
+      if (guardChLeave(() => { applyTab(target); })) return;
       play("tap");
-      if (curStep === 1) renderS1(false);
-      if (curStep === 2) renderS2(false);
-      if (curStep === 3) { makeS3Deck(); renderS3(false); } // 도전! 10문제 진입 시 항상 새 랜덤 10문제(1 / 10)로 시작 (2026-12-29)
+      applyTab(target);
     });
   });
 
@@ -624,7 +662,7 @@
   });
 
   // STEP 3: 10-question rapid mixed challenge
-  let s3Deck = [], s3Idx = 0, s3Locked = false;
+  let s3Deck = [], s3Idx = 0, s3Locked = false, s3Done = false, s3Answered = false;
   const s3Stage = document.getElementById("s3Stage");
   const s3Eq = document.getElementById("s3Eq");
   const s3Progress = document.getElementById("s3Progress");
@@ -637,7 +675,7 @@
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-    s3Deck = arr; s3Idx = 0;
+    s3Deck = arr; s3Idx = 0; s3Done = false; s3Answered = false;
   }
   makeS3Deck();
 
@@ -655,6 +693,7 @@
   }
   buildPad(s3Pad, (v, btn) => {
     if (s3Locked) return;
+    s3Answered = true; // 보기 버튼을 한 번이라도 누르면 이탈 확인 모달 대상 (정답·오답 모두)
     const n = s3Deck[s3Idx];
     if (v === n + n) {
       s3Locked = true; btn.classList.add("correct");
@@ -663,6 +702,7 @@
       s3Feedback.className = "feedback ok";
       const isFinal = (s3Idx === s3Deck.length - 1);
       if (isFinal) {
+        s3Done = true;
         addStar(6); play("fanfare");
         autoTimer = setTimeout(() => {
           if (curStep !== 3) return;
@@ -710,6 +750,47 @@
   document.getElementById("celebCloseBtn").addEventListener("click", hideCelebration);
   document.getElementById("celebRetryBtn").addEventListener("click", () => {
     hideCelebration(); clearAuto(); makeS3Deck(); play("tap"); renderS3(false);
+  });
+
+  /* ---------- 탭 이동 · 도전! 10문제 이탈 확인 ---------- */
+  const leaveConfirmOverlay = document.getElementById("leaveConfirmOverlay");
+  const leaveConfirmStayBtn = document.getElementById("leaveConfirmStayBtn");
+  const leaveConfirmQuitBtn = document.getElementById("leaveConfirmQuitBtn");
+  let leaveConfirmAction = null;
+
+  function chLeaveGuardNeeded() {
+    if (curStep !== 3) return false;
+    if (celebOverlay.classList.contains("show")) return false;
+    if (s3Done) return false;
+    return s3Idx > 0 || s3Locked === true || s3Answered === true;
+  }
+  function closeLeaveConfirm() { leaveConfirmOverlay.classList.remove("show"); }
+  function guardChLeave(action) {
+    if (curStep !== 3 || !chLeaveGuardNeeded()) return false;
+    leaveConfirmAction = action;
+    play("tap");
+    leaveConfirmOverlay.classList.add("show");
+    try { leaveConfirmStayBtn.focus(); } catch (e) {}
+    return true;
+  }
+  leaveConfirmStayBtn.addEventListener("click", () => {
+    play("tap");
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+  });
+  leaveConfirmQuitBtn.addEventListener("click", () => {
+    play("tap");
+    const act = leaveConfirmAction;
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+    if (act) act();
+  });
+
+  // 맨 위 ← 학습 포털 버튼도 도전! 10문제 진행 중이면 이탈 확인 모달 (포털 사본에만 있음)
+  document.querySelectorAll(".portal-back-btn").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (guardChLeave(() => { window.location.href = a.getAttribute("href"); })) e.preventDefault();
+    });
   });
 
   renderS1(false);
