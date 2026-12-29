@@ -1063,8 +1063,19 @@
     t2HintBox.hidden = false;
     t2HintBox.textContent = t2HintText();
   }
+  function t2ApplyHintUI() {
+    t2HintToggle.classList.toggle("on", t2HintOn);
+    t2HintToggle.setAttribute("aria-pressed", t2HintOn ? "true" : "false");
+    t2UpdateHint();
+  }
+  // v5: 힌트는 누른 그 문제에서만 — 새 문제(다음 ▶ · 정답 후 자동 넘김 · 모드 전환 · 탭 복귀)로 들어가면 항상 OFF
+  function t2ResetHint() {
+    t2HintOn = false;
+    t2ApplyHintUI();
+  }
 
   function t2Render(solved = false) {
+    if (!solved) t2ResetHint();
     const list = T2_LISTS[t2Mode];
     const v = list[t2Idx[t2Mode]];
     t2Progress.textContent = `${t2Idx[t2Mode] + 1} / ${list.length}`;
@@ -1170,9 +1181,7 @@
   t2HintToggle.addEventListener("click", () => {
     play("tap");
     t2HintOn = !t2HintOn;
-    t2HintToggle.classList.toggle("on", t2HintOn);
-    t2HintToggle.setAttribute("aria-pressed", t2HintOn ? "true" : "false");
-    t2UpdateHint();
+    t2ApplyHintUI();
   });
 
   /* ============================================================
