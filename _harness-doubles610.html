@@ -164,7 +164,7 @@
       let i1 = chQ(); clickOpt("#chOpts", i1.ans); await sleep(1500);
       out.lv_after_q1 = q("#chProgress").textContent;
       clickTab(1); await sleep(200);
-      out.lv_modal1 = [q("#leaveConfirmOverlay").classList.contains("show"), q("#leaveConfirmTitle").textContent, q("#leaveConfirmDesc").textContent, q("#leaveConfirmQuitBtn").textContent, q("#leaveConfirmStayBtn").textContent, activePanel()];
+      out.lv_modal1_txt = [q("#leaveConfirmOverlay").classList.contains("show"), q("#leaveConfirmTitle").textContent, q("#leaveConfirmDesc").textContent, q("#leaveConfirmQuitBtn").textContent, q("#leaveConfirmStayBtn").textContent, activePanel()];
       m("lv_modal1");
       q("#leaveConfirmStayBtn").click(); await sleep(150);
       out.lv_stay = [q("#leaveConfirmOverlay").classList.contains("show"), activePanel(), q("#chProgress").textContent];
