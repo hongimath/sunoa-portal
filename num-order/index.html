@@ -1167,7 +1167,7 @@
       play("tap");
       if (curStep === 1) g1.enter();
       if (curStep === 2) g2.enter();
-      if (curStep === 3) g3.enter();
+      if (curStep === 3) g3.restartAll(); // 도전! 10문제 진입 시 항상 새 랜덤 10문제(1 / 10)로 시작 (2026-12-29)
     });
   });
 

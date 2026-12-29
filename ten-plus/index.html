@@ -1672,7 +1672,7 @@
       if (p2Mode === "principle") bRender();
       else p2.enter();
     }
-    if (curStep === 3) p3.enter();
+    if (curStep === 3) p3.restartAll(); // 도전! 10문제 진입 시 항상 새 랜덤 10문제(1 / 10)로 시작 (2026-12-29)
   }
   for (var ti = 0; ti < tabBtns.length; ti++) {
     (function (tab) {

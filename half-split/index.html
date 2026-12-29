@@ -824,7 +824,7 @@
       play("tap");
       if (curStep === 1) startS1(s1Mode === "order" ? S1_SEQ[s1Idx] : drawS1Random(s1Target));
       if (curStep === 2) renderS2(false);
-      if (curStep === 3) renderS3(false);
+      if (curStep === 3) { makeS3Deck(); renderS3(false); } // 도전! 10문제 진입 시 항상 새 랜덤 10문제(1 / 10)로 시작 (2026-12-29)
     });
   });
 
