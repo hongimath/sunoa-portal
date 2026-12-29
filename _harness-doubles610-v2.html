@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness v2 · doubles-6-to-10 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const W = Number(P.get("w") || 375), H = Number(P.get("h") || 812);
+  const test = P.get("test") || "t1";
+  const APP = "/sunoa-portal/doubles-6-to-10/?qa=" + Date.now();
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  f.style.width = W + "px";
+  f.style.height = H + "px";
+  if (test === "shot") outEl.style.display = "none";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  f.src = APP;
+  await new Promise((r) => { f.onload = r; setTimeout(r, 9000); });
+  await sleep(400);
+  const d = f.contentDocument, win = f.contentWindow;
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => [...d.querySelectorAll(s)];
+  const out = { W, H, test };
+
+  function m(label) {
+    const de = d.documentElement;
+    let maxRight = 0, worst = "";
+    d.querySelectorAll(".app *, .leave-card, .celeb-card, .confetti-piece").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.right > win.innerWidth + 0.6 && r.right > maxRight) {
+        maxRight = r.right; worst = el.tagName + "." + (el.className || "");
+      }
+    });
+    const badImgs = [...d.images].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src"));
+    out["m_" + label] = [de.scrollHeight - win.innerHeight, de.scrollWidth - win.innerWidth, Math.round(maxRight - win.innerWidth) + (worst ? " " + worst : ""), badImgs.length];
+  }
+  function slotState(id) {
+    const el = q("#" + id);
+    return el.textContent + "|" + (el.classList.contains("filled") ? "F" : "-") + (el.classList.contains("pop") ? "P" : "");
+  }
+  function t1State(label) {
+    m(label);
+    out["s_" + label] = {
+      eq: q("#t1EqA").textContent + "+" + q("#t1EqB").textContent,
+      tens: slotState("t1Tens"),
+      ones: slotState("t1Ones"),
+      final: q("#t1FinalIn").textContent,
+      finalShow: q("#t1Final").classList.contains("show"),
+      fb: q("#t1Feedback").textContent,
+      btn: q("#t1StepBtn").textContent,
+      chip5: q("#t1Chip5").textContent + "|" + q("#t1Chip5").classList.contains("show"),
+      chipR: q("#t1ChipR").textContent + "|" + q("#t1ChipR").classList.contains("show"),
+    };
+    const pill = q("#t1Eq").getBoundingClientRect();
+    const st = q("#t1Stage").getBoundingClientRect();
+    out["fit_" + label] = [Math.round(pill.width), Math.round(st.width), Math.round(pill.right - st.right), Math.round(st.left - pill.left)];
+  }
+  function clickChip(i) { qa("#t1Chips .num-chip")[i].click(); }
+  function clickTab(step) { qa(".tab").find((t) => Number(t.dataset.step) === step).click(); }
+
+  try {
+    if (test === "t1") {
+      // 6+6: init -> step1 -> step2
+      await sleep(200);
+      t1State("init");
+      q("#t1StepBtn").click(); await sleep(750);
+      t1State("step1");
+      q("#t1StepBtn").click(); await sleep(1000);
+      t1State("step2");
+      // 7+7, 8+8, 9+9 complete
+      for (let i = 1; i <= 3; i++) {
+        clickChip(i); await sleep(150); m("init_" + (6 + i));
+        q("#t1StepBtn").click(); await sleep(750);
+        q("#t1StepBtn").click(); await sleep(1000);
+        const n = 6 + i;
+        out["s_n" + n] = [slotState("t1Tens"), slotState("t1Ones"), q("#t1FinalIn").textContent, q("#t1Feedback").textContent];
+        m("done_" + n);
+      }
+      // 10+10: init -> step1 -> step2
+      clickChip(4); await sleep(200);
+      t1State("init10");
+      q("#t1StepBtn").click(); await sleep(750);
+      t1State("step1_10");
+      q("#t1StepBtn").click(); await sleep(1000);
+      t1State("step2_10");
+      // 10+10 reset check: next number wraps to 6+6
+      q("#t1StepBtn").click(); await sleep(200);
+      t1State("wrap_6");
+      // regression: tab2 / tab3 initial screens
+      clickTab(2); await sleep(250); m("t2_init");
+      clickTab(3); await sleep(300); m("t3_init");
+      clickTab(1); await sleep(200); m("t1_back");
+      out.t1_back = [q("#t1Tens").textContent, q("#t1Ones").textContent, q("#t1Progress").textContent];
+      out.DONE = true;
+    } else if (test === "shot") {
+      const n = Number(P.get("n") || 1);
+      const state = P.get("state") || "step1";
+      if (n !== 1) { clickChip(n - 1); await sleep(200); }
+      if (state === "step1") { q("#t1StepBtn").click(); await sleep(800); }
+      else if (state === "step2") { q("#t1StepBtn").click(); await sleep(750); q("#t1StepBtn").click(); await sleep(1000); }
+      m("shot");
+      const pill = q("#t1Eq").getBoundingClientRect();
+      const st = q("#t1Stage").getBoundingClientRect();
+      out.fit = [Math.round(pill.width), Math.round(st.width), Math.round(pill.right - st.right), Math.round(st.left - pill.left)];
+      out.DONE = true;
+      outEl.style.display = "block";
+      outEl.textContent = JSON.stringify(out);
+      return;
+    }
+  } catch (e) {
+    out.error = String(e && e.stack || e);
+  }
+  outEl.textContent = JSON.stringify(out);
+})();
+</script>
+</body>
+</html>
