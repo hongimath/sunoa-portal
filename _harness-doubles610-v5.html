@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness v5 · doubles-6-to-10 hint auto-reset (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const W = Number(P.get("w") || 375), H = Number(P.get("h") || 812);
+  const APP = "/sunoa-portal/doubles-6-to-10/?v=5&qa=" + Date.now();
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  f.style.width = W + "px";
+  f.style.height = H + "px";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  f.src = APP;
+  await new Promise((r) => { f.onload = r; setTimeout(r, 9000); });
+  await sleep(300);
+  const d = f.contentDocument, win = f.contentWindow;
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => [...d.querySelectorAll(s)];
+  const out = { W, H };
+
+  function m(label) {
+    const de = d.documentElement;
+    let maxRight = 0, worst = "", maxBottom = 0, worstB = "", minLeft = 0, worstL = "";
+    qa(".app *, .leave-card, .celeb-card, .confetti-piece").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return;
+      const cn = (el.className && el.className.baseVal !== undefined) ? el.className.baseVal : el.className;
+      if (r.right > win.innerWidth + 0.6 && r.right - win.innerWidth > maxRight) { maxRight = r.right - win.innerWidth; worst = el.tagName + "." + cn; }
+      if (r.bottom > win.innerHeight + 0.6 && r.bottom - win.innerHeight > maxBottom) { maxBottom = r.bottom - win.innerHeight; worstB = el.tagName + "." + cn; }
+      if (r.left < -0.6 && -r.left > minLeft) { minLeft = -r.left; worstL = el.tagName + "." + cn; }
+    });
+    const badImgs = [...d.images].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src"));
+    out["m_" + label] = {
+      sY: de.scrollHeight - win.innerHeight,
+      sX: de.scrollWidth - win.innerWidth,
+      overR: Math.round(maxRight) + (worst ? " " + worst : ""),
+      overB: Math.round(maxBottom) + (worstB ? " " + worstB : ""),
+      underL: Math.round(minLeft) + (worstL ? " " + worstL : ""),
+      badImg: badImgs.length,
+    };
+  }
+  function clickTab(step) { qa(".tab").find((t) => Number(t.dataset.step) === step).click(); }
+  function clickMode(mode) { qa("#t2ModeSeg button").find((b) => b.dataset.mode === mode).click(); }
+  function state(label) {
+    m(label);
+    const hb = q("#t2HintBox");
+    const bl = d.querySelector(".branch-left");
+    const activeMode = qa("#t2ModeSeg button").find((b) => b.classList.contains("active"));
+    const gen = q("#t2Feedback").textContent;
+    out["s_" + label] = {
+      tab: qa(".tab").find((t) => t.classList.contains("active")).dataset.step,
+      mode: activeMode ? activeMode.dataset.mode : null,
+      prog: q("#t2Progress").textContent,
+      pressed: q("#t2HintToggle").getAttribute("aria-pressed"),
+      toggleOn: q("#t2HintToggle").classList.contains("on"),
+      hintOnCls: q("#t2CollectStage").classList.contains("hint-on"),
+      branch: win.getComputedStyle(bl).display,
+      hintBox: hb.hidden ? "hidden" : hb.textContent,
+      dice: q("#t2Eq").textContent,
+      collect: q("#t2CL").textContent + "+" + q("#t2CR").textContent + "=" + q("#t2CRes").textContent,
+      split: q("#t2STop").textContent + "→" + q("#t2SL").textContent + "," + q("#t2SR").textContent,
+      stage: q("#t2CollectStage").hidden ? "colHidden" : (q("#t2SplitStage").hidden ? (q("#t2DiceStage").hidden ? "none" : "dice") : "split"),
+      fb: gen,
+    };
+  }
+  function pick(label) {
+    const b = qa("#t2Opts .opt-btn").find((x) => x.textContent === String(label));
+    if (!b) return false;
+    b.click();
+    return true;
+  }
+  function wrongPick() {
+    const cur = out && q("#t2Feedback").textContent;
+    const correct = qa("#t2Opts .opt-btn").find((b) => b.textContent === String(answer()));
+    const w = qa("#t2Opts .opt-btn").find((b) => b !== correct);
+    if (w) w.click();
+    return w ? w.textContent : null;
+  }
+  function answer() {
+    // read the visible problem and compute its answer
+    const mode = qa("#t2ModeSeg button").find((b) => b.classList.contains("active")).dataset.mode;
+    if (mode === "split") return Number(q("#t2STop").textContent) / 2;
+    if (mode === "collect") return Number(q("#t2CL").textContent) * 2;
+    const n = Number(q("#t2Eq").textContent.replace(/[^0-9]/g, "").slice(0, 2));
+    // t2Eq text: "6+6=?" → first number appears twice
+    const m2 = q("#t2Eq").textContent.match(/\d+/);
+    return Number(m2[0]) * 2;
+  }
+
+  try {
+    await sleep(150);
+    // initial: tab1 active. Go to tab2 → default mode dice, hint OFF
+    clickTab(2); await sleep(250);
+    state("init_tab2");
+
+    // ---------- A. ⬇️ 수 모으기: 힌트 ON → 정답(자동 넘김) → 다음 문제 OFF ----------
+    clickMode("collect"); await sleep(250);
+    state("A0_collect_1_of_10_default");
+    q("#t2HintToggle").click(); await sleep(350);
+    state("A1_collect_hintON");
+    pick(answer()); await sleep(250);
+    state("A2_collect_solved_same_problem");
+    await sleep(1400);
+    state("A3_auto_next_hintOFF");
+
+    // ---------- B. ⬇️ 수 모으기: 힌트 ON → 다음 ▶ → OFF ----------
+    q("#t2HintToggle").click(); await sleep(250);
+    state("B1_collect_hintON_again");
+    q("#t2NextBtn").click(); await sleep(250);
+    state("B2_nextBtn_hintOFF");
+
+    // ---------- C. 같은 문제에서 다시 누르면 OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    state("C1_hintON");
+    q("#t2HintToggle").click(); await sleep(250);
+    state("C2_toggle_again_hintOFF");
+
+    // ---------- D. 같은 문제 오답 → 힌트 유지(같은 문제), 정답 후 자동 넘김 → OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    const wv = wrongPick(); await sleep(600);
+    state("D1_wrong_same_problem_hint_stays");
+    out.D1_wrongVal = wv;
+    pick(answer()); await sleep(250);
+    state("D2_solved");
+    await sleep(1400);
+    state("D3_auto_next_hintOFF");
+
+    // ---------- E. 모드 전환: 수 모으기 힌트 ON → 🎲 주사위 식 → OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    state("E0_collect_hintON");
+    clickMode("dice"); await sleep(300);
+    state("E1_modeSwitch_dice_hintOFF");
+
+    // ---------- F. 🎲 주사위 식: ON → 정답 자동 넘김 → OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    state("F1_dice_hintON");
+    pick(answer()); await sleep(250);
+    state("F2_dice_solved");
+    await sleep(1400);
+    state("F3_dice_auto_next_hintOFF");
+
+    // ---------- G. 🎲 주사위 식: ON → 다음 ▶ → OFF / ON → 탭 전환 복귀 → OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    state("G1_dice_hintON");
+    q("#t2NextBtn").click(); await sleep(250);
+    state("G2_dice_next_hintOFF");
+    q("#t2HintToggle").click(); await sleep(200);
+    state("G3_dice_hintON_before_tab");
+    clickTab(1); await sleep(250);
+    m("tab1_init");
+    out.tab1_prog = q("#t1Progress").textContent;
+    clickTab(2); await sleep(300);
+    state("G4_tabReturn_hintOFF");
+
+    // ---------- H. ⬆️ 똑같이 가르기: 모드 전환 → OFF, ON → 정답 자동 넘김 → OFF, ON → 다음 ▶ → OFF ----------
+    if (q("#t2HintToggle").getAttribute("aria-pressed") !== "true") { /* it is OFF now */ }
+    clickMode("split"); await sleep(300);
+    state("H0_split_default_hintOFF");
+    q("#t2HintToggle").click(); await sleep(200);
+    state("H1_split_hintON");
+    pick(answer()); await sleep(250);
+    state("H2_split_solved");
+    await sleep(1400);
+    state("H3_split_auto_next_hintOFF");
+    q("#t2HintToggle").click(); await sleep(200);
+    q("#t2NextBtn").click(); await sleep(250);
+    state("H4_split_next_hintOFF");
+
+    // ---------- I. 가르기 ON → 다른 모드 → OFF ----------
+    q("#t2HintToggle").click(); await sleep(200);
+    state("I0_split_hintON");
+    clickMode("collect"); await sleep(300);
+    state("I1_modeSwitch_collect_hintOFF");
+
+    // ---------- J. 3번 탭·1번 탭 회귀 ----------
+    clickTab(3); await sleep(350);
+    out.t3 = { prog: q("#chProgress").textContent, opts: qa("#chOpts .opt-btn").length };
+    m("tab3_init");
+    clickTab(2); await sleep(250);
+    state("J1_back_tab2_after_tab3");
+    clickTab(1); await sleep(200);
+    out.t1 = { prog: q("#t1Progress").textContent, btn: q("#t1StepBtn").textContent };
+    m("tab1_again");
+    out.DONE = true;
+  } catch (e) {
+    out.error = String((e && e.stack) || e);
+  }
+  outEl.textContent = JSON.stringify(out);
+})();
+</script>
+</body>
+</html>
