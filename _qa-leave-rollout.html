@@ -59,7 +59,7 @@
 
   // per-app driver
   function findBtn(btns, val) { for (const b of btns) { if (Number(b.getAttribute("aria-label") ? b.getAttribute("aria-label").replace(/[^0-9]/g, "") : b.textContent.trim()) === val) return b; } return null; }
-  const cfg = {
+  const CFGS = {
     "doubles-5": { kind: "tab", prog: "#s3Progress", adv: 1150, celeb: 650,
       correct: () => Number(q("#s3Eq").children[0].textContent) * 2,
       opts: () => qa("#s3Pad .pad-btn") },
@@ -82,7 +82,8 @@
     "make-ten": { kind: "mode", prog: "#quizLabel", adv: 420, celeb: 0,
       correct: () => Number(q("#numA").textContent) + Number(q("#numB").textContent),
       opts: () => qa(".choice-btn") }
-  }[app];
+  };
+  let cfg = CFGS[app];
 
   const progText = () => (q(cfg.prog) || {}).textContent.replace(/\s+/g, " ").trim();
   function challengeActive() { return cfg.kind === "tab" ? activeTab() === "3" : activeMode() === "quiz"; }
@@ -98,11 +99,11 @@
     win.dispatchEvent(new PE("pointerup", { bubbles: true, cancelable: true, pointerId: 11, pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
   }
   function clickCorrect() {
-    if (app === "num-order") { cfg.answerArr().forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
+    if (cfg.answerArr) { cfg.answerArr().forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
     const val = cfg.correct(); const b = findBtn(cfg.opts(), val); if (!b) throw new Error("no correct btn for " + val + " opts=" + cfg.opts().map(x => x.textContent).join(",")); click(b);
   }
   function clickWrong() {
-    if (app === "num-order") { const a = cfg.answerArr(); [a[1], a[0], a[2], a[3], a[4]].forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
+    if (cfg.answerArr) { const a = cfg.answerArr(); [a[1], a[0], a[2], a[3], a[4]].forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
     const val = cfg.correct(); const b = cfg.opts().find((x) => Number(x.getAttribute("aria-label") ? x.getAttribute("aria-label").replace(/[^0-9]/g, "") : x.textContent.trim()) !== val); if (!b) throw new Error("no wrong btn"); click(b);
   }
   async function advanceFromCorrect(isLast) {
@@ -110,6 +111,39 @@
     await sleep(cfg.adv + (isLast ? 0 : 0) + 320);
   }
   async function doLeave() { /* placeholder */ }
+
+  if (mode === "matrix") {
+    const apps = Object.keys(CFGS);
+    const views = [[375,812],[768,1024],[1024,768],[1024,640]];
+    const rows = [];
+    for (const ap of apps) {
+      for (const vv of views) {
+        const vw = vv[0], vh = vv[1];
+        cfg = CFGS[ap];
+        f.style.width = vw + "px"; f.style.height = vh + "px";
+        f.src = "./" + ap + "/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2,6) + vw;
+        await new Promise((r) => { let done = false; const to = setTimeout(() => { if (!done) { done = true; r(); } }, 9000); f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } }; });
+        await sleep(450);
+        d = f.contentDocument; win = f.contentWindow;
+        const rec = { app: ap, W: vw, H: vh };
+        try {
+          rec.init = measure("init").overflowPx;
+          enterChallenge(); await sleep(400);
+          rec.prog = progText();
+          rec.ch = measure("ch").overflowPx;
+          clickWrong(); await sleep(400);
+          leaveChallenge(); await sleep(350);
+          const mm = modalMeasure();
+          rec.modal = !!(mm && mm.open); rec.within = mm ? mm.within : null;
+          rec.cardW = mm ? mm.cardW : null; rec.ov = mm ? mm.ovOverflow : null; rec.z = mm ? mm.zIndex : null; rec.font = mm ? mm.font : null;
+          rec.mod = measure("modal").overflowPx;
+        } catch (e) { rec.err = String((e && e.stack) || e); }
+        rows.push(rec);
+      }
+    }
+    window.__QA = { mode: "matrix", rows, DONE: true };
+    return;
+  }
 
   const out = { app, W, H, mode };
   try {
