@@ -152,6 +152,18 @@
   }
   .eq-slot.filled { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
 
+  /* 자릿값 두 칸 (탭1 정답 칸) — 십의 자리 초록 · 일의 자리 골드 */
+  .place-duo { display: inline-flex; align-items: flex-end; gap: 7px; }
+  .place-col { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .place-lbl { font-size: clamp(9.5px, 2.3vw, 11.5px); font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+  .place-lbl.tens { color: var(--green-deep); }
+  .place-lbl.ones { color: #9A6300; }
+  .eq-slot.tens { border-color: var(--green-deep); background: var(--green-soft); color: var(--green-deep); }
+  .eq-slot.ones { border-color: #B47B1A; background: var(--gold-soft); color: #9A6300; }
+  .eq-slot.tens.filled { border-style: solid; border-color: var(--green-deep); background: var(--green-deep); color: #fff; }
+  .eq-slot.ones.filled { border-style: solid; border-color: #9A6300; background: #9A6300; color: #fff; }
+  .eq-slot.pop { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
   /* ===== Tab 1: 5가르기 스테이지 ===== */
   .split-stage {
     background: var(--green-soft); border: 3px solid var(--green-border); border-radius: 26px;
@@ -186,6 +198,9 @@
   .final-eq .c-green { color: var(--green-deep); }
   .final-eq .c-gold { color: #A06412; }
   .final-eq .c-ans { color: #9A5300; }
+  .final-eq .c-ans2 { display: inline-flex; }
+  .final-eq .c-tens { color: var(--green-deep); }
+  .final-eq .c-ones { color: #9A6300; }
   .final-eq .op { color: var(--ink); }
 
   /* ===== Tab 2 / 3: 모드 스위치 ===== */
@@ -382,6 +397,8 @@
     .stage-right { gap: 6px 8px; }
     .eq-pill, .q-pill { padding: 4px 16px; font-size: 32px; }
     .eq-slot { min-width: 46px; height: 38px; font-size: 28px; }
+    .place-duo { gap: 6px; }
+    .place-lbl { font-size: 10px; }
     .gather-chip { min-height: 36px; padding: 3px 16px; font-size: 22px; }
     .final-eq { min-height: 44px; padding: 3px 16px; font-size: 36px; }
     .t2-stage { padding: 10px 14px; gap: 6px; }
@@ -449,7 +466,19 @@
 
     <div class="split-stage" id="t1Stage">
       <div class="stage-left">
-        <div class="q-pill" id="t1Eq"></div>
+        <div class="q-pill" id="t1Eq">
+          <span id="t1EqA">6</span><span>+</span><span id="t1EqB">6</span><span>=</span>
+          <span class="place-duo">
+            <span class="place-col">
+              <span class="place-lbl tens">십</span>
+              <span class="eq-slot tens" id="t1Tens">?</span>
+            </span>
+            <span class="place-col">
+              <span class="place-lbl ones">일</span>
+              <span class="eq-slot ones" id="t1Ones">?</span>
+            </span>
+          </span>
+        </div>
         <div class="split-dice-row">
           <div class="twin">
             <div class="die green" id="t1G1"></div>
@@ -730,6 +759,10 @@
   const t1Progress = document.getElementById("t1Progress");
   const t1Stage = document.getElementById("t1Stage");
   const t1Eq = document.getElementById("t1Eq");
+  const t1EqA = document.getElementById("t1EqA");
+  const t1EqB = document.getElementById("t1EqB");
+  const t1Tens = document.getElementById("t1Tens");
+  const t1Ones = document.getElementById("t1Ones");
   const t1G = [document.getElementById("t1G1"), document.getElementById("t1G2")];
   const t1Y = [document.getElementById("t1Y1"), document.getElementById("t1Y2")];
   const t1Chip5 = document.getElementById("t1Chip5");
@@ -762,10 +795,22 @@
     t1ChipR.classList.remove("show");
     t1Chip5.textContent = "5 + 5 = ?";
     t1ChipR.textContent = `${r} + ${r} = ?`;
-    t1Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot">?</span>`;
+    t1EqA.textContent = n;
+    t1EqB.textContent = n;
+    t1Tens.textContent = "?";
+    t1Ones.textContent = "?";
+    [t1Tens, t1Ones].forEach((el) => el.classList.remove("filled", "pop"));
     t1Final.classList.remove("show");
     t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans">?</span>`;
     t1SetStepUI();
+  }
+
+  // 자릿값 칸 채움 (살짝 pop)
+  function t1SetSlot(el, digit) {
+    el.textContent = digit;
+    el.classList.remove("filled", "pop");
+    void el.offsetWidth;
+    el.classList.add("filled", "pop");
   }
 
   function t1SetStepUI() {
@@ -779,12 +824,14 @@
     } else if (t1Step === 1) {
       t1StepBtn.textContent = "② 노랑 나머지 모으기";
       t1StepBtn.classList.add("btn-green");
-      t1Feedback.textContent = "잘했어요! 이번엔 노랑 주사위 두 개를 모아 볼까요?";
+      t1Feedback.textContent = "5끼리 더해서 10! 십의 자리는 1이에요.";
       t1Feedback.className = "feedback";
     } else {
       t1StepBtn.textContent = "다음 수 ▶";
       t1StepBtn.classList.add("btn-gold");
-      t1Feedback.textContent = `딩동댕! 5 + 5 = 10, ${r} + ${r} = ${twice} → 10 + ${twice} = ${sum} ⭐`;
+      t1Feedback.textContent = r === 5
+        ? "딩동댕! 10이 두 번이라 20! 십의 자리 2, 일의 자리 0이에요 ⭐"
+        : `딩동댕! 5 + 5 = 10, ${r} + ${r} = ${twice} → 10 + ${twice} = ${sum} ⭐`;
       t1Feedback.className = "feedback ok";
     }
   }
@@ -800,6 +847,7 @@
       t1G.forEach((d) => { d.classList.remove("glow"); d.classList.add("used"); });
       t1Chip5.textContent = "5 + 5 = 10";
       t1Chip5.classList.add("show");
+      t1SetSlot(t1Tens, 1);
       t1Step = 1;
       t1Busy = false;
       t1SetStepUI();
@@ -823,9 +871,11 @@
         t1Step = 2;
         t1Busy = false;
         t1Stage.classList.add("solved");
-        t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans">${sum}</span>`;
+        const tens = Math.floor(sum / 10), ones = sum % 10;
+        if (tens !== 1) t1SetSlot(t1Tens, tens);
+        t1SetSlot(t1Ones, ones);
+        t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans2"><span class="c-tens">${tens}</span><span class="c-ones">${ones}</span></span>`;
         t1Final.classList.add("show");
-        t1Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot filled">${sum}</span>`;
         t1SetStepUI();
         play("good");
         addStar(1);
