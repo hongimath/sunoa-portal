@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness leave-modal rollout (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const app = P.get("app");
+  const W = Number(P.get("w") || 375), H = Number(P.get("h") || 812);
+  const mode = P.get("mode") || "overflow";
+  const f = document.getElementById("f"), outEl = document.getElementById("qa-out");
+  f.style.width = W + "px"; f.style.height = H + "px";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d, win;
+  async function load() {
+    f.src = "./" + app + "/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await new Promise((r) => { let done = false; const to = setTimeout(() => { if (!done) { done = true; r(); } }, 9000); f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } }; });
+    await sleep(500);
+    d = f.contentDocument; win = f.contentWindow;
+  }
+  const q = (s) => d.querySelector(s), qa = (s) => [...d.querySelectorAll(s)];
+  const click = (el) => { if (!el) throw new Error("click: null element"); el.click(); };
+  const modalOpen = () => { const o = q("#leaveConfirmOverlay"); return !!(o && o.classList.contains("show")); };
+  const activeTab = () => { const t = q(".tab.active"); return t ? t.dataset.step : null; };
+  const activeMode = () => { const b = q(".mode-btn.active"); return b ? b.getAttribute("data-mode") : null; };
+
+  function measure(label) {
+    const de = d.documentElement;
+    let worst = 0, worstSel = "";
+    qa("body *").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (r.right > win.innerWidth + 0.5) { if (r.right > worst) { worst = r.right; worstSel = el.tagName + "." + String(el.className).slice(0, 40); } }
+    });
+    return { label, innerW: win.innerWidth, clientW: de.clientWidth, scrollW: de.scrollWidth, overflowPx: Math.max(0, de.scrollWidth - de.clientWidth), worstRight: Math.round(worst * 10) / 10, worstSel };
+  }
+  function modalMeasure() {
+    const card = q(".leave-card"), ov = q(".leave-overlay");
+    if (!card) return null;
+    const r = card.getBoundingClientRect();
+    return { open: modalOpen(), title: (q("#leaveConfirmTitle") || {}).textContent, desc: (q("#leaveConfirmDesc") || {}).textContent,
+      quit: (q("#leaveConfirmQuitBtn") || {}).textContent, stay: (q("#leaveConfirmStayBtn") || {}).textContent,
+      cardW: Math.round(r.width), cardLeft: Math.round(r.left), cardRight: Math.round(r.right), cardTop: Math.round(r.top), cardBottom: Math.round(r.bottom),
+      within: r.left >= 0 && r.right <= win.innerWidth + 0.5 && r.top >= 0 && r.bottom <= win.innerHeight + 0.5,
+      zIndex: win.getComputedStyle(ov).zIndex, font: win.getComputedStyle(q(".leave-title")).fontFamily.split(",")[0], ovOverflow: Math.max(0, ov.scrollWidth - ov.clientWidth) };
+  }
+
+  // per-app driver
+  function findBtn(btns, val) { for (const b of btns) { if (Number(b.getAttribute("aria-label") ? b.getAttribute("aria-label").replace(/[^0-9]/g, "") : b.textContent.trim()) === val) return b; } return null; }
+  const cfg = {
+    "doubles-5": { kind: "tab", prog: "#s3Progress", adv: 1150, celeb: 650,
+      correct: () => Number(q("#s3Eq").children[0].textContent) * 2,
+      opts: () => qa("#s3Pad .pad-btn") },
+    "half-split": { kind: "tab", prog: "#s3Progress", adv: 1200, celeb: 700,
+      correct: () => Number(q("#s3Eq").children[0].textContent) / 2,
+      opts: () => qa("#s3Pad .pad-btn") },
+    "six-to-ten-balance": { kind: "tab", prog: "#s3Progress", adv: 1500, celeb: 700,
+      correct: () => { const sp = qa("#s3Eq > span").map((x) => x.textContent.trim()); return Number(sp[sp.length - 1]) - 5; },
+      opts: () => qa("#s3Pad .pad-btn") },
+    "num-order": { kind: "tab", prog: "#g3Progress", adv: 1700, celeb: 700,
+      answerArr: () => { const vals = qa("#g3Tray .tcell .card").map((c) => Number(c.textContent)); const asc = q("#g3Dir").classList.contains("asc"); return vals.slice().sort((a, b) => asc ? a - b : b - a); } },
+    "ten-plus": { kind: "tab", prog: "#p3Progress", adv: 1150, celeb: 650,
+      correct: () => { const t = q("#p3Eq").textContent.replace(/\s+/g, ""); let m;
+        if ((m = t.match(/^10\+(\d+)=/))) return 10 + Number(m[1]);
+        if ((m = t.match(/^(\d+)\+10=/))) return Number(m[1]) + 10;
+        if ((m = t.match(/^(\d+)=10\+\?$/))) return Number(m[1]) - 10;
+        if ((m = t.match(/^(\d+)=\?\+10$/))) return Number(m[1]) - 10;
+        return NaN; },
+      opts: () => qa("#p3Options .opt") },
+    "make-ten": { kind: "mode", prog: "#quizLabel", adv: 420, celeb: 0,
+      correct: () => Number(q("#numA").textContent) + Number(q("#numB").textContent),
+      opts: () => qa(".choice-btn") }
+  }[app];
+
+  const progText = () => (q(cfg.prog) || {}).textContent.replace(/\s+/g, " ").trim();
+  function challengeActive() { return cfg.kind === "tab" ? activeTab() === "3" : activeMode() === "quiz"; }
+  function enterChallenge() { if (cfg.kind === "tab") click(q('.tab[data-step="3"]')); else click(q('.mode-btn[data-mode="quiz"]')); }
+  function leaveChallenge() { if (cfg.kind === "tab") click(q('.tab[data-step="1"]')); else click(q('.mode-btn[data-mode="hands"]')); }
+  function landedAway() { return cfg.kind === "tab" ? activeTab() === "1" : activeMode() === "hands"; }
+  function clickCorrect() {
+    if (app === "num-order") { cfg.answerArr().forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); click(card); }); return; }
+    const val = cfg.correct(); const b = findBtn(cfg.opts(), val); if (!b) throw new Error("no correct btn for " + val + " opts=" + cfg.opts().map(x => x.textContent).join(",")); click(b);
+  }
+  function clickWrong() {
+    if (app === "num-order") { const a = cfg.answerArr(); [a[1], a[0], a[2], a[3], a[4]].forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); click(card); }); return; }
+    const val = cfg.correct(); const b = cfg.opts().find((x) => Number(x.getAttribute("aria-label") ? x.getAttribute("aria-label").replace(/[^0-9]/g, "") : x.textContent.trim()) !== val); if (!b) throw new Error("no wrong btn"); click(b);
+  }
+  async function advanceFromCorrect(isLast) {
+    if (cfg.kind === "mode") { await sleep(cfg.adv); const nb = q(".action-area .btn-next"); if (nb) click(nb); await sleep(320); return; }
+    await sleep(cfg.adv + (isLast ? 0 : 0) + 320);
+  }
+  async function doLeave() { /* placeholder */ }
+
+  const out = { app, W, H, mode };
+  try {
+    await load();
+    out.m1 = measure("initial");
+    if (mode === "overflow") {
+      enterChallenge(); await sleep(400);
+      out.challengeProg = progText();
+      out.m2 = measure("challenge");
+      clickWrong(); await sleep(350);
+      leaveChallenge(); await sleep(350);
+      out.modalFromTab = modalMeasure();
+      out.modalShownOverflow = modalOpen();
+      out.modalShown = modalOpen();
+      out.m3 = measure("modalOpen");
+      out.DONE = true;
+      outEl.textContent = JSON.stringify(out, null, 1);
+      return;
+    }
+
+    // ================= scenario (full) =================
+    // 1) unanswered 1/10 -> leave directly (no modal)
+    enterChallenge(); await sleep(400);
+    out.s1_prog = progText();
+    leaveChallenge(); await sleep(350);
+    out.s1_noModal = !modalOpen(); out.s1_landed = landedAway();
+
+    // 2) wrong answer -> tab switch => modal
+    enterChallenge(); await sleep(400);
+    out.s2_progFresh = progText();
+    clickWrong(); await sleep(350);
+    leaveChallenge(); await sleep(350);
+    out.s2_modal = modalMeasure(); out.s2_modalShown = modalOpen();
+    click(q("#leaveConfirmStayBtn")); await sleep(300);
+    out.s2_stayClosed = !modalOpen(); out.s2_stayStillChallenge = challengeActive(); out.s2_stayProg = progText();
+    leaveChallenge(); await sleep(350);
+    out.s2_modalAgain = modalOpen();
+    click(q("#leaveConfirmQuitBtn")); await sleep(350);
+    out.s2_quitClosed = !modalOpen(); out.s2_quitLanded = landedAway();
+
+    // 3) unanswered 1/10 -> portal back link => direct navigation (no modal)
+    enterChallenge(); await sleep(400);
+    out.s3_prog = progText();
+    click(q(".portal-back-btn")); await sleep(900);
+    try { out.s3_url = f.contentWindow.location.pathname; out.s3_title = f.contentDocument.title; } catch (e) { out.s3_err = String(e); }
+    out.s3_landedPortal = /\/sunoa-portal\/$/.test(out.s3_url || "") || /학습 포털/.test(out.s3_title || "");
+
+    // 4) wrong answer -> portal back => modal -> stay -> again -> quit => navigates portal
+    await load();
+    enterChallenge(); await sleep(400);
+    clickWrong(); await sleep(350);
+    click(q(".portal-back-btn")); await sleep(350);
+    out.s4_modalShown = modalOpen(); out.s4_stillApp = /\/sunoa-portal\/[a-z0-9-]+\//.test(f.contentWindow.location.pathname);
+    out.s4_modal = modalMeasure();
+    click(q("#leaveConfirmStayBtn")); await sleep(300);
+    out.s4_stayOk = !modalOpen() && challengeActive();
+    click(q(".portal-back-btn")); await sleep(350);
+    out.s4_modalAgain = modalOpen();
+    click(q("#leaveConfirmQuitBtn")); await sleep(1000);
+    try { out.s4_url = f.contentWindow.location.pathname; out.s4_title = f.contentDocument.title; } catch (e) { out.s4_err = String(e); }
+    out.s4_landedPortal = /\/sunoa-portal\/$/.test(out.s4_url || "") || /학습 포털/.test(out.s4_title || "");
+
+    // 5) correct answer -> 2/10 => modal
+    await load();
+    enterChallenge(); await sleep(400);
+    clickCorrect(); await advanceFromCorrect(false);
+    out.s5_prog = progText();
+    leaveChallenge(); await sleep(350);
+    out.s5_modalShown = modalOpen();
+    click(q("#leaveConfirmStayBtn")); await sleep(300);
+    out.s5_stayOk = !modalOpen() && challengeActive() && progText() === out.s5_prog;
+    leaveChallenge(); await sleep(350);
+    out.s5_modalAgain = modalOpen();
+    click(q("#leaveConfirmQuitBtn")); await sleep(350);
+    out.s5_quitLanded = landedAway() && !modalOpen();
+
+    // 6) complete 10/10 -> celebration/result -> leave without modal -> re-enter fresh 1/10 unanswered leaves directly
+    enterChallenge(); await sleep(400);
+    out.s6_startProg = progText();
+    for (let i = 0; i < 10; i++) {
+      clickCorrect();
+      await advanceFromCorrect(i === 9);
+    }
+    out.s6_after10Prog = progText();
+    await sleep(500);
+    if (cfg.kind === "tab") {
+      out.s6_celeb = q("#celebOverlay").classList.contains("show");
+      if (out.s6_celeb) click(q("#celebCloseBtn"));
+    } else {
+      out.s6_result = q("#resultCard").classList.contains("show");
+    }
+    await sleep(350);
+    leaveChallenge(); await sleep(400);
+    out.s6_noModalAfterDone = !modalOpen(); out.s6_landedAfterDone = landedAway();
+    enterChallenge(); await sleep(450);
+    out.s6_reenterProg = progText();
+    leaveChallenge(); await sleep(350);
+    out.s6_freshNoModal = !modalOpen(); out.s6_freshLanded = landedAway();
+
+    out.mFinal = measure("end");
+    out.DONE = true;
+  } catch (e) {
+    out.error = String((e && e.stack) || e);
+    out.DONE = "ERR";
+  }
+  outEl.textContent = JSON.stringify(out, null, 1);
+})().catch((e) => { document.getElementById("qa-out").textContent = "ERR " + ((e && e.stack) || e); });
+</script>
+</body>
+</html>
