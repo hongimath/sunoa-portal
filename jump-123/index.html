@@ -1274,7 +1274,7 @@
   });
 
   // ============================================================
-  // STEP 3 — 🏆 도전! 10문제 (v16): 식 맞히기 탭 안 최종 혼합 모드
+  // STEP 3 — 🏆 도전! 10문제 (v16): 식 맞히기 탭 안 최종 혼합 모드 (v17: 재진입 시 항상 새 10문제)
   //   ±1~3 수식 문제 5개 + ±1~3 ○보다 k 큰/작은 수 말 문제 5개 = 10문제 랜덤 셔플
   //   기존 t2(식 맞히기) 문제·진행률은 그대로 두고, 도전 모드 상태(ch*)는 따로 둔다.
   // ============================================================
@@ -1425,17 +1425,7 @@
       line2.hop(askingSmall ? -p.k : p.k, { arc: true, startDelay: 1100 }, chAfterHop);
     }
   }
-  function chEnter() {
-    line2.measure();
-    if (!chProblems.length) chProblems = chBuildDeck();
-    chStartProblem(clampNum(chIdx, 0, 9));
-  }
-  function chLeave() {
-    chClearTimers();
-    line2.cancel();
-    chBusy = false;
-  }
-  function chReset() {
+  function chStart() { // v17: 매번 새 랜덤 10문제로 1 / 10부터 시작 (진행 중 타이머 정리)
     chClearTimers();
     line2.cancel();
     chBusy = false;
@@ -1443,8 +1433,16 @@
     line2.measure();
     chStartProblem(0);
   }
+  function chLeave() {
+    chClearTimers();
+    line2.cancel();
+    chBusy = false;
+  }
+  function chReset() {
+    chStart();
+  }
   function t2EnterTab() {
-    if (t2Mode === "challenge") chEnter();
+    if (t2Mode === "challenge") chStart(); // v17: 3. 식 맞히기로 다시 들어오면 항상 새 10문제
     else t2Enter();
   }
   function t2LeaveTab() {
@@ -1463,7 +1461,7 @@
       btns[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
     if (mode === "challenge") {
-      chEnter();
+      chStart(); // v17: 🏆 도전! 10문제로 전환할 때마다 새 10문제
     } else {
       document.getElementById("t2Banner").hidden = false;
       document.getElementById("t2QCard").hidden = true;
