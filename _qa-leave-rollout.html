@@ -6,11 +6,11 @@
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }
   #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
-  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+  #qa-out { display: none; position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
 </style>
 </head>
 <body>
-<iframe id="f"></iframe>
+<iframe id="f" aria-hidden="true"></iframe>
 <pre id="qa-out">PENDING</pre>
 <script>
 (async () => {
@@ -126,7 +126,7 @@
       await sleep(400);
       out.afterTap = { tray: q("#g3TrayCount").textContent, filled: qa("#g3Board .bslot.filled").length, fb: q("#g3Feedback").textContent, slot0: (q("#g3Board .bslot") || {}).textContent };
       out.DONE = true;
-      outEl.textContent = JSON.stringify(out, null, 1);
+      window.__QA = out; outEl.textContent = JSON.stringify(out, null, 1);
       return;
     }
     if (mode === "overflow") {
@@ -140,7 +140,7 @@
       out.modalShown = modalOpen();
       out.m3 = measure("modalOpen");
       out.DONE = true;
-      outEl.textContent = JSON.stringify(out, null, 1);
+      window.__QA = out; outEl.textContent = JSON.stringify(out, null, 1);
       return;
     }
 
@@ -229,7 +229,7 @@
     out.error = String((e && e.stack) || e);
     out.DONE = "ERR";
   }
-  outEl.textContent = JSON.stringify(out, null, 1);
+  window.__QA = out; outEl.textContent = JSON.stringify(out, null, 1);
 })().catch((e) => { document.getElementById("qa-out").textContent = "ERR " + ((e && e.stack) || e); });
 </script>
 </body>
