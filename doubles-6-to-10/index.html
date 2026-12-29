@@ -121,7 +121,7 @@
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
     padding: calc(var(--die) * 0.17); gap: calc(var(--die) * 0.045); place-items: center;
     box-shadow: 0 6px 14px rgba(0,0,0,0.12), inset 0 -4px 0 rgba(0,0,0,0.12);
-    transition: opacity 0.3s ease, filter 0.3s ease, transform 0.25s ease;
+    transition: opacity 0.3s ease, filter 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
   }
   .die.green { background: var(--dice-green); }
   .die.gold { background: var(--dice-gold); }
@@ -129,12 +129,17 @@
   .pip { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: transparent; }
   .pip.on { background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
   .plus-sign { font-size: clamp(26px, 6vw, 40px); font-weight: 700; color: #5A5147; line-height: 1; }
-  .die.glow { animation: dieGlow 0.5s ease; }
+  /* 탭1 순차 모으기: 누른 주사위 두 개가 ~450ms 크게 강조/바운스 후 은은히 물러남 */
+  .die.glow { animation: dieGlow 0.48s cubic-bezier(0.34, 1.4, 0.64, 1) forwards; }
+  .die.green.glow { --glow-ring: rgba(187, 247, 208, 0.95); --glow-halo: rgba(22, 163, 74, 0.62); }
+  .die.gold.glow { --glow-ring: rgba(254, 240, 138, 0.95); --glow-halo: rgba(217, 155, 56, 0.64); }
   .die.used { opacity: 0.22; filter: grayscale(0.5); }
+  .die.soft { opacity: 0.55; filter: saturate(0.82); }
   @keyframes dieGlow {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,255,255,0.9), 0 8px 18px rgba(0,0,0,0.16); }
-    100% { transform: scale(1.03); }
+    0% { transform: scale(1); box-shadow: 0 6px 14px rgba(0,0,0,0.12), inset 0 -4px 0 rgba(0,0,0,0.12); }
+    45% { transform: scale(1.12); box-shadow: 0 0 0 6px var(--glow-ring, rgba(255,255,255,0.92)), 0 0 24px 6px var(--glow-halo, rgba(0,0,0,0.2)), 0 6px 14px rgba(0,0,0,0.12), inset 0 -4px 0 rgba(0,0,0,0.12); }
+    65% { transform: scale(1.08); }
+    100% { transform: scale(1.10); box-shadow: 0 0 0 6px var(--glow-ring, rgba(255,255,255,0.92)), 0 0 24px 6px var(--glow-halo, rgba(0,0,0,0.2)), 0 6px 14px rgba(0,0,0,0.12), inset 0 -4px 0 rgba(0,0,0,0.12); }
   }
 
   /* ===== 식 / 빈칸 ===== */
@@ -297,6 +302,7 @@
   .btn-gold { background: var(--gold-deep); color: #fff; }
   .btn-amber { background: var(--amber); color: #fff; }
   .btn-leave { background: #F3EFE8; color: #4E453C; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
 
   /* ===== 축하 모달 / 이탈 확인 모달 ===== */
   .celeb-overlay, .leave-overlay {
@@ -789,7 +795,7 @@
     t1Progress.textContent = `${t1i + 1} / 5`;
     drawDie(t1G[0], 5); drawDie(t1G[1], 5);
     drawDie(t1Y[0], r); drawDie(t1Y[1], r);
-    [...t1G, ...t1Y].forEach((d) => d.classList.remove("used", "glow"));
+    [...t1G, ...t1Y].forEach((d) => d.classList.remove("used", "glow", "soft"));
     t1Stage.classList.remove("solved");
     t1Chip5.classList.remove("show");
     t1ChipR.classList.remove("show");
@@ -813,9 +819,16 @@
     el.classList.add("filled", "pop");
   }
 
-  function t1SetStepUI() {
+  function t1PraiseText() {
     const n = 6 + t1i, r = n - 5, twice = 2 * r, sum = 2 * n;
+    return r === 5
+      ? "딩동댕! 10이 두 번이라 20! 십의 자리 2, 일의 자리 0이에요 ⭐"
+      : `딩동댕! 5 + 5 = 10, ${r} + ${r} = ${twice} → 10 + ${twice} = ${sum} ⭐`;
+  }
+
+  function t1SetStepUI() {
     t1StepBtn.classList.remove("btn-green", "btn-gold");
+    t1StepBtn.disabled = false;
     if (t1Step === 0) {
       t1StepBtn.textContent = "① 초록 5 먼저 모으기";
       t1StepBtn.classList.add("btn-green");
@@ -829,58 +842,85 @@
     } else {
       t1StepBtn.textContent = "다음 수 ▶";
       t1StepBtn.classList.add("btn-gold");
-      t1Feedback.textContent = r === 5
-        ? "딩동댕! 10이 두 번이라 20! 십의 자리 2, 일의 자리 0이에요 ⭐"
-        : `딩동댕! 5 + 5 = 10, ${r} + ${r} = ${twice} → 10 + ${twice} = ${sum} ⭐`;
+      t1Feedback.textContent = t1PraiseText();
       t1Feedback.className = "feedback ok";
     }
   }
 
+  // 탭1 순차 애니메이션 타임라인 (한 박자씩): 0ms 강조 → 480ms 칩 → 1050ms 자릿값 → 1250ms 버튼 활성화
+  const T1_CHIP_MS = 480, T1_RESULT_MS = 1050, T1_READY_MS = 1250;
+
   function t1DoStep1() {
     if (t1Step !== 0 || t1Busy) return;
     t1Busy = true;
+    t1StepBtn.disabled = true;
     play("tap");
     t1G.forEach((d) => d.classList.add("glow"));
     const token = t1Token;
+    // +480ms: 5+5=10 칩 켜짐, 초록 주사위는 은은히 물러나고 안내 문구
     t1Timers.push(setTimeout(() => {
       if (token !== t1Token) return;
-      t1G.forEach((d) => { d.classList.remove("glow"); d.classList.add("used"); });
+      t1G.forEach((d) => { d.classList.remove("glow"); d.classList.add("soft"); });
       t1Chip5.textContent = "5 + 5 = 10";
+      t1Chip5.classList.remove("show"); void t1Chip5.offsetWidth;
       t1Chip5.classList.add("show");
+      t1Feedback.textContent = "초록 5 두 개를 모으면 10!";
+      t1Feedback.className = "feedback";
+    }, T1_CHIP_MS));
+    // +1050ms: 아이들이 5+5=10을 읽을 숨 고르기 텀 뒤 십의 자리 1 채움
+    t1Timers.push(setTimeout(() => {
+      if (token !== t1Token) return;
       t1SetSlot(t1Tens, 1);
+      t1Feedback.textContent = "5끼리 더해서 10! 십의 자리는 1이에요.";
+      t1Feedback.className = "feedback";
+    }, T1_RESULT_MS));
+    // +1250ms: ② 노랑 나머지 모으기 버튼 활성화
+    t1Timers.push(setTimeout(() => {
+      if (token !== t1Token) return;
       t1Step = 1;
       t1Busy = false;
       t1SetStepUI();
-    }, 500));
+    }, T1_READY_MS));
   }
 
   function t1DoStep2() {
     if (t1Step !== 1 || t1Busy) return;
     t1Busy = true;
+    t1StepBtn.disabled = true;
     play("tap");
     const n = 6 + t1i, r = n - 5, twice = 2 * r, sum = 2 * n;
     t1Y.forEach((d) => d.classList.add("glow"));
     const token = t1Token;
+    // +480ms: r+r=2r 칩 켜짐, 노랑 주사위는 은은히 물러남
     t1Timers.push(setTimeout(() => {
       if (token !== t1Token) return;
-      t1Y.forEach((d) => { d.classList.remove("glow"); d.classList.add("used"); });
+      t1Y.forEach((d) => { d.classList.remove("glow"); d.classList.add("soft"); });
       t1ChipR.textContent = `${r} + ${r} = ${twice}`;
+      t1ChipR.classList.remove("show"); void t1ChipR.offsetWidth;
       t1ChipR.classList.add("show");
-      t1Timers.push(setTimeout(() => {
-        if (token !== t1Token) return;
-        t1Step = 2;
-        t1Busy = false;
-        t1Stage.classList.add("solved");
-        const tens = Math.floor(sum / 10), ones = sum % 10;
-        if (tens !== 1) t1SetSlot(t1Tens, tens);
-        t1SetSlot(t1Ones, ones);
-        t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans2"><span class="c-tens">${tens}</span><span class="c-ones">${ones}</span></span>`;
-        t1Final.classList.add("show");
-        t1SetStepUI();
-        play("good");
-        addStar(1);
-      }, 300));
-    }, 480));
+    }, T1_CHIP_MS));
+    // +1050ms: 자릿값(일 [2r] / 10+10은 십 1→2, 일 0) + 큰 수식 완성 + 정답 소리 + 별 +1
+    t1Timers.push(setTimeout(() => {
+      if (token !== t1Token) return;
+      t1Stage.classList.add("solved");
+      const tens = Math.floor(sum / 10), ones = sum % 10;
+      if (tens !== 1) t1SetSlot(t1Tens, tens);
+      t1SetSlot(t1Ones, ones);
+      t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans2"><span class="c-tens">${tens}</span><span class="c-ones">${ones}</span></span>`;
+      t1Final.classList.remove("show"); void t1Final.offsetWidth;
+      t1Final.classList.add("show");
+      t1Feedback.textContent = t1PraiseText();
+      t1Feedback.className = "feedback ok";
+      play("good");
+      addStar(1);
+    }, T1_RESULT_MS));
+    // +1250ms: 다음 수 ▶ 버튼 활성화
+    t1Timers.push(setTimeout(() => {
+      if (token !== t1Token) return;
+      t1Step = 2;
+      t1Busy = false;
+      t1SetStepUI();
+    }, T1_READY_MS));
   }
 
   t1StepBtn.addEventListener("click", () => {
@@ -892,6 +932,7 @@
   });
   t1G.forEach((d) => d.addEventListener("click", () => { if (t1Step === 0) t1DoStep1(); }));
   t1Y.forEach((d) => d.addEventListener("click", () => {
+    if (t1Busy) return;
     if (t1Step === 1) t1DoStep2();
     else if (t1Step === 0) {
       t1Feedback.textContent = "초록 5 주사위 두 개를 먼저 모아요!";
