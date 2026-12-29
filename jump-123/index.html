@@ -362,6 +362,26 @@
     font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; touch-action: manipulation;
   }
   .btn-amber { background: var(--amber-deep); color: #fff; }
+
+  /* ===== v18: 도전! 10문제 진행 중 이탈 확인 모달 ===== */
+  .leave-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(36, 32, 27, 0.52); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
+  }
+  .leave-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  .leave-card {
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 26px;
+    padding: 26px 24px 22px; max-width: 360px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: popBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .leave-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+  .leave-desc { margin: 0 0 20px; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+  .leave-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .leave-btns .btn { min-height: 48px; }
+  .btn-leave { background: #F3EFE8; color: #4E453C; }
   .confetti-piece {
     position: fixed; top: -20px; z-index: 1; font-size: 24px;
     pointer-events: none; animation: confettiFall 2.4s ease-in forwards;
@@ -634,6 +654,18 @@
     <img src="../logo.png?v=9" alt="수와 노는 아이" draggable="false" />
     <span class="sunoa-wm-cap">© 수와 노는 아이</span>
   </footer>
+</div>
+
+<!-- v18: 🏆 도전! 10문제 진행 중 이탈 확인 모달 -->
+<div class="leave-overlay" id="leaveConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmDesc">
+  <div class="leave-card">
+    <h2 class="leave-title" id="leaveConfirmTitle">정말 그만두시겠어요?</h2>
+    <p class="leave-desc" id="leaveConfirmDesc">지금 나가면 도전! 10문제를 처음부터 다시 풀어야 해요.</p>
+    <div class="leave-btns">
+      <button class="btn btn-leave" id="leaveConfirmQuitBtn" type="button">나가기</button>
+      <button class="btn btn-amber" id="leaveConfirmStayBtn" type="button">계속 풀기</button>
+    </div>
+  </div>
 </div>
 
 <div class="celeb-overlay" id="celebOverlay" role="dialog" aria-modal="true" aria-label="10문제 완성 축하">
@@ -1282,6 +1314,7 @@
   var chProblems = [];
   var chIdx = 0;
   var chBusy = false;
+  var chDone = false; // v18: 10/10 완료 여부 (완료 후에는 이탈 확인 모달 제외)
   var chTimers = [];
 
   function chLater(fn, ms) {
@@ -1383,6 +1416,7 @@
   function chAfterHop() {
     addStar(1);
     if (chIdx >= 9) {
+      chDone = true; // v18: 10/10 완료
       chLater(function () { showCelebration("t2c"); }, 1800);
     } else {
       chLater(function () { chStartProblem(chIdx + 1); }, 1800);
@@ -1429,6 +1463,7 @@
     chClearTimers();
     line2.cancel();
     chBusy = false;
+    chDone = false; // v18
     chProblems = chBuildDeck();
     line2.measure();
     chStartProblem(0);
@@ -1475,6 +1510,7 @@
       if (!b) return;
       var mode = b.dataset.mode;
       if (mode === t2Mode) return;
+      if (guardChLeave(function () { t2SetMode(mode); })) return; // v18: 도전! 10문제 진행 중이면 이탈 확인 모달
       play("tap");
       t2SetMode(mode);
     });
@@ -1910,6 +1946,7 @@
       tabs[i].addEventListener("click", function () {
         var step = Number(this.dataset.step);
         if (step === curStep) return;
+        if (guardChLeave(function () { showStep(step); })) return; // v18: 도전! 10문제 진행 중이면 이탈 확인 모달
         play("tap");
         showStep(step);
       });
@@ -1963,6 +2000,10 @@
       celebRetryBtn.textContent = "다시 도전하기 ↻";
       addStar(5);
     }
+    if (leaveConfirmOverlay.classList.contains("show")) { // v18: 축하 모달이 열리면 이탈 확인 모달은 닫음
+      leaveConfirmAction = null;
+      closeLeaveConfirm();
+    }
     play("fanfare");
     celebOverlay.classList.add("show");
     launchConfetti();
@@ -1982,6 +2023,46 @@
     if (celebContext === "t3") t3Reset();
     else if (celebContext === "t2") t2Reset();
     else if (celebContext === "t2c") chReset(); // v16: 다시 도전하기 ↻
+  });
+
+  // ============================================================
+  // v18: 🏆 도전! 10문제 진행 중 이탈 확인 모달
+  //   t2Mode === "challenge" 이고 진행 중(chIdx > 0 또는 chBusy)이며 10/10 완료 전일 때
+  //   다른 탭 / 식 맞히기 모드로 이동하려 하면 커스텀 확인 모달을 띄운다.
+  // ============================================================
+  var leaveConfirmOverlay = document.getElementById("leaveConfirmOverlay");
+  var leaveConfirmStayBtn = document.getElementById("leaveConfirmStayBtn");
+  var leaveConfirmQuitBtn = document.getElementById("leaveConfirmQuitBtn");
+  var leaveConfirmAction = null;
+
+  function chLeaveGuardNeeded() {
+    if (t2Mode !== "challenge") return false;
+    if (celebOverlay.classList.contains("show")) return false; // 10/10 완료 축하 모달이 열려 있으면 제외
+    if (chDone) return false; // 10/10 완료 후에는 묻지 않음
+    return chIdx > 0 || chBusy === true;
+  }
+  function closeLeaveConfirm() {
+    leaveConfirmOverlay.classList.remove("show");
+  }
+  function guardChLeave(action) { // 확인 모달을 띄웠으면 true, 바로 이동해도 되면 false
+    if (curStep !== 3 || !chLeaveGuardNeeded()) return false;
+    leaveConfirmAction = action;
+    play("tap");
+    leaveConfirmOverlay.classList.add("show");
+    try { leaveConfirmStayBtn.focus(); } catch (e) {}
+    return true;
+  }
+  leaveConfirmStayBtn.addEventListener("click", function () { // 계속 풀기: 모달만 닫고 도전 유지
+    play("tap");
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+  });
+  leaveConfirmQuitBtn.addEventListener("click", function () { // 나가기: 원래 가려던 탭/모드로 이동
+    play("tap");
+    var act = leaveConfirmAction;
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+    if (act) act();
   });
 
   // ============================================================
