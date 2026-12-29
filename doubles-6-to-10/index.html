@@ -443,6 +443,10 @@
     .bond-result { height: 66px; font-size: 36px; border-radius: 16px; }
     .bond-wrap { width: min(360px, 92%); }
     .collect-row { --collect-w: 360px; }
+    /* 수 모으기 힌트 ON: 양쪽 미니 주사위(96px)가 스테이지 위 테두리를 넘지 않도록 위 여백을 늘리고 선·결과칸을 줄여 전체 높이는 그대로 유지 */
+    #t2CollectStage.hint-on { padding-top: 20px; padding-bottom: 7px; }
+    #t2CollectStage.hint-on .bond-lines { height: 24px; }
+    #t2CollectStage.hint-on .bond-result { height: 62px; }
     .seg button { min-height: 30px; padding: 4px 12px; }
     .hint-toggle { min-height: 30px; padding: 3px 10px; }
     .hint-box { padding: 3px 10px; }
