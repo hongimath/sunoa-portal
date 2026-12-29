@@ -218,6 +218,46 @@
   }
   .seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
 
+  /* ===== v6: 탭3 안 모드 스위치 (⬆️ 똑같이 가르기 | 🏆 도전! 10문제) ===== */
+  .mode-switch {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    background: #EFE9DE; padding: 4px; border-radius: 999px;
+    width: 100%; max-width: 420px; margin: 0 auto; flex-shrink: 0;
+  }
+  .ms-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: clamp(13px, 3.6vw, 15.5px); font-weight: 700;
+    min-height: 44px; padding: 6px 6px; border-radius: 999px; cursor: pointer;
+    white-space: nowrap; min-width: 0; touch-action: manipulation; letter-spacing: -0.02em;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ms-btn.active { background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .ms-btn[data-mode="split"].active { color: var(--green-deep); }
+  .ms-btn[data-mode="challenge"].active { color: var(--amber); }
+  .t3-pane { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-width: 0; }
+  .t3-pane[hidden] { display: none !important; }
+
+  /* ===== v6: 똑같이 가르기 자릿값 분리 가지 힌트 — [n] 오른쪽 바깥 < 가지 → 십의 자리 10(초록, 위) · 일의 자리 나머지(골드, 아래) ===== */
+  .split-hint {
+    --hc: clamp(32px, 8.4vw, 44px); --hg: 6px;
+    position: absolute; top: 50%; left: calc(69% + 5px);
+    transform: translateY(-50%); pointer-events: none;
+    display: none; align-items: center; height: calc(var(--hc) * 2 + var(--hg));
+  }
+  #t3sStage.hint-on .split-hint { display: flex; }
+  .split-hint-line { display: block; flex-shrink: 0; width: clamp(14px, 3vw, 22px); height: 100%; }
+  .split-hint-chips { display: flex; flex-direction: column; justify-content: space-between; gap: var(--hg); height: 100%; flex-shrink: 0; }
+  .hint-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: var(--hc); min-width: calc(var(--hc) + 4px); padding: 0 9px;
+    border-radius: calc(var(--hc) * 0.3); border: 2.5px solid;
+    font-size: clamp(16px, 4.4vw, 22px); font-weight: 700; line-height: 1;
+    background: var(--surface); box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+  .hint-chip.tens { color: var(--green-deep); border-color: var(--green-deep); background: var(--green-soft); }
+  .hint-chip.ones { color: #9A6300; border-color: #B47B1A; background: var(--gold-soft); }
+
   .hint-bar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; }
   .hint-toggle {
     border: 2px solid var(--gold-border); background: var(--gold-soft); color: #7A4E0A;
@@ -252,7 +292,7 @@
 
   .bond-stage { --node-h: clamp(58px, 13.5vw, 84px); }
   .bond-wrap { width: min(300px, 92%); display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-  .bond-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .bond-top { width: 100%; display: flex; justify-content: space-between; align-items: center; position: relative; }
   .bond-top.single { justify-content: center; }
   .bond-node {
     width: 34%; height: var(--node-h);
@@ -448,6 +488,11 @@
     #t2CollectStage.hint-on .bond-lines { height: 24px; }
     #t2CollectStage.hint-on .bond-result { height: 62px; }
     .seg button { min-height: 30px; padding: 4px 12px; }
+    .mode-switch { padding: 3px; max-width: 360px; }
+    .ms-btn { min-height: 34px; padding: 4px 6px; font-size: 14.5px; }
+    .t3-pane { gap: 6px; }
+    .split-hint { --hc: 34px; --hg: 4px; }
+    .hint-chip { font-size: 19px; border-width: 2px; }
     .hint-toggle { min-height: 30px; padding: 3px 10px; }
     .hint-box { padding: 3px 10px; }
     .feedback { min-height: 20px; }
@@ -488,8 +533,8 @@
 
   <nav class="tabs" aria-label="학습 단계">
     <button class="tab active" data-step="1" type="button">1. 5가르기 익히기</button>
-    <button class="tab" data-step="2" type="button">2. 주사위 · 모으기/가르기</button>
-    <button class="tab" data-step="3" type="button">3. 도전! 10문제</button>
+    <button class="tab" data-step="2" type="button">2. 주사위 · 수 모으기</button>
+    <button class="tab" data-step="3" type="button">3. 똑같이 가르기</button>
   </nav>
 
   <!-- ================= TAB 1: 5가르기 익히기 ================= -->
@@ -545,13 +590,12 @@
     </div>
   </section>
 
-  <!-- ================= TAB 2: 주사위 · 모으기/가르기 ================= -->
+  <!-- ================= TAB 2: 주사위 · 수 모으기 (v6: 똑같이 가르기는 탭 3으로 승격) ================= -->
   <section class="panel" id="panel-2">
     <div class="subbar">
       <div class="seg mode-seg" id="t2ModeSeg" role="group" aria-label="연습 유형">
         <button data-mode="dice" class="active" type="button">🎲 주사위 식</button>
         <button data-mode="collect" type="button">⬇️ 수 모으기</button>
-        <button data-mode="split" type="button">⬆️ 똑같이 가르기</button>
       </div>
       <span class="hint" id="t2Progress">1 / 5</span>
     </div>
@@ -612,23 +656,6 @@
       </div>
     </div>
 
-    <!-- ⬆️ 똑같이 가르기 -->
-    <div class="t2-stage bond-stage split-bond theme-4" id="t2SplitStage" hidden>
-      <div class="bond-wrap">
-        <div class="bond-top single">
-          <div class="bond-node wide" id="t2STop">12</div>
-        </div>
-        <svg class="bond-lines" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="50" y1="1" x2="17" y2="39" stroke="var(--bond-line, #7B2F99)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <line x1="50" y1="1" x2="83" y2="39" stroke="var(--bond-line, #7B2F99)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <div class="bond-bottom">
-          <div class="bond-result" id="t2SL">?</div>
-          <div class="bond-result" id="t2SR">?</div>
-        </div>
-      </div>
-    </div>
-
     <div class="feedback" id="t2Feedback">두 주사위를 보고 알맞은 합을 골라 보세요!</div>
     <div class="opt-grid" id="t2Opts"></div>
     <div class="action-row">
@@ -636,14 +663,62 @@
     </div>
   </section>
 
-  <!-- ================= TAB 3: 도전! 10문제 ================= -->
+  <!-- ================= TAB 3: 똑같이 가르기 (v6: 기본 활동 = ⬆️ 똑같이 가르기, 안 모드 = 🏆 도전! 10문제) ================= -->
   <section class="panel" id="panel-3">
-    <div class="subbar">
-      <span class="hint">주사위 식 · 수 모으기 · 똑같이 가르기, 섞어서 도전!</span>
-      <span class="hint" id="chProgress">1 / 10</span>
+    <div class="mode-switch" id="t3ModeSwitch" role="group" aria-label="똑같이 가르기 활동">
+      <button class="ms-btn active" type="button" data-mode="split" aria-pressed="true">⬆️ 똑같이 가르기</button>
+      <button class="ms-btn" type="button" data-mode="challenge" aria-pressed="false">🏆 도전! 10문제</button>
     </div>
 
-    <div class="t2-stage dice-stage" id="chDiceStage">
+    <!-- ⬆️ 똑같이 가르기 (기본): 교재 순서 12,20,14,16,16,14,18,12,20,18 -->
+    <div class="t3-pane" id="t3SplitPane">
+      <div class="subbar">
+        <button class="hint-toggle" id="t3sHintToggle" type="button" aria-pressed="false">💡 힌트</button>
+        <span class="hint" id="t3sProgress">1 / 10</span>
+      </div>
+
+      <div class="t2-stage bond-stage split-bond theme-4" id="t3sStage">
+        <div class="bond-wrap">
+          <div class="bond-top single">
+            <div class="bond-node wide" id="t3sTop">12</div>
+            <!-- v6: 자릿값 분리 가지 힌트 (힌트 ON일 때만): 12 → 10 / 2 -->
+            <div class="split-hint" id="t3sHint" aria-hidden="true">
+              <svg class="split-hint-line" viewBox="0 0 22 100" preserveAspectRatio="none">
+                <path d="M1 50 L21 24" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+                <path d="M1 50 L21 76" fill="none" stroke="#B47B1A" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <div class="split-hint-chips">
+                <span class="hint-chip tens" id="t3sHintTens">10</span>
+                <span class="hint-chip ones" id="t3sHintOnes">2</span>
+              </div>
+            </div>
+          </div>
+          <svg class="bond-lines" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="50" y1="1" x2="17" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <line x1="50" y1="1" x2="83" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="bond-bottom">
+            <div class="bond-result" id="t3sSL">?</div>
+            <div class="bond-result" id="t3sSR">?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="t3sFeedback">똑같은 두 수로 가르면 몇과 몇일까요?</div>
+      <div class="opt-grid" id="t3sOpts"></div>
+      <div class="action-row">
+        <button class="btn btn-gold" id="t3sNextBtn" type="button">다음 ▶</button>
+      </div>
+    </div>
+
+    <!-- 🏆 도전! 10문제: 주사위 식 · 수 모으기 · 똑같이 가르기 3유형 랜덤 혼합 -->
+    <div class="t3-pane" id="t3ChPane" hidden>
+      <div class="subbar">
+        <span class="hint">주사위 식 · 수 모으기 · 똑같이 가르기, 섞어서 도전!</span>
+        <span class="hint" id="chProgress">1 / 10</span>
+      </div>
+
+      <div class="t2-stage dice-stage" id="chDiceStage">
       <div class="split-dice-row">
         <div class="twin">
           <div class="die green" id="chG1"></div>
@@ -688,10 +763,11 @@
       </div>
     </div>
 
-    <div class="feedback" id="chFeedback">빈칸에 알맞은 수를 골라 보세요!</div>
-    <div class="opt-grid" id="chOpts"></div>
-    <div class="action-row">
-      <button class="btn btn-amber" id="chShuffleBtn" type="button">새 문제로 다시 섞기 ↻</button>
+      <div class="feedback" id="chFeedback">빈칸에 알맞은 수를 골라 보세요!</div>
+      <div class="opt-grid" id="chOpts"></div>
+      <div class="action-row">
+        <button class="btn btn-amber" id="chShuffleBtn" type="button">새 문제로 다시 섞기 ↻</button>
+      </div>
     </div>
   </section>
 
@@ -1002,33 +1078,27 @@
   }));
 
   /* ============================================================
-     TAB 2 · 주사위 · 모으기/가르기 (교재 연습)
+     TAB 2 · 주사위 · 수 모으기 (교재 연습) — v6: 똑같이 가르기는 탭 3으로 승격
      ============================================================ */
   const T2_LISTS = {
     dice: [6, 7, 8, 9, 10],
     collect: [6, 10, 7, 8, 8, 9, 9, 6, 10, 7],
-    split: [12, 20, 14, 16, 16, 14, 18, 12, 20, 18],
   };
   const T2_FEEDBACK = {
     dice: "두 주사위를 보고 알맞은 합을 골라 보세요!",
     collect: "두 수를 모으면 몇이 될까요?",
-    split: "똑같은 두 수로 가르면 몇과 몇일까요?",
   };
   const t2ModeSeg = document.getElementById("t2ModeSeg");
   const t2Progress = document.getElementById("t2Progress");
   const t2HintBox = document.getElementById("t2HintBox");
   const t2DiceStage = document.getElementById("t2DiceStage");
   const t2CollectStage = document.getElementById("t2CollectStage");
-  const t2SplitStage = document.getElementById("t2SplitStage");
   const t2G = [document.getElementById("t2G1"), document.getElementById("t2G2")];
   const t2Y = [document.getElementById("t2Y1"), document.getElementById("t2Y2")];
   const t2Eq = document.getElementById("t2Eq");
   const t2CL = document.getElementById("t2CL");
   const t2CR = document.getElementById("t2CR");
   const t2CRes = document.getElementById("t2CRes");
-  const t2STop = document.getElementById("t2STop");
-  const t2SL = document.getElementById("t2SL");
-  const t2SR = document.getElementById("t2SR");
   const t2Feedback = document.getElementById("t2Feedback");
   const t2Opts = document.getElementById("t2Opts");
   const t2HintToggle = document.getElementById("t2HintToggle");
@@ -1039,21 +1109,15 @@
   const t2BRR = document.getElementById("t2BRR");
 
   let t2Mode = "dice";
-  const t2Idx = { dice: 0, collect: 0, split: 0 };
+  const t2Idx = { dice: 0, collect: 0 };
   let t2Locked = false;
   let t2HintOn = false;
 
   function t2Val() { return T2_LISTS[t2Mode][t2Idx[t2Mode]]; }
 
   function t2HintText() {
-    const v = t2Val();
-    if (t2Mode === "split") {
-      const a = v / 2, r = a - 5;
-      // 답(a)은 스포일러하지 않고, 합(v)을 5·r로 나눠 보는 조합까지만 보여 준다
-      return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r} → 10 + ${2 * r} = ${v}`;
-    }
     // 주사위 식: 초록 5 + 골드 r 조합만 (합은 아이가 스스로)
-    const n = v, r = n - 5;
+    const n = t2Val(), r = n - 5;
     return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r}`;
   }
   function t2UpdateHint() {
@@ -1081,7 +1145,6 @@
     t2Progress.textContent = `${t2Idx[t2Mode] + 1} / ${list.length}`;
     t2DiceStage.hidden = t2Mode !== "dice";
     t2CollectStage.hidden = t2Mode !== "collect";
-    t2SplitStage.hidden = t2Mode !== "split";
 
     if (t2Mode === "dice") {
       const n = v, r = n - 5;
@@ -1089,7 +1152,8 @@
       drawDie(t2Y[0], r); drawDie(t2Y[1], r);
       t2DiceStage.className = "t2-stage dice-stage" + (solved ? " solved" : "");
       t2Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot${solved ? " filled" : ""}">${solved ? n + n : "?"}</span>`;
-    } else if (t2Mode === "collect") {
+    } else {
+      // ⬇️ 수 모으기
       const n = v, r = n - 5;
       const theme = Math.floor(t2Idx.collect / 2) % 5;
       t2CollectStage.className = `t2-stage bond-stage theme-${theme}` + (solved ? " solved" : "");
@@ -1100,15 +1164,6 @@
       // 5가르기 가지 힌트: 양쪽 [n] 바깥에 초록 5 주사위(위) + 골드 r 주사위(아래)
       drawDie(t2BL5, 5); drawDie(t2BLR, r);
       drawDie(t2BR5, 5); drawDie(t2BRR, r);
-    } else {
-      const total = v, a = total / 2;
-      const theme = ((4 - Math.floor(t2Idx.split / 2)) % 5 + 5) % 5; // 교재 색 순서: 초록 → 보라 → 파랑 → 노랑 → 분홍
-      t2SplitStage.className = `t2-stage bond-stage split-bond theme-${theme}` + (solved ? " solved" : "");
-      t2STop.textContent = String(total);
-      t2SL.textContent = solved ? String(a) : "?";
-      t2SR.textContent = solved ? String(a) : "?";
-      t2SL.className = "bond-result" + (solved ? " filled" : "");
-      t2SR.className = "bond-result" + (solved ? " filled" : "");
     }
 
     t2UpdateHint();
@@ -1116,9 +1171,8 @@
     if (!solved) {
       t2Feedback.textContent = T2_FEEDBACK[t2Mode];
       t2Feedback.className = "feedback";
-      const ans = t2Mode === "split" ? v / 2 : v + v;
-      const pool = t2Mode === "split" ? SPLIT_ANS : DICE_ANS;
-      const choices = makeChoices(ans, pool);
+      const ans = v + v;
+      const choices = makeChoices(ans, DICE_ANS);
       t2Opts.innerHTML = "";
       choices.forEach((ch) => {
         const b = document.createElement("button");
@@ -1135,16 +1189,15 @@
   function t2Pick(v, btn) {
     if (t2Locked) return;
     const cur = t2Val();
-    const ans = t2Mode === "split" ? cur / 2 : cur + cur;
+    const ans = cur + cur;
     if (v === ans) {
       t2Locked = true;
       btn.classList.add("correct");
       const modeAt = t2Mode, idxAt = t2Idx[t2Mode];
       t2Render(true);
-      let msg;
-      if (modeAt === "dice") msg = `딩동댕! ${cur} + ${cur} = ${ans} ⭐`;
-      else if (modeAt === "collect") msg = `딩동댕! ${cur}과 ${cur}을 모으면 ${ans} ⭐`;
-      else msg = `딩동댕! ${cur}을 똑같이 가르면 ${ans}과 ${ans} ⭐`;
+      const msg = modeAt === "dice"
+        ? `딩동댕! ${cur} + ${cur} = ${ans} ⭐`
+        : `딩동댕! ${cur}과 ${cur}을 모으면 ${ans} ⭐`;
       t2Feedback.textContent = msg;
       t2Feedback.className = "feedback ok";
       play("good"); addStar(1);
@@ -1156,7 +1209,7 @@
       }, 1250);
     } else {
       btn.classList.add("wrong");
-      t2Feedback.textContent = t2Mode === "split" ? "땡! 같은 수 두 개로 다시 생각해 볼까요?" : "땡! 5가르기로 다시 생각해 볼까요?";
+      t2Feedback.textContent = "땡! 5가르기로 다시 생각해 볼까요?";
       t2Feedback.className = "feedback no";
       play("wrong");
       setTimeout(() => btn.classList.remove("wrong"), 450);
@@ -1182,6 +1235,112 @@
     play("tap");
     t2HintOn = !t2HintOn;
     t2ApplyHintUI();
+  });
+
+  /* ============================================================
+     TAB 3 · ⬆️ 똑같이 가르기 (v6: 탭 3 기본 활동으로 승격)
+     교재 순서 12, 20, 14, 16, 16, 14, 18, 12, 20, 18 (1 / 10)
+     💡 힌트: [n] 오른쪽 바깥 < 가지 → 십의 자리 10(초록, 위) / 일의 자리 나머지(골드, 아래)
+     ============================================================ */
+  const T3S_LIST = [12, 20, 14, 16, 16, 14, 18, 12, 20, 18];
+  const t3sProgress = document.getElementById("t3sProgress");
+  const t3sStage = document.getElementById("t3sStage");
+  const t3sTop = document.getElementById("t3sTop");
+  const t3sSL = document.getElementById("t3sSL");
+  const t3sSR = document.getElementById("t3sSR");
+  const t3sHintTens = document.getElementById("t3sHintTens");
+  const t3sHintOnes = document.getElementById("t3sHintOnes");
+  const t3sFeedback = document.getElementById("t3sFeedback");
+  const t3sOpts = document.getElementById("t3sOpts");
+  const t3sHintToggle = document.getElementById("t3sHintToggle");
+  const t3sNextBtn = document.getElementById("t3sNextBtn");
+
+  let t3sIdx = 0;
+  let t3sLocked = false;
+  let t3sHintOn = false;
+
+  function t3sApplyHintUI() {
+    t3sHintToggle.classList.toggle("on", t3sHintOn);
+    t3sHintToggle.setAttribute("aria-pressed", t3sHintOn ? "true" : "false");
+    t3sStage.classList.toggle("hint-on", t3sHintOn);
+  }
+  // 힌트는 누른 그 문제에서만 — 새 문제(다음 ▶ · 정답 후 자동 넘김 · 모드 전환 · 탭 복귀)로 들어가면 항상 OFF
+  function t3sResetHint() {
+    t3sHintOn = false;
+    t3sApplyHintUI();
+  }
+
+  function t3sRender(solved = false) {
+    if (!solved) t3sResetHint();
+    const total = T3S_LIST[t3sIdx];
+    const a = total / 2;
+    t3sProgress.textContent = `${t3sIdx + 1} / ${T3S_LIST.length}`;
+    const theme = ((4 - Math.floor(t3sIdx / 2)) % 5 + 5) % 5; // 교재 색 순서: 초록 → 보라 → 파랑 → 노랑 → 분홍
+    t3sStage.className = `t2-stage bond-stage split-bond theme-${theme}` + (solved ? " solved" : "");
+    t3sTop.textContent = String(total);
+    // 자릿값 분리 가지 힌트: 십의 자리 10(초록, 위) · 일의 자리 나머지(골드, 아래) — 20은 10 / 10
+    t3sHintTens.textContent = "10";
+    t3sHintOnes.textContent = String(total - 10);
+    t3sStage.classList.toggle("hint-on", t3sHintOn);
+    t3sSL.textContent = solved ? String(a) : "?";
+    t3sSR.textContent = solved ? String(a) : "?";
+    t3sSL.className = "bond-result" + (solved ? " filled" : "");
+    t3sSR.className = "bond-result" + (solved ? " filled" : "");
+
+    if (!solved) {
+      t3sFeedback.textContent = "똑같은 두 수로 가르면 몇과 몇일까요?";
+      t3sFeedback.className = "feedback";
+      const choices = makeChoices(a, SPLIT_ANS);
+      t3sOpts.innerHTML = "";
+      choices.forEach((ch) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn";
+        b.textContent = String(ch);
+        b.addEventListener("click", () => t3sPick(ch, b));
+        t3sOpts.appendChild(b);
+      });
+      t3sLocked = false;
+    }
+  }
+
+  function t3sPick(v, btn) {
+    if (t3sLocked) return;
+    const total = T3S_LIST[t3sIdx];
+    const ans = total / 2;
+    if (v === ans) {
+      t3sLocked = true;
+      btn.classList.add("correct");
+      const idxAt = t3sIdx;
+      t3sRender(true);
+      t3sFeedback.textContent = `딩동댕! ${total}을 똑같이 가르면 ${ans}과 ${ans} ⭐`;
+      t3sFeedback.className = "feedback ok";
+      play("good"); addStar(1);
+      clearAuto();
+      autoTimer = setTimeout(() => {
+        if (curStep !== 3 || t3Mode !== "split" || !t3sLocked || t3sIdx !== idxAt) return;
+        t3sIdx = (idxAt + 1) % T3S_LIST.length;
+        t3sRender(false);
+      }, 1250);
+    } else {
+      btn.classList.add("wrong");
+      t3sFeedback.textContent = "땡! 같은 수 두 개로 다시 생각해 볼까요?";
+      t3sFeedback.className = "feedback no";
+      play("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 450);
+    }
+  }
+
+  t3sNextBtn.addEventListener("click", () => {
+    clearAuto();
+    play("tap");
+    t3sIdx = (t3sIdx + 1) % T3S_LIST.length;
+    t3sRender(false);
+  });
+  t3sHintToggle.addEventListener("click", () => {
+    play("tap");
+    t3sHintOn = !t3sHintOn;
+    t3sApplyHintUI();
   });
 
   /* ============================================================
@@ -1331,6 +1490,43 @@
     chStart();
   });
 
+  /* ============================================================
+     TAB 3 · 안 모드 스위치 (⬆️ 똑같이 가르기 [기본] | 🏆 도전! 10문제)
+     — v16 큰 수 작은 수 패턴: 기본 = 똑같이 가르기, 도전! 10문제는 탭 안 모드
+     ============================================================ */
+  const t3ModeSwitch = document.getElementById("t3ModeSwitch");
+  const t3SplitPane = document.getElementById("t3SplitPane");
+  const t3ChPane = document.getElementById("t3ChPane");
+  let t3Mode = "split";
+
+  function t3SetMode(mode) {
+    if (mode === t3Mode) return;
+    clearAuto();
+    t3Mode = mode;
+    t3ModeSwitch.querySelectorAll(".ms-btn").forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    t3SplitPane.hidden = mode !== "split";
+    t3ChPane.hidden = mode !== "challenge";
+    if (mode === "challenge") {
+      chStart(); // 도전! 10문제로 전환할 때마다 새 10문제(1 / 10)
+    } else {
+      t3sIdx = 0; // 똑같이 가르기로 돌아오면 교재 순서 1 / 10부터
+      t3sRender(false);
+    }
+  }
+  t3ModeSwitch.addEventListener("click", (e) => {
+    const b = e.target.closest ? e.target.closest(".ms-btn") : null;
+    if (!b) return;
+    const mode = b.dataset.mode;
+    if (mode === t3Mode) return;
+    if (t3Mode === "challenge" && guardChLeave(() => { t3SetMode(mode); })) return; // 도전! 10문제 진행 중이면 이탈 확인 모달
+    play("tap");
+    t3SetMode(mode);
+  });
+
   /* ---------- 축하 모달 ---------- */
   const celebOverlay = document.getElementById("celebOverlay");
   function launchConfetti() {
@@ -1364,7 +1560,7 @@
   let leaveConfirmAction = null;
 
   function chLeaveGuardNeeded() {
-    if (curStep !== 3) return false;
+    if (curStep !== 3 || t3Mode !== "challenge") return false;
     if (celebOverlay.classList.contains("show")) return false;
     if (chDone) return false;
     return chIdx > 0 || chBusy === true;
@@ -1400,7 +1596,8 @@
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${step}`));
     if (step === 1) t1Render();
     else if (step === 2) t2Render(false);
-    else chStart(); // 도전! 10문제는 들어올 때마다 새 랜덤 덱(1 / 10)으로 시작
+    else if (t3Mode === "challenge") chStart(); // 🏆 도전! 10문제: 들어올 때마다 새 랜덤 덱(1 / 10)으로 시작
+    else t3sRender(false); // ⬆️ 똑같이 가르기(기본): 힌트 OFF로 다시 표시
   }
 
   document.querySelectorAll(".tab").forEach((tab) => {
@@ -1416,6 +1613,7 @@
   /* ---------- 시작 ---------- */
   t1Render();
   t2Render(false);
+  t3sRender(false);
   chStart();
 })();
 </script>
