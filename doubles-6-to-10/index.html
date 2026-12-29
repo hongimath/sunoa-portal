@@ -166,7 +166,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: 999px; padding: 5px 18px; min-height: 38px;
     font-size: clamp(18px, 4.4vw, 26px); font-weight: 700; line-height: 1.1;
-    border: 2px dashed #B9D8BE; background: rgba(255,255,255,0.45); color: transparent;
+    border: 2px dashed #B9D8BE; background: rgba(255,255,255,0.55); color: #55745C;
     white-space: nowrap; user-select: none; -webkit-user-select: none;
   }
   .gather-chip.show { color: #fff; border-style: solid; animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -175,14 +175,14 @@
 
   .final-eq {
     display: inline-flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.45); border: 3px dashed #B9D8BE; border-radius: 18px;
+    background: rgba(255,255,255,0.55); border: 3px dashed #B9D8BE; border-radius: 18px;
     padding: 5px 18px; min-height: 46px; flex-shrink: 0;
     font-size: clamp(28px, 7.2vw, 44px); font-weight: 700; line-height: 1; color: var(--ink);
     user-select: none; -webkit-user-select: none;
   }
-  .final-eq .final-in { display: inline-flex; align-items: center; gap: clamp(6px, 1.6vw, 10px); opacity: 0; }
+  .final-eq .final-in { display: inline-flex; align-items: center; gap: clamp(6px, 1.6vw, 10px); }
+  .final-eq:not(.show) .final-in span { color: #55745C; }
   .final-eq.show { background: var(--surface); border-style: solid; border-color: var(--green-deep); animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .final-eq.show .final-in { opacity: 1; }
   .final-eq .c-green { color: var(--green-deep); }
   .final-eq .c-gold { color: #A06412; }
   .final-eq .c-ans { color: #9A5300; }
@@ -363,31 +363,31 @@
 
   /* ===== Short landscape (1024x640 tablet / electronic board with system bars) ===== */
   @media (orientation: landscape) and (max-height: 700px) {
-    :root { --die: clamp(50px, 11dvh, 78px); }
+    :root { --die: clamp(56px, 12dvh, 84px); }
     .app { padding: 4px 16px 4px; gap: 6px; }
     .tabs { padding: 3px 4px; }
-    .tab { padding: 4px 4px; min-height: 32px; }
+    .tab { padding: 5px 4px; min-height: 34px; }
     .sound-btn { width: 34px; height: 34px; }
     .panel { gap: 6px; }
     .subbar { gap: 6px; }
-    .num-chip { min-height: 32px; padding: 3px 10px; }
-    .split-stage { padding: 7px 14px; gap: 8px; }
-    .stage-left { gap: 6px; }
-    .stage-right { gap: 5px 8px; }
-    .eq-pill, .q-pill { padding: 4px 16px; font-size: 28px; }
-    .eq-slot { min-width: 42px; height: 34px; font-size: 24px; }
-    .gather-chip { min-height: 30px; padding: 2px 14px; font-size: 20px; }
-    .final-eq { min-height: 36px; padding: 2px 14px; font-size: 32px; }
-    .t2-stage { padding: 7px 14px; gap: 6px; }
-    .bond-node { height: 48px; font-size: 28px; border-radius: 14px; }
-    .bond-lines { height: 20px; }
-    .bond-result { height: 52px; font-size: 29px; border-radius: 14px; }
-    .bond-wrap { width: min(250px, 88%); }
-    .seg button { min-height: 28px; padding: 3px 10px; }
-    .hint-box { padding: 3px 10px; }
-    .feedback { min-height: 19px; }
-    .opt-btn { min-height: 44px; }
-    .btn { padding: 8px 16px; min-height: 38px; }
+    .num-chip { min-height: 36px; padding: 4px 10px; }
+    .split-stage { padding: 10px 14px; gap: 8px; }
+    .stage-left { gap: 8px; }
+    .stage-right { gap: 6px 8px; }
+    .eq-pill, .q-pill { padding: 4px 16px; font-size: 32px; }
+    .eq-slot { min-width: 46px; height: 38px; font-size: 28px; }
+    .gather-chip { min-height: 36px; padding: 3px 16px; font-size: 22px; }
+    .final-eq { min-height: 44px; padding: 3px 16px; font-size: 36px; }
+    .t2-stage { padding: 10px 14px; gap: 6px; }
+    .bond-node { height: 62px; font-size: 34px; border-radius: 16px; }
+    .bond-lines { height: 28px; }
+    .bond-result { height: 66px; font-size: 36px; border-radius: 16px; }
+    .bond-wrap { width: min(360px, 92%); }
+    .seg button { min-height: 30px; padding: 4px 12px; }
+    .hint-box { padding: 4px 12px; }
+    .feedback { min-height: 20px; }
+    .opt-btn { min-height: 50px; }
+    .btn { padding: 9px 16px; min-height: 44px; }
     .sunoa-wm img { height: 22px; }
   }
 </style>
@@ -751,11 +751,11 @@
     t1Stage.classList.remove("solved");
     t1Chip5.classList.remove("show");
     t1ChipR.classList.remove("show");
-    t1Chip5.textContent = "5 + 5 = 10";
-    t1ChipR.textContent = `${r} + ${r} = ${twice}`;
+    t1Chip5.textContent = "5 + 5 = ?";
+    t1ChipR.textContent = `${r} + ${r} = ?`;
     t1Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot">?</span>`;
     t1Final.classList.remove("show");
-    t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans">${sum}</span>`;
+    t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans">?</span>`;
     t1SetStepUI();
   }
 
@@ -789,6 +789,7 @@
     t1Timers.push(setTimeout(() => {
       if (token !== t1Token) return;
       t1G.forEach((d) => { d.classList.remove("glow"); d.classList.add("used"); });
+      t1Chip5.textContent = "5 + 5 = 10";
       t1Chip5.classList.add("show");
       t1Step = 1;
       t1Busy = false;
@@ -800,18 +801,20 @@
     if (t1Step !== 1 || t1Busy) return;
     t1Busy = true;
     play("tap");
-    const n = 6 + t1i, twice = 2 * (n - 5), sum = 2 * n;
+    const n = 6 + t1i, r = n - 5, twice = 2 * r, sum = 2 * n;
     t1Y.forEach((d) => d.classList.add("glow"));
     const token = t1Token;
     t1Timers.push(setTimeout(() => {
       if (token !== t1Token) return;
       t1Y.forEach((d) => { d.classList.remove("glow"); d.classList.add("used"); });
+      t1ChipR.textContent = `${r} + ${r} = ${twice}`;
       t1ChipR.classList.add("show");
       t1Timers.push(setTimeout(() => {
         if (token !== t1Token) return;
         t1Step = 2;
         t1Busy = false;
         t1Stage.classList.add("solved");
+        t1FinalIn.innerHTML = `<span class="c-green">10</span><span class="op">+</span><span class="c-gold">${twice}</span><span class="op">=</span><span class="c-ans">${sum}</span>`;
         t1Final.classList.add("show");
         t1Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot filled">${sum}</span>`;
         t1SetStepUI();
