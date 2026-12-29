@@ -115,6 +115,20 @@
   try {
     await load();
     out.m1 = measure("initial");
+    if (mode === "dbg") {
+      enterChallenge(); await sleep(400);
+      out.before = { tray: q("#g3TrayCount").textContent, filled: qa("#g3Board .bslot.filled").length, prog: progText() };
+      const card = q("#g3Tray .tcell .card");
+      out.cardVal = card ? card.textContent : null;
+      out.PE = typeof win.PointerEvent;
+      out.ans = cfg.answerArr();
+      try { pointerTap(card); } catch (e) { out.tapErr = String(e); }
+      await sleep(400);
+      out.afterTap = { tray: q("#g3TrayCount").textContent, filled: qa("#g3Board .bslot.filled").length, fb: q("#g3Feedback").textContent, slot0: (q("#g3Board .bslot") || {}).textContent };
+      out.DONE = true;
+      outEl.textContent = JSON.stringify(out, null, 1);
+      return;
+    }
     if (mode === "overflow") {
       enterChallenge(); await sleep(400);
       out.challengeProg = progText();
