@@ -89,12 +89,20 @@
   function enterChallenge() { if (cfg.kind === "tab") click(q('.tab[data-step="3"]')); else click(q('.mode-btn[data-mode="quiz"]')); }
   function leaveChallenge() { if (cfg.kind === "tab") click(q('.tab[data-step="1"]')); else click(q('.mode-btn[data-mode="hands"]')); }
   function landedAway() { return cfg.kind === "tab" ? activeTab() === "1" : activeMode() === "hands"; }
+  function pointerTap(el) {
+    if (!el) throw new Error("pointerTap: null");
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const PE = win.PointerEvent || PointerEvent;
+    el.dispatchEvent(new PE("pointerdown", { bubbles: true, cancelable: true, pointerId: 11, pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
+    win.dispatchEvent(new PE("pointerup", { bubbles: true, cancelable: true, pointerId: 11, pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
+  }
   function clickCorrect() {
-    if (app === "num-order") { cfg.answerArr().forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); click(card); }); return; }
+    if (app === "num-order") { cfg.answerArr().forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
     const val = cfg.correct(); const b = findBtn(cfg.opts(), val); if (!b) throw new Error("no correct btn for " + val + " opts=" + cfg.opts().map(x => x.textContent).join(",")); click(b);
   }
   function clickWrong() {
-    if (app === "num-order") { const a = cfg.answerArr(); [a[1], a[0], a[2], a[3], a[4]].forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); click(card); }); return; }
+    if (app === "num-order") { const a = cfg.answerArr(); [a[1], a[0], a[2], a[3], a[4]].forEach((v) => { const card = qa("#g3Tray .tcell .card").find((c) => Number(c.textContent) === v); pointerTap(card); }); return; }
     const val = cfg.correct(); const b = cfg.opts().find((x) => Number(x.getAttribute("aria-label") ? x.getAttribute("aria-label").replace(/[^0-9]/g, "") : x.textContent.trim()) !== val); if (!b) throw new Error("no wrong btn"); click(b);
   }
   async function advanceFromCorrect(isLast) {
