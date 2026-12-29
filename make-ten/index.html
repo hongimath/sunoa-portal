@@ -693,6 +693,29 @@ html, body {
   padding-top: 2px;
 }
 
+  /* ===== 10문제 퀴즈 진행 중 이탈 확인 모달 ===== */
+  .leave-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(20, 28, 24, 0.52); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; overflow: hidden;
+  }
+  .leave-overlay.show { display: flex; animation: fadeIn 0.22s ease; }
+  .leave-card {
+    background: var(--paper); border: 1.5px solid var(--paper-edge); border-radius: 26px;
+    padding: 26px 24px 22px; max-width: 360px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    animation: popBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .leave-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+  .leave-desc { margin: 0 0 20px; font-size: 15px; font-weight: 600; color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
+  .leave-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .btn-leave { min-height: 48px; border: none; border-radius: 14px; background: var(--mat); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-stay { min-height: 48px; border: none; border-radius: 14px; background: var(--blue); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--blue-dark); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popBounce { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
   /* ===== Brand watermark footer: bottom-center logo, no taps, no scroll ===== */
   .sunoa-wm {
     flex-shrink: 0; margin-top: auto;
@@ -846,6 +869,18 @@ html, body {
   </footer>
 </div>
 
+<!-- 10문제 퀴즈 진행 중 이탈 확인 모달 -->
+<div class="leave-overlay" id="leaveConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmDesc">
+  <div class="leave-card">
+    <h2 class="leave-title" id="leaveConfirmTitle">정말 그만두시겠어요?</h2>
+    <p class="leave-desc" id="leaveConfirmDesc">지금 나가면 10문제 퀴즈를 처음부터 다시 풀어야 해요.</p>
+    <div class="leave-btns">
+      <button class="btn btn-leave" id="leaveConfirmQuitBtn" type="button">나가기</button>
+      <button class="btn-stay" id="leaveConfirmStayBtn" type="button">계속 풀기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
   // --- Safe persistent state (key by key, never overwrite at load) ---
@@ -879,7 +914,8 @@ html, body {
     quizIdx: 0,
     quizTotal: 10,
     quizCorrect: 0,
-    quizFirstTry: true
+    quizFirstTry: true,
+    quizAnswered: false
   };
 
   // --- Safe sound helper ---
@@ -1043,6 +1079,7 @@ html, body {
   }
 
   function handleAnswer(val, btn) {
+    if (state.mode === 'quiz') state.quizAnswered = true; // 보기 버튼을 한 번이라도 누르면 이탈 확인 모달 대상 (정답·오답 모두)
     var sum = state.a + state.b;
     if (val === sum) {
       btn.classList.add('correct');
@@ -1288,15 +1325,56 @@ html, body {
 
   // --- Wire mode buttons & sound ---
   var modeBtns = document.querySelectorAll('.mode-btn');
+  function applyMode(btn) {
+    for (var k = 0; k < modeBtns.length; k++) modeBtns[k].classList.remove('active');
+    btn.classList.add('active');
+    state.mode = btn.getAttribute('data-mode');
+    state.quizIdx = 0;
+    state.quizCorrect = 0;
+    state.quizAnswered = false;
+    newProblem();
+  }
+  /* ---------- 상단 모드 이동 · 10문제 퀴즈 이탈 확인 ---------- */
+  var leaveConfirmOverlay = document.getElementById('leaveConfirmOverlay');
+  var leaveConfirmStayBtn = document.getElementById('leaveConfirmStayBtn');
+  var leaveConfirmQuitBtn = document.getElementById('leaveConfirmQuitBtn');
+  var leaveConfirmAction = null;
+
+  function chLeaveGuardNeeded() {
+    if (state.mode !== 'quiz') return false;
+    if (state.quizIdx >= state.quizTotal) return false; // 10/10 완료 결과 화면
+    if (state.quizIdx >= state.quizTotal - 1 && state.step === 'done') return false; // 10/10 완료
+    return state.quizIdx > 0 || state.step === 'done' || state.quizAnswered === true;
+  }
+  function closeLeaveConfirm() { leaveConfirmOverlay.classList.remove('show'); }
+  function guardChLeave(action) {
+    if (!chLeaveGuardNeeded()) return false;
+    leaveConfirmAction = action;
+    leaveConfirmOverlay.classList.add('show');
+    try { leaveConfirmStayBtn.focus(); } catch (e) {}
+    return true;
+  }
+  leaveConfirmStayBtn.addEventListener('click', function () {
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+  });
+  leaveConfirmQuitBtn.addEventListener('click', function () {
+    var act = leaveConfirmAction;
+    leaveConfirmAction = null;
+    closeLeaveConfirm();
+    if (act) act();
+  });
+  // 맨 위 ← 학습 포털 버튼도 10문제 퀴즈 진행 중이면 이탈 확인 모달 (포털 사본에만 있음)
+  document.querySelectorAll('.portal-back-btn').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (guardChLeave(function () { window.location.href = a.getAttribute('href'); })) e.preventDefault();
+    });
+  });
   for (var i = 0; i < modeBtns.length; i++) {
     (function(btn) {
       btn.addEventListener('click', function() {
-        for (var k = 0; k < modeBtns.length; k++) modeBtns[k].classList.remove('active');
-        btn.classList.add('active');
-        state.mode = btn.getAttribute('data-mode');
-        state.quizIdx = 0;
-        state.quizCorrect = 0;
-        newProblem();
+        if (guardChLeave(function () { applyMode(btn); })) return;
+        applyMode(btn);
       });
     })(modeBtns[i]);
   }
@@ -1310,6 +1388,7 @@ html, body {
   document.getElementById('restartQuizBtn').addEventListener('click', function() {
     state.quizIdx = 0;
     state.quizCorrect = 0;
+    state.quizAnswered = false;
     newProblem();
   });
 
