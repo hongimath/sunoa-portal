@@ -199,6 +199,10 @@
       else if (state === "step2_mid") { q("#t1StepBtn").click(); await sleep(1400); q("#t1StepBtn").click(); await sleep(t || 150); }
       else if (state === "step2") { q("#t1StepBtn").click(); await sleep(1400); q("#t1StepBtn").click(); await sleep(1400); }
       snap("shot");
+      // freeze: cancel still-pending app timers so the sample state stays for the screenshot
+      [...pending].forEach((id) => origCT(id));
+      pending.clear();
+      out.frozenPend = 0;
       out.DONE = true;
       outEl.style.display = "block";
       outEl.textContent = JSON.stringify(out);
