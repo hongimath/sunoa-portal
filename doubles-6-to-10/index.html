@@ -250,11 +250,12 @@
   .bond-stage.theme-4 { background: #EFFAF0; border-color: #8FD18E; --bond-line: #2E7D32; }
   .bond-stage.solved { background: var(--mint-soft); border-color: var(--mint); --bond-line: var(--mint); }
 
+  .bond-stage { --node-h: clamp(58px, 13.5vw, 84px); }
   .bond-wrap { width: min(300px, 92%); display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
   .bond-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .bond-top.single { justify-content: center; }
   .bond-node {
-    width: 34%; height: clamp(58px, 13.5vw, 84px);
+    width: 34%; height: var(--node-h);
     background: var(--surface); border: 3px solid var(--bond-line, #2E7D32);
     border-radius: 18px; display: inline-flex; align-items: center; justify-content: center;
     font-size: clamp(27px, 6.8vw, 40px); font-weight: 700; color: var(--ink); line-height: 1;
@@ -272,6 +273,34 @@
   .bond-result.filled { border-style: solid; border-color: var(--mint); background: var(--surface); color: var(--mint); }
   .bond-bottom { width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .split-bond .bond-result { width: 34%; }
+
+  /* ===== ⬇️ 수 모으기 · 5가르기 가지 힌트 (양쪽 미니 주사위) ===== */
+  .collect-row {
+    display: flex; align-items: flex-start; justify-content: center; width: 100%;
+    --md: 46px; --md-gap: 5px; --bline: 22px; --collect-w: 300px;
+    --branch-h: calc(var(--md) * 2 + var(--md-gap));
+    --branch-w: calc(var(--md) + var(--md-gap) + var(--bline));
+  }
+  .collect-row > .bond-wrap { width: min(var(--collect-w), 92%); }
+  .branch {
+    display: none; flex-shrink: 0; align-items: stretch; height: var(--branch-h);
+    margin-top: calc((var(--node-h) - var(--branch-h)) / 2);
+  }
+  .branch-line { display: block; flex-shrink: 0; width: var(--bline); height: 100%; }
+  .branch-dice { display: flex; flex-direction: column; justify-content: space-between; gap: var(--md-gap); flex-shrink: 0; }
+  .mini-die {
+    width: var(--md); height: var(--md); border-radius: calc(var(--md) * 0.24); flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: calc(var(--md) * 0.17); gap: calc(var(--md) * 0.045); place-items: center;
+    box-shadow: 0 3px 7px rgba(0,0,0,0.14), inset 0 -2px 0 rgba(0,0,0,0.12);
+  }
+  .mini-die.green { background: var(--dice-green); }
+  .mini-die.gold { background: var(--dice-gold); }
+  #t2CollectStage.hint-on .branch { display: flex; }
+  #t2CollectStage.hint-on .collect-row > .bond-wrap { width: min(var(--collect-w), calc(100% - 2 * var(--branch-w) - 10px)); }
+  @media (max-width: 520px) {
+    .collect-row { --md: 36px; --md-gap: 4px; --bline: 14px; }
+  }
 
   /* ===== 피드백 · 보기 · 버튼 ===== */
   .feedback { text-align: center; font-size: clamp(13.5px, 3.1vw, 15px); font-weight: 700; min-height: 21px; color: var(--muted); }
@@ -408,10 +437,12 @@
     .gather-chip { min-height: 36px; padding: 3px 16px; font-size: 22px; }
     .final-eq { min-height: 44px; padding: 3px 16px; font-size: 36px; }
     .t2-stage { padding: 10px 14px; gap: 6px; }
+    .bond-stage { --node-h: 62px; }
     .bond-node { height: 62px; font-size: 34px; border-radius: 16px; }
     .bond-lines { height: 28px; }
     .bond-result { height: 66px; font-size: 36px; border-radius: 16px; }
     .bond-wrap { width: min(360px, 92%); }
+    .collect-row { --collect-w: 360px; }
     .seg button { min-height: 30px; padding: 4px 12px; }
     .hint-toggle { min-height: 30px; padding: 3px 10px; }
     .hint-box { padding: 3px 10px; }
@@ -544,16 +575,36 @@
 
     <!-- ⬇️ 수 모으기 -->
     <div class="t2-stage bond-stage theme-0" id="t2CollectStage" hidden>
-      <div class="bond-wrap">
-        <div class="bond-top">
-          <div class="bond-node" id="t2CL">6</div>
-          <div class="bond-node" id="t2CR">6</div>
+      <div class="collect-row">
+        <div class="branch branch-left" aria-hidden="true">
+          <div class="branch-dice">
+            <div class="mini-die green" id="t2BL5"></div>
+            <div class="mini-die gold" id="t2BLR"></div>
+          </div>
+          <svg class="branch-line" viewBox="0 0 20 100" preserveAspectRatio="none">
+            <path d="M1 24 L19 50 L1 76" fill="none" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
         </div>
-        <svg class="bond-lines" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="17" y1="1" x2="50" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <line x1="83" y1="1" x2="50" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <div class="bond-result" id="t2CRes">?</div>
+        <div class="bond-wrap">
+          <div class="bond-top">
+            <div class="bond-node" id="t2CL">6</div>
+            <div class="bond-node" id="t2CR">6</div>
+          </div>
+          <svg class="bond-lines" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="17" y1="1" x2="50" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <line x1="83" y1="1" x2="50" y2="39" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="bond-result" id="t2CRes">?</div>
+        </div>
+        <div class="branch branch-right" aria-hidden="true">
+          <svg class="branch-line" viewBox="0 0 20 100" preserveAspectRatio="none">
+            <path d="M19 24 L1 50 L19 76" fill="none" stroke="var(--bond-line, #2E7D32)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="branch-dice">
+            <div class="mini-die green" id="t2BR5"></div>
+            <div class="mini-die gold" id="t2BRR"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -978,6 +1029,10 @@
   const t2Opts = document.getElementById("t2Opts");
   const t2HintToggle = document.getElementById("t2HintToggle");
   const t2NextBtn = document.getElementById("t2NextBtn");
+  const t2BL5 = document.getElementById("t2BL5");
+  const t2BLR = document.getElementById("t2BLR");
+  const t2BR5 = document.getElementById("t2BR5");
+  const t2BRR = document.getElementById("t2BRR");
 
   let t2Mode = "dice";
   const t2Idx = { dice: 0, collect: 0, split: 0 };
@@ -990,13 +1045,17 @@
     const v = t2Val();
     if (t2Mode === "split") {
       const a = v / 2, r = a - 5;
-      return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r} → 10 + ${2 * r} = ${v} → ${a} + ${a} = ${v}`;
+      // 답(a)은 스포일러하지 않고, 합(v)을 5·r로 나눠 보는 조합까지만 보여 준다
+      return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r} → 10 + ${2 * r} = ${v}`;
     }
+    // 주사위 식: 초록 5 + 골드 r 조합만 (합은 아이가 스스로)
     const n = v, r = n - 5;
-    return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r} → 10 + ${2 * r} = ${2 * n}`;
+    return `💡 5 + 5 = 10, ${r} + ${r} = ${2 * r}`;
   }
   function t2UpdateHint() {
-    if (!t2HintOn) { t2HintBox.hidden = true; t2HintBox.textContent = ""; return; }
+    const showBranch = t2HintOn && t2Mode === "collect";
+    t2CollectStage.classList.toggle("hint-on", showBranch);
+    if (!t2HintOn || t2Mode === "collect") { t2HintBox.hidden = true; t2HintBox.textContent = ""; return; }
     t2HintBox.hidden = false;
     t2HintBox.textContent = t2HintText();
   }
@@ -1016,13 +1075,16 @@
       t2DiceStage.className = "t2-stage dice-stage" + (solved ? " solved" : "");
       t2Eq.innerHTML = `<span>${n}</span><span>+</span><span>${n}</span><span>=</span><span class="eq-slot${solved ? " filled" : ""}">${solved ? n + n : "?"}</span>`;
     } else if (t2Mode === "collect") {
-      const n = v;
+      const n = v, r = n - 5;
       const theme = Math.floor(t2Idx.collect / 2) % 5;
       t2CollectStage.className = `t2-stage bond-stage theme-${theme}` + (solved ? " solved" : "");
       t2CL.textContent = String(n);
       t2CR.textContent = String(n);
       t2CRes.textContent = solved ? String(n + n) : "?";
       t2CRes.className = "bond-result" + (solved ? " filled" : "");
+      // 5가르기 가지 힌트: 양쪽 [n] 바깥에 초록 5 주사위(위) + 골드 r 주사위(아래)
+      drawDie(t2BL5, 5); drawDie(t2BLR, r);
+      drawDie(t2BR5, 5); drawDie(t2BRR, r);
     } else {
       const total = v, a = total / 2;
       const theme = ((4 - Math.floor(t2Idx.split / 2)) % 5 + 5) % 5; // 교재 색 순서: 초록 → 보라 → 파랑 → 노랑 → 분홍
