@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness v6 · doubles-6-to-10 탭3 똑같이 가르기 + 자릿값 분리 가지 힌트 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const W = Number(P.get("w") || 375), H = Number(P.get("h") || 812);
+  const test = P.get("test") || "full";
+  const APP = "/sunoa-portal/doubles-6-to-10/?v=6&qa=" + Date.now();
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  f.style.width = W + "px";
+  f.style.height = H + "px";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  f.src = APP;
+  await new Promise((r) => { f.onload = r; setTimeout(r, 9000); });
+  await sleep(300);
+  const d = f.contentDocument, win = f.contentWindow;
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => [...d.querySelectorAll(s)];
+  const out = { W, H };
+
+  function nm(el) {
+    const cn = (el.className && el.className.baseVal !== undefined) ? el.className.baseVal : el.className;
+    return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (cn ? "." + String(cn).trim().replace(/\s+/g, ".") : "");
+  }
+  function visible(el) {
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return false;
+    if (el.closest("[hidden]")) return false;
+    const cs = win.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    return true;
+  }
+  function m(label) {
+    const de = d.documentElement;
+    let maxRight = 0, worst = "", maxBottom = 0, worstB = "", minLeft = 0, worstL = "";
+    qa(".app *, .leave-card, .celeb-card, .confetti-piece").forEach((el) => {
+      if (!visible(el)) return;
+      const r = el.getBoundingClientRect();
+      if (r.right > win.innerWidth + 0.6 && r.right - win.innerWidth > maxRight) { maxRight = r.right - win.innerWidth; worst = nm(el); }
+      if (r.bottom > win.innerHeight + 0.6 && r.bottom - win.innerHeight > maxBottom) { maxBottom = r.bottom - win.innerHeight; worstB = nm(el); }
+      if (r.left < -0.6 && -r.left > minLeft) { minLeft = -r.left; worstL = nm(el); }
+    });
+    const badImgs = [...d.images].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src"));
+    // overlap among atomic boxes (ancestor/descendant pairs excluded)
+    const atoms = qa(".bond-node, .bond-result, .hint-chip, .mini-die, .opt-btn, .btn, .die, .gather-chip, .final-eq, .eq-slot, .num-chip, .hint-toggle, .ms-btn, .tab, .hint-box, .split-hint-line, .split-hint-chips, .eq-pill, .q-pill, .feedback, .sunoa-wm, .mode-switch, .seg, .subbar, .bond-wrap, .split-stage, .t2-stage, .bond-top, .bond-bottom").filter(visible);
+    const ov = [];
+    for (let i = 0; i < atoms.length; i++) for (let j = i + 1; j < atoms.length; j++) {
+      const a = atoms[i], b = atoms[j];
+      if (a.contains(b) || b.contains(a)) continue;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+      const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (w > 1 && h > 1) ov.push(nm(a) + " x " + nm(b) + " " + Math.round(w) + "x" + Math.round(h));
+    }
+    out["m_" + label] = {
+      sY: de.scrollHeight - win.innerHeight,
+      sX: de.scrollWidth - win.innerWidth,
+      overR: Math.round(maxRight) + (worst ? " " + worst : ""),
+      overB: Math.round(maxBottom) + (worstB ? " " + worstB : ""),
+      underL: Math.round(minLeft) + (worstL ? " " + worstL : ""),
+      badImg: badImgs.length,
+      ov: ov.length ? ov.slice(0, 5) : 0,
+    };
+  }
+  function clickTab(step) { qa(".tab").find((t) => Number(t.dataset.step) === step).click(); }
+  function clickMode2(mode) { qa("#t2ModeSeg button").find((b) => b.dataset.mode === mode).click(); }
+  function clickMs(mode) { qa("#t3ModeSwitch .ms-btn").find((b) => b.dataset.mode === mode).click(); }
+  function pick2(v) { const b = qa("#t2Opts .opt-btn").find((x) => x.textContent === String(v)); if (b) b.click(); return !!b; }
+  function pickT3(v) { const b = qa("#t3sOpts .opt-btn").find((x) => x.textContent === String(v)); if (b) b.click(); return !!b; }
+  function pickCh(v) { const b = qa("#chOpts .opt-btn").find((x) => x.textContent === String(v)); if (b) b.click(); return !!b; }
+  function chAnswer() {
+    if (!q("#chDiceStage").hidden) { const mm = q("#chEq").textContent.match(/\d+/); return Number(mm[0]) * 2; }
+    if (!q("#chCollectStage").hidden) return Number(q("#chCL").textContent) * 2;
+    return Number(q("#chSTop").textContent) / 2;
+  }
+  function state(label) {
+    m(label);
+    const activeTab = qa(".tab").find((t) => t.classList.contains("active")).dataset.step;
+    const ms = qa("#t3ModeSwitch .ms-btn").find((b) => b.classList.contains("active"));
+    const seg = qa("#t2ModeSeg button").find((b) => b.classList.contains("active"));
+    out["s_" + label] = {
+      tab: activeTab,
+      t2mode: seg ? seg.dataset.mode : null,
+      t3mode: ms ? ms.dataset.mode : null,
+      t2prog: q("#t2Progress").textContent,
+      t2pressed: q("#t2HintToggle").getAttribute("aria-pressed"),
+      t2hintCls: q("#t2CollectStage").classList.contains("hint-on") ? "hint-on" : "-",
+      branch: win.getComputedStyle(d.querySelector(".branch-left")).display,
+      hintBox: q("#t2HintBox").hidden ? "hidden" : q("#t2HintBox").textContent,
+      t3prog: q("#t3sProgress").textContent,
+      splitHidden: q("#t3SplitPane").hidden,
+      chHidden: q("#t3ChPane").hidden,
+      total: q("#t3sTop").textContent,
+      res: q("#t3sSL").textContent + "," + q("#t3sSR").textContent,
+      t3pressed: q("#t3sHintToggle").getAttribute("aria-pressed"),
+      t3on: q("#t3sHintToggle").classList.contains("on"),
+      stageCls: q("#t3sStage").className,
+      hintDisp: win.getComputedStyle(q("#t3sHint")).display,
+      chips: q("#t3sHintTens").textContent + "/" + q("#t3sHintOnes").textContent,
+      t3fb: q("#t3sFeedback").textContent,
+      t3opts: qa("#t3sOpts .opt-btn").map((b) => b.textContent).join(","),
+      chprog: q("#chProgress").textContent,
+      leave: q("#leaveConfirmOverlay").classList.contains("show"),
+      celeb: q("#celebOverlay").classList.contains("show"),
+    };
+  }
+  function geom() {
+    const stage = q("#t3sStage").getBoundingClientRect();
+    const wrap = q("#t3sStage .bond-wrap").getBoundingClientRect();
+    const top = q("#t3sTop").getBoundingClientRect();
+    const hintEl = q("#t3sHint");
+    const hint = hintEl.getBoundingClientRect();
+    const tens = q("#t3sHintTens").getBoundingClientRect();
+    const ones = q("#t3sHintOnes").getBoundingClientRect();
+    return {
+      stage: [Math.round(stage.width), Math.round(stage.height)],
+      node: [Math.round(top.left), Math.round(top.top), Math.round(top.width), Math.round(top.height)],
+      hint: [Math.round(hint.left), Math.round(hint.top), Math.round(hint.width), Math.round(hint.height)],
+      chipWH: [Math.round(tens.width), Math.round(tens.height)],
+      gapHintNode: Math.round((hint.left - top.right) * 10) / 10,
+      hintInStage: hint.top >= stage.top && hint.bottom <= stage.bottom && hint.left >= stage.left && hint.right <= stage.right,
+      hintTopSlack: Math.round(hint.top - stage.top),
+      hintBottomSlack: Math.round(stage.bottom - hint.bottom),
+      hintRightSlack: Math.round(stage.right - hint.right),
+      wrapW: Math.round(wrap.width),
+      nodeCenterOff: Math.round((top.left + top.width / 2) - (wrap.left + wrap.width / 2)),
+      vGap: Math.round(ones.top - tens.bottom),
+    };
+  }
+
+  try {
+    if (test === "shot") {
+      const mode = P.get("mode") || "split";
+      const hint = P.get("hint") || "on";
+      const idx = Number(P.get("idx") || 0);
+      await sleep(300);
+      if (mode === "tab2collect") {
+        clickTab(2); await sleep(200); clickMode2("collect"); await sleep(200);
+        if (hint === "on") { q("#t2HintToggle").click(); await sleep(120); }
+      } else {
+        clickTab(3); await sleep(300);
+        if (mode === "challenge") { clickMs("challenge"); await sleep(300); }
+        else {
+          for (let i = 0; i < idx; i++) { q("#t3sNextBtn").click(); await sleep(90); }
+          if (hint === "on") { q("#t3sHintToggle").click(); await sleep(120); }
+        }
+      }
+      await sleep(500);
+      out.DONE = true;
+    } else {
+      // ---------- 0. first load: tab1 ----------
+      state("00_load_tab1");
+      out.t1_init = { prog: q("#t1Progress").textContent, btn: q("#t1StepBtn").textContent };
+
+      // ---------- 1. tab2 regression: dice + collect hint ----------
+      clickTab(2); await sleep(300);
+      state("01_tab2_dice");
+      q("#t2HintToggle").click(); await sleep(250);
+      state("02_tab2_dice_hintON");
+      q("#t2HintToggle").click(); await sleep(200);
+      clickMode2("collect"); await sleep(300);
+      state("03_tab2_collect");
+      q("#t2HintToggle").click(); await sleep(300);
+      state("04_tab2_collect_hintON");
+      pick2(12); await sleep(300);
+      state("05_tab2_collect_solved");
+      await sleep(1450);
+      state("06_tab2_collect_auto_next_off");
+
+      // ---------- 2. tab3 default: 똑같이 가르기 ----------
+      clickTab(3); await sleep(400);
+      state("10_tab3_split_12_off");
+      q("#t3sHintToggle").click(); await sleep(300);
+      state("11_tab3_split_12_hintON");
+      out.geom_12on = geom();
+      // wrong pick (not 6) → hint stays on same problem
+      const wb = qa("#t3sOpts .opt-btn").find((b) => b.textContent !== "6");
+      wb.click(); await sleep(600);
+      state("12_tab3_split_12_wrong_hint_stays");
+      out.wrongOpt = wb.textContent;
+      pickT3(6); await sleep(300);
+      state("13_tab3_split_12_solved_hintON");
+      await sleep(1450);
+      state("14_tab3_split_20_off");
+      q("#t3sHintToggle").click(); await sleep(300);
+      state("15_tab3_split_20_hintON");
+      out.geom_20on = geom();
+      q("#t3sNextBtn").click(); await sleep(300);
+      state("16_tab3_split_14_next_off");
+      q("#t3sHintToggle").click(); await sleep(150);
+      state("17_tab3_split_14_on");
+      q("#t3sHintToggle").click(); await sleep(250);
+      state("18_tab3_split_14_toggle_off");
+      q("#t3sHintToggle").click(); await sleep(150);
+      state("19_tab3_split_14_on_again");
+      pickT3(7); await sleep(300);
+      state("20_tab3_split_14_solved_hintON");
+      await sleep(1450);
+      state("21_tab3_split_16_off");
+      q("#t3sHintToggle").click(); await sleep(150);
+      state("22_tab3_split_16_on");
+      clickTab(1); await sleep(300);
+      state("23_tab1_visit");
+      clickTab(3); await sleep(350);
+      state("24_tab3_return_split_off");
+      // remaining textbook order (idx 3..9) + wrap to idx 0
+      out.totalsFrom4 = [q("#t3sTop").textContent];
+      for (let i = 0; i < 6; i++) { q("#t3sNextBtn").click(); await sleep(130); out.totalsFrom4.push(q("#t3sTop").textContent); }
+      q("#t3sNextBtn").click(); await sleep(130);
+      out.wrap = q("#t3sProgress").textContent + ":" + q("#t3sTop").textContent;
+
+      // ---------- 3. 🏆 도전! 10문제 inside tab 3 ----------
+      clickMs("challenge"); await sleep(400);
+      state("30_challenge_1");
+      out.chAns1 = chAnswer();
+      pickCh(out.chAns1); await sleep(300);
+      state("31_challenge_1_solved");
+      await sleep(1450);
+      state("32_challenge_2");
+      // internal switch while in progress → leave modal
+      clickMs("split"); await sleep(300);
+      state("33_leave_modal_from_switch");
+      q("#leaveConfirmStayBtn").click(); await sleep(300);
+      state("34_stay_keeps_challenge_2");
+      clickTab(1); await sleep(350);
+      state("35_leave_modal_from_tab");
+      q("#leaveConfirmQuitBtn").click(); await sleep(400);
+      state("36_quit_to_tab1");
+      // return tab3: challenge mode persists → fresh 1/10
+      clickTab(3); await sleep(450);
+      state("37_tab3_reenter_challenge_reset_1");
+      clickMs("split"); await sleep(400);
+      state("38_switch_split_1_off");
+      // back to challenge and finish 10/10
+      clickMs("challenge"); await sleep(450);
+      state("39_challenge_restart_1");
+      out.starBefore = q("#starChip").textContent;
+      for (let i = 0; i < 10; i++) {
+        const a = chAnswer();
+        const ok = pickCh(a);
+        if (!ok) { out.chFailAt = i; break; }
+        await sleep(i === 9 ? 1000 : 1500);
+      }
+      state("40_challenge_done_celeb");
+      out.starAfter = q("#starChip").textContent;
+      out.celebRibbon = q(".celeb-ribbon").textContent;
+      q("#celebCloseBtn").click(); await sleep(250);
+      state("41_celeb_closed");
+      clickTab(2); await sleep(300);
+      state("42_tab2_after_challenge");
+      clickTab(1); await sleep(250);
+      state("43_tab1_end");
+      out.DONE = true;
+    }
+  } catch (e) {
+    out.error = String((e && e.stack) || e);
+  }
+  outEl.textContent = JSON.stringify(out);
+})();
+</script>
+</body>
+</html>
