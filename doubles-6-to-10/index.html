@@ -1363,7 +1363,7 @@
   const chOpts = document.getElementById("chOpts");
   const chShuffleBtn = document.getElementById("chShuffleBtn");
 
-  let chDeck = [], chIdx = 0, chLocked = false, chBusy = false, chDone = false;
+  let chDeck = [], chIdx = 0, chLocked = false, chBusy = false, chDone = false, chAnswered = false;
 
   function chBuild() {
     const pick = ["dice", "collect", "split"];
@@ -1384,7 +1384,7 @@
       }
       return { type: t, n: v, ans: v + v, choices: makeChoices(v + v, DICE_ANS) };
     });
-    chIdx = 0; chLocked = false; chBusy = false; chDone = false;
+    chIdx = 0; chLocked = false; chBusy = false; chDone = false; chAnswered = false;
   }
 
   function chRender(solved = false) {
@@ -1440,6 +1440,7 @@
 
   function chPick(v, btn) {
     if (chLocked || chBusy) return;
+    chAnswered = true; // 보기 버튼을 한 번이라도 누르면 이탈 확인 모달 대상 (정답·오답 모두)
     const p = chDeck[chIdx];
     if (v === p.ans) {
       chLocked = true;
@@ -1563,7 +1564,7 @@
     if (curStep !== 3 || t3Mode !== "challenge") return false;
     if (celebOverlay.classList.contains("show")) return false;
     if (chDone) return false;
-    return chIdx > 0 || chBusy === true;
+    return chIdx > 0 || chBusy === true || chAnswered === true;
   }
   function closeLeaveConfirm() { leaveConfirmOverlay.classList.remove("show"); }
   function guardChLeave(action) {
@@ -1585,6 +1586,13 @@
     leaveConfirmAction = null;
     closeLeaveConfirm();
     if (act) act();
+  });
+
+  // 맨 위 ← 학습 포털 버튼도 도전! 10문제 진행 중이면 이탈 확인 모달 (포털 사본에만 있음)
+  document.querySelectorAll(".portal-back-btn").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (guardChLeave(() => { window.location.href = a.getAttribute("href"); })) e.preventDefault();
+    });
   });
 
   function applyTab(step) {
