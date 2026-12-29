@@ -142,7 +142,7 @@
         const cur = performance.now() - t0;
         if (at > cur) await sleep(at - cur);
         snap("s1_" + at);
-        out["s1_" + at].el = Math.round(performance.now() - t0);
+        out["s_s1_" + at].el = Math.round(performance.now() - t0);
       }
       const t1 = performance.now();
       q("#t1StepBtn").click();
@@ -150,7 +150,7 @@
         const cur = performance.now() - t1;
         if (at > cur) await sleep(at - cur);
         snap("s2_" + at);
-        out["s2_" + at].el = Math.round(performance.now() - t1);
+        out["s_s2_" + at].el = Math.round(performance.now() - t1);
       }
       // cleanup: mid-step1 chip switch
       qa("#t1Chips .num-chip")[2].click(); await sleep(150);
