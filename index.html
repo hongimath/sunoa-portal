@@ -366,6 +366,9 @@
   .act-link.tenplus { border-color: #F6D59D; background: #FFFBF2; }
   .act-link.tenplus .act-num { background: #D97706; color: #FFFFFF; }
   .act-link.tenplus .act-go { color: #D97706; }
+  .act-link.jump { border-color: #BFDBFE; background: #F5F9FF; }
+  .act-link.jump .act-num { background: #2563EB; color: #FFFFFF; }
+  .act-link.jump .act-go { color: #2563EB; }
 
   /* Common Math Manipulatives */
   .common-tool-card {
@@ -828,11 +831,11 @@
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">9개</div>
+          <div class="metric-val live">10개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">12개</div>
+          <div class="metric-val">13개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -941,7 +944,7 @@
 
       <div class="featured-card coral">
         <button class="feat-cover-btn" type="button" data-open-book="1-2" aria-label="1-2호 상세 보기">
-          <span class="cover-live-badge coral">활동 4개</span>
+          <span class="cover-live-badge coral">활동 5개</span>
           <img src="cover_1_2.jpg" alt="수와 노는 아이 1-2호 표지" />
         </button>
 
@@ -1000,6 +1003,15 @@
               <span class="act-meta">
                 <div class="act-name">10 + 몇 · 십몇 만들기</div>
                 <div class="act-sub">동전 묶기 · 십몇 학습 · 도전! 10문제</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
+
+            <a class="act-link jump" href="jump-123/">
+              <span class="act-num">5</span>
+              <span class="act-meta">
+                <div class="act-name">큰 수 작은 수 (±123)</div>
+                <div class="act-sub">익히기 · 큰 수·작은 수 · 식 맞히기 · 도전! 10문제</div>
               </span>
               <span class="act-go">열기 ▶</span>
             </a>
@@ -1218,6 +1230,12 @@
               name: "10 + 몇 · 십몇 만들기",
               sub: "동전 묶기 · 십몇 학습 · 도전! 10문제",
               url: "ten-plus/"
+            },
+            {
+              cls: "jump", num: "5",
+              name: "큰 수 작은 수 (±123)",
+              sub: "익히기 · 큰 수·작은 수 · 식 맞히기 · 도전! 10문제",
+              url: "jump-123/"
             }
           ]
         });
