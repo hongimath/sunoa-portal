@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness · doubles-6-to-10 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { position: relative; z-index: 1; font: 12px/1.4 monospace; white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const W = Number(P.get("w") || 375), H = Number(P.get("h") || 812);
+  const test = P.get("test") || "tabs12";
+  const APP = "/sunoa-portal/doubles-6-to-10/?qa=" + Date.now();
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  f.style.width = W + "px";
+  f.style.height = H + "px";
+  if (test === "shot") outEl.style.display = "none";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  f.src = APP;
+  await new Promise((r) => { f.onload = r; setTimeout(r, 9000); });
+  await sleep(400);
+  const d = f.contentDocument, win = f.contentWindow;
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => [...d.querySelectorAll(s)];
+  const out = { W, H, test };
+
+  function m(label) {
+    const de = d.documentElement;
+    let maxRight = 0, worst = "";
+    d.querySelectorAll(".app *, .leave-card, .celeb-card, .confetti-piece").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.right > win.innerWidth + 0.6 && r.right > maxRight) {
+        maxRight = r.right; worst = el.tagName + "." + (el.className || "");
+      }
+    });
+    const badImgs = [...d.images].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src"));
+    out["m_" + label] = [de.scrollHeight - win.innerHeight, de.scrollWidth - win.innerWidth, Math.round(maxRight - win.innerWidth) + (worst ? " " + worst : ""), badImgs.length];
+  }
+
+  function chQ() {
+    if (!q("#chDiceStage").hidden) { const n = Number(q("#chEq").children[0].textContent); return { type: "dice", ans: 2 * n }; }
+    if (!q("#chCollectStage").hidden) { const n = Number(q("#chCL").textContent); return { type: "collect", ans: 2 * n }; }
+    const t = Number(q("#chSTop").textContent); return { type: "split", ans: t / 2 };
+  }
+  function clickOpt(containerSel, ans) {
+    const b = qa(containerSel + " .opt-btn").find((x) => x.textContent === String(ans));
+    if (!b) return false;
+    b.click(); return true;
+  }
+  function clickTab(step) { qa(".tab").find((t) => Number(t.dataset.step) === step).click(); }
+  function activePanel() { return (q(".panel.active") || {}).id || ""; }
+
+  try {
+    if (test === "tabs12") {
+      // ---------- TAB 1 ----------
+      m("t1_init");
+      out.t1_init_txt = [q("#t1Eq").textContent, q("#t1Feedback").textContent, q("#t1StepBtn").textContent];
+      q("#t1StepBtn").click(); await sleep(750); m("t1_step1");
+      out.t1_step1 = [q("#t1Chip5").classList.contains("show"), q("#t1ChipR").classList.contains("show"), q("#t1Feedback").textContent, q("#t1StepBtn").textContent];
+      q("#t1StepBtn").click(); await sleep(950); m("t1_done");
+      out.t1_done = [q("#t1Final").classList.contains("show"), q("#t1FinalIn").textContent, q("#t1Eq").textContent, q("#t1Feedback").textContent, q("#t1StepBtn").textContent];
+      q("#t1StepBtn").click(); await sleep(150); m("t1_7");
+      out.t1_7 = [q("#t1Progress").textContent, q("#t1ChipR").textContent, q("#t1FinalIn").textContent, q("#t1StepBtn").textContent];
+      qa("#t1Chips .num-chip")[4].click(); await sleep(150); m("t1_10");
+      out.t1_10 = [q("#t1Progress").textContent, q("#t1ChipR").textContent, q("#t1FinalIn").textContent];
+      q("#t1StepBtn").click(); await sleep(750); q("#t1StepBtn").click(); await sleep(950); m("t1_10done");
+      out.t1_10done = [q("#t1Chip5").textContent, q("#t1ChipR").textContent, q("#t1FinalIn").textContent, q("#t1Feedback").textContent];
+      // dice tap: choose 7+7 then tap gold before green
+      qa("#t1Chips .num-chip")[1].click(); await sleep(120);
+      q("#t1Y1").click(); await sleep(120);
+      out.t1_gold_first = [q("#t1Feedback").textContent, q("#t1ChipR").classList.contains("show")];
+      q("#t1G1").click(); await sleep(650); m("t1_7tap");
+      out.t1_green_tap = [q("#t1Chip5").classList.contains("show"), q("#t1StepBtn").textContent];
+      q("#t1Y2").click(); await sleep(900); m("t1_7tap_done");
+      out.t1_gold_tap_done = [q("#t1FinalIn").textContent, q("#t1Feedback").textContent];
+
+      // ---------- TAB 2 ----------
+      clickTab(2); await sleep(250); m("t2_dice");
+      out.star_before = q("#starChip").textContent;
+      q("#t2HintToggle").click(); await sleep(120); m("t2_dice_hint");
+      out.t2_dice_hint = [q("#t2HintBox").hidden, q("#t2HintBox").textContent];
+      let n = Number(q("#t2Eq").children[0].textContent);
+      // wrong pick first
+      const wrongBtn = qa("#t2Opts .opt-btn").find((b) => b.textContent !== String(2 * n));
+      wrongBtn.click(); await sleep(150);
+      out.t2_wrong = [q("#t2Feedback").className, q("#t2Feedback").textContent, qa("#t2Opts .opt-btn").filter((b) => b.classList.contains("wrong")).length];
+      clickOpt("#t2Opts", 2 * n);
+      await sleep(250); m("t2_dice_solved");
+      out.t2_dice_solved = [q("#t2Eq").textContent, q("#t2Feedback").textContent, q("#starChip").textContent];
+      await sleep(1350);
+      out.t2_next = [q("#t2Progress").textContent, q("#t2HintBox").textContent]; m("t2_dice2_hint");
+
+      q("#t2ModeSeg button[data-mode=collect]").click(); await sleep(200); m("t2_collect_hint");
+      out.t2_collect_hint = [q("#t2Progress").textContent, q("#t2HintBox").textContent, q("#t2CL").textContent];
+      q("#t2HintToggle").click(); await sleep(120); m("t2_collect");
+      out.t2_collect_hint_off = q("#t2HintBox").hidden;
+      let cn = Number(q("#t2CL").textContent);
+      clickOpt("#t2Opts", 2 * cn); await sleep(250); m("t2_collect_solved");
+      out.t2_collect_solved = [q("#t2CRes").textContent, q("#t2CRes").className, q("#t2Feedback").textContent];
+      await sleep(1350);
+      out.t2_collect_next = [q("#t2Progress").textContent, q("#t2CL").textContent, q("#t2CR").textContent];
+
+      q("#t2ModeSeg button[data-mode=split]").click(); await sleep(200); m("t2_split");
+      out.t2_split = [q("#t2Progress").textContent, q("#t2STop").textContent];
+      q("#t2HintToggle").click(); await sleep(120); m("t2_split_hint");
+      out.t2_split_hint = q("#t2HintBox").textContent;
+      q("#t2HintToggle").click(); await sleep(100);
+      let tv = Number(q("#t2STop").textContent);
+      clickOpt("#t2Opts", tv / 2); await sleep(250); m("t2_split_solved");
+      out.t2_split_solved = [q("#t2SL").textContent, q("#t2SR").textContent, q("#t2SL").className, q("#t2Feedback").textContent];
+      await sleep(1350);
+      out.t2_split_next = [q("#t2Progress").textContent, q("#t2STop").textContent];
+      // collect sequence order check (textbook order): advance 10 times via next
+      q("#t2ModeSeg button[data-mode=collect]").click(); await sleep(150);
+      const seq = [q("#t2CL").textContent];
+      for (let i = 0; i < 5; i++) { q("#t2NextBtn").click(); await sleep(60); seq.push(q("#t2CL").textContent); }
+      out.t2_collect_seq = seq.join(",");
+    } else if (test === "tab3") {
+      clickTab(3); await sleep(250); m("t3_q1");
+      out.t3_start = [q("#chProgress").textContent, activePanel()];
+      const types = []; let firstType = chQ().type; out.t3_q1_type = firstType;
+      let okAll = true; const solved = [];
+      for (let i = 0; i < 10; i++) {
+        const pr = q("#chProgress").textContent;
+        const info = chQ();
+        types.push(info.type + ":" + info.ans);
+        m("t3_q" + (i + 1));
+        if (!clickOpt("#chOpts", info.ans)) { okAll = false; break; }
+        await sleep(260); m("t3_q" + (i + 1) + "_solved"); solved.push(q("#chFeedback").textContent);
+        if (i < 9) await sleep(1150);
+        else await sleep(700);
+      }
+      out.t3_okAll = okAll; out.t3_types = types.join(" | "); out.t3_solvedMsg = solved.slice(0, 2).join(" || ");
+      m("t3_celeb");
+      out.t3_celeb = [q("#celebOverlay").classList.contains("show"), q("#starChip").textContent, q("#celebOverlay").querySelector(".celeb-sub").textContent];
+      q("#celebCloseBtn").click(); await sleep(150);
+      out.t3_closed = q("#celebOverlay").classList.contains("show");
+      // re-entry reset after completion (no modal)
+      clickTab(1); await sleep(200);
+      out.t3_afterclose_leave = [activePanel(), q("#leaveConfirmOverlay").classList.contains("show")];
+      clickTab(3); await sleep(250);
+      out.t3_reenter = q("#chProgress").textContent;
+      // sample first-question type until all three seen
+      const seen = {}; let tries = 0;
+      while (Object.keys(seen).length < 3 && tries < 14) {
+        tries++;
+        clickTab(1); await sleep(120); clickTab(3); await sleep(200);
+        const t = chQ().type;
+        if (!seen[t]) { seen[t] = tries; m("t3_type_" + t); }
+      }
+      out.t3_seen = JSON.stringify(seen) + " tries=" + tries;
+      out.t3_reset_each = q("#chProgress").textContent;
+    } else if (test === "leave") {
+      clickTab(3); await sleep(250);
+      out.lv_start = [q("#chProgress").textContent, activePanel()];
+      let i1 = chQ(); clickOpt("#chOpts", i1.ans); await sleep(1500);
+      out.lv_after_q1 = q("#chProgress").textContent;
+      clickTab(1); await sleep(200);
+      out.lv_modal1_txt = [q("#leaveConfirmOverlay").classList.contains("show"), q("#leaveConfirmTitle").textContent, q("#leaveConfirmDesc").textContent, q("#leaveConfirmQuitBtn").textContent, q("#leaveConfirmStayBtn").textContent, activePanel()];
+      m("lv_modal1");
+      q("#leaveConfirmStayBtn").click(); await sleep(150);
+      out.lv_stay = [q("#leaveConfirmOverlay").classList.contains("show"), activePanel(), q("#chProgress").textContent];
+      clickTab(1); await sleep(200);
+      q("#leaveConfirmQuitBtn").click(); await sleep(200);
+      out.lv_quit = [q("#leaveConfirmOverlay").classList.contains("show"), activePanel()];
+      clickTab(3); await sleep(250);
+      out.lv_reenter = q("#chProgress").textContent;
+      // busy guard: answer then click another tab immediately
+      let i2 = chQ(); clickOpt("#chOpts", i2.ans); await sleep(120);
+      clickTab(2); await sleep(150);
+      out.lv_busy_modal = [q("#leaveConfirmOverlay").classList.contains("show"), activePanel()];
+      q("#leaveConfirmStayBtn").click(); await sleep(1350);
+      out.lv_busy_after = [q("#leaveConfirmOverlay").classList.contains("show"), activePanel(), q("#chProgress").textContent];
+      clickTab(2); await sleep(200);
+      out.lv_modal2 = q("#leaveConfirmOverlay").classList.contains("show");
+      q("#leaveConfirmQuitBtn").click(); await sleep(200);
+      out.lv_quit2 = [activePanel(), q("#leaveConfirmOverlay").classList.contains("show")];
+      clickTab(3); await sleep(250);
+      out.lv_reenter2 = q("#chProgress").textContent;
+      // complete 10 and check guard off when done (right after final answer, before celebration)
+      for (let k = 0; k < 10; k++) {
+        const info = chQ(); clickOpt("#chOpts", info.ans);
+        if (k < 9) await sleep(1450);
+      }
+      await sleep(100);
+      out.lv_done_flag = [q("#chProgress").textContent];
+      clickTab(1); await sleep(100);
+      out.lv_after_final_click = [activePanel(), q("#leaveConfirmOverlay").classList.contains("show"), q("#celebOverlay").classList.contains("show")];
+      await sleep(900);
+      out.lv_celeb_later = q("#celebOverlay").classList.contains("show");
+      clickTab(3); await sleep(250);
+      out.lv_reenter3 = q("#chProgress").textContent;
+    } else if (test === "shot") {
+      const tabN = Number(P.get("tab") || 1);
+      const state = P.get("state") || "";
+      clickTab(tabN); await sleep(200);
+      if (tabN === 1) {
+        if (P.get("n")) { qa("#t1Chips .num-chip")[Number(P.get("n")) - 1].click(); await sleep(120); }
+        if (state === "step1") { q("#t1StepBtn").click(); await sleep(800); }
+        else if (state === "done") { q("#t1StepBtn").click(); await sleep(750); q("#t1StepBtn").click(); await sleep(950); }
+        else if (state === "step2") { q("#t1StepBtn").click(); await sleep(750); q("#t1StepBtn").click(); await sleep(560); }
+      } else if (tabN === 2) {
+        const mode = P.get("mode") || "dice";
+        if (mode !== "dice") { q("#t2ModeSeg button[data-mode=" + mode + "]").click(); await sleep(200); }
+        if (P.get("hint") === "1") { q("#t2HintToggle").click(); await sleep(150); }
+      } else if (tabN === 3) {
+        const want = P.get("want") || "";
+        if (want) {
+          let tries = 0;
+          while (chQ().type !== want && tries < 30) { tries++; clickTab(1); await sleep(80); clickTab(3); await sleep(180); }
+        }
+        if (P.get("solve") === "1") {
+          const info = chQ(); clickOpt("#chOpts", info.ans); await sleep(300);
+        }
+      }
+      m("shot");
+      outEl.style.display = "block";
+      outEl.textContent = JSON.stringify(out);
+      return;
+    }
+  } catch (e) {
+    out.error = String(e && e.stack || e);
+  }
+  outEl.textContent = JSON.stringify(out);
+})();
+</script>
+</body>
+</html>
