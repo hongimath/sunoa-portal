@@ -46,9 +46,10 @@
     --key-fs: 20px;
     --hint-fs: 12.5px;
     --b-gap: 8px;
-    --itd-max: 46px;
+    --itd-max: 56px;
     --t1gap: 30px;
-    --t1g: 4px;
+    --t1g: 3px;
+    --q-fs: 19px;
     --sh-star: 26px;
     --sh-link: 14px;
   }
@@ -68,9 +69,10 @@
       --key-fs: 24px;
       --hint-fs: 14px;
       --b-gap: 10px;
-      --itd-max: 48px;
+      --itd-max: 72px;
       --t1gap: 34px;
       --t1g: 6px;
+      --q-fs: 25px;
       --sh-star: 30px;
       --sh-link: 16px;
     }
@@ -91,9 +93,10 @@
       --key-fs: 22px;
       --hint-fs: 13.5px;
       --b-gap: 7px;
-      --itd-max: 44px;
+      --itd-max: 64px;
       --t1gap: 28px;
       --t1g: 5px;
+      --q-fs: 22px;
       --sh-star: 26px;
       --sh-link: 14px;
     }
@@ -246,12 +249,21 @@
   }
 
   /* ===== 탭1: 1:1 대응 비교 ===== */
-  .t1-grid { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+  /* v2: 1단계는 그림 스테이지를 보드 정중앙에 크게, 2단계 진입 시 왼쪽으로 슬라이드 + 우측 부등호 패널 등장 */
+  .t1-grid { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-width: 0; }
+  .t1-left { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; flex: 0 0 auto; }
+  .t1-right { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; flex: 0 0 auto; }
+  .t1-grid.split .t1-right { display: flex; animation: riseIn 0.32s ease both; }
+  .t1-right-in { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   @media (min-width: 641px) {
-    .t1-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 18px; }
+    .t1-grid { flex-direction: row; gap: 18px; }
+    .t1-left { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .t1-grid.split .t1-left { width: calc(50% - 9px); }
+    .t1-right { display: flex; width: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.12s, visibility 0s linear 0.5s; }
+    .t1-grid.split .t1-right { width: calc(50% - 9px); opacity: 1; visibility: visible; animation: none; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.12s, visibility 0s linear 0s; }
+    .t1-grid.noanim .t1-left, .t1-grid.noanim .t1-right { transition: none !important; }
   }
-  .t1-left { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; }
-  .t1-right { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .t1-stage {
     position: relative; width: 100%;
     display: flex; flex-direction: column; align-items: center; gap: var(--t1gap);
@@ -311,17 +323,22 @@
     padding: 14px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
     flex-shrink: 0; min-width: 0;
   }
+  /* v2: 구슬 수직선 힌트를 펼치면 노란 카드가 카드 안 가로 폭을 넓게 쓴다 */
+  .t2-panel.hint-on { max-width: 800px; }
   .t2-panel.shake { animation: shakeX 0.4s ease; }
   .t2-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
   .t2-panel .num-card { border-color: #E4B429; background: #FFFDF5; }
   .t2-panel .eq-blank.dim { opacity: 0.45; }
   #t2Sym.filled { color: #E03444; border-color: var(--coral); }
-  .t2-diffrow { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .t2-difflabel { font-size: 14px; font-weight: 800; color: #7A6836; white-space: nowrap; }
+  .t2-reveal { animation: riseIn 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .t2-reveal.d1 { animation-delay: 0.08s; }
+  /* v2: `두 수의 차는?` 질문은 위 가운데 크게, [?] 칸은 [a]와 [b] 사이 정중앙 아래 */
+  .t2-diffrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .t2-difflabel { font-size: var(--q-fs); font-weight: 800; color: #6B5A2A; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.15; }
   .t2-ops { display: flex; justify-content: center; gap: 8px; }
   .t2-ops.shake { animation: shakeX 0.4s ease; }
   .t2-hint { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .t2-nl { width: 100%; max-width: 320px; height: auto; display: block; overflow: visible; }
+  .t2-nl { width: 100%; max-width: none; height: auto; display: block; overflow: visible; }
   .t2-nl-msg { font-size: 12.5px; font-weight: 800; color: #1F6FA8; text-align: center; line-height: 1.25; margin-top: 0; }
   .t2-nl-msg.warn { color: #C0392B; }
   .t2-nl-msg.same { color: #8A5A00; }
@@ -349,7 +366,7 @@
   @keyframes beadShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-3px); } }
 
   /* ===== 탭3: 뺄셈식 만들기 ===== */
-  .t3-panel { width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; }
+  .t3-panel { position: relative; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; }
   .t3-card {
     width: 100%; background: #EAF4FF; border: 2.5px solid #9CC8F2; border-radius: 22px;
     padding: 12px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -364,10 +381,24 @@
     transition: opacity 0.15s ease;
   }
   .t3-rel.off { opacity: 0; visibility: hidden; }
-  .t3-diffrow { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  /* v2: `두 수의 차는?` 위 가운데 크게 + [?] 정중앙 대칭 */
+  .t3-diffrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; z-index: 5; }
   .t3-diffrow.wrong { animation: shakeX 0.4s ease; }
-  .t3-difflabel { font-size: 14px; font-weight: 800; color: #234A6E; white-space: nowrap; }
-  .t3-card .hint-pill { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
+  .t3-difflabel { font-size: var(--q-fs); font-weight: 800; color: #234A6E; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.15; background: #EAF4FF; padding: 0 9px; border-radius: 10px; }
+  .t3-card .hint-pill { min-height: 34px; padding: 6px 14px; font-size: 12.5px; position: relative; z-index: 5; }
+  /* v2: a < b 교차 화살표(패널 DOM 좌표 기반) + 안내 멘트 */
+  .t3-swapmsg {
+    position: relative; z-index: 5; font-size: var(--hint-fs); font-weight: 800; color: var(--coral-dark);
+    text-align: center; line-height: 1.25; word-break: keep-all;
+    background: #FFF3F0; border: 1.5px solid #F6BFC6; border-radius: 999px; padding: 3px 12px; margin-bottom: 3px;
+    animation: riseIn 0.3s ease both;
+  }
+  .t3-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 4; }
+  .t3-arrow { fill: none; stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.55s ease 0.1s; }
+  .t3-arrows.go #t3ArrowA { stroke-dashoffset: 0; }
+  .t3-arrows.go #t3ArrowB { stroke-dashoffset: 0; transition-delay: 0.34s; }
+  #t3ArrowA { stroke: var(--coral); marker-end: url(#t3ArrCoral); }
+  #t3ArrowB { stroke: #2F8FD8; marker-end: url(#t3ArrBlue); }
   .t3-eqarea {
     width: 100%; background: #FCF8F1; border: 2px dashed #E0D2B8; border-radius: 20px;
     padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -406,7 +437,14 @@
   .ch-eq-row.wrong { animation: shakeX 0.38s ease; }
   .ch-panel .eq-big { color: #3A2226; }
   .ch-panel .eq-op { color: #6B4A50; }
-  .star-hint { width: 100%; display: flex; justify-content: center; }
+  .star-hint { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ch-hint-msg { font-size: 13.5px; font-weight: 800; color: #B03A48; text-align: center; line-height: 1.3; word-break: keep-all; }
+  @media (min-width: 641px) { .ch-hint-msg { font-size: 16px; } }
+  .ch-rab { width: 100%; height: auto; display: block; overflow: visible; }
+  .ch-rab .ch-arc, .ch-rab .ch-alabel { opacity: 0; animation: archPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-box: fill-box; transform-origin: center bottom; }
+  .ch-rabbit { transition: transform 0.24s cubic-bezier(0.3, 0.6, 0.4, 1); }
+  .ch-rab-hop.hop { animation: chRabHop 0.26s ease; }
+  @keyframes chRabHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
   .sh-grid { display: flex; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; max-width: 420px; }
   .sh-col { flex: 1 1 0; min-width: 0; max-width: var(--sh-star); display: flex; flex-direction: column; align-items: center; }
   .sh-star { display: block; width: 100%; aspect-ratio: 1; }
@@ -542,9 +580,7 @@
     .t2-panel .eq-blank { width: 52px; height: 52px; font-size: 28px; border-radius: 14px; }
     .t2-panel .op-btn { height: 44px; min-width: 56px; }
     .t2-panel .hint-pill.big { min-height: 40px; padding: 6px 20px; margin-top: 1px; font-size: 14px; }
-    .t2-nl { max-width: 270px; }
     .t2-nl-msg { font-size: 12px; }
-    .t2-difflabel { font-size: 13px; }
     .t3-card { padding: 8px 12px 8px; gap: 5px; }
     .t3-card .num-card { width: 66px; height: 66px; font-size: 37px; border-radius: 16px; }
     .t3-card .eq-blank, .t3-eqarea .eq-blank { width: 52px; height: 52px; font-size: 28px; border-radius: 14px; }
@@ -583,11 +619,9 @@
     .seg { gap: 5px; }
     .seg-btn { font-size: 11.5px; padding: 6px 9px; min-height: 34px; }
     .t2-panel { padding: 12px 10px 10px; border-radius: 18px; }
-    .t2-nl { max-width: 300px; }
-    .t2-difflabel { font-size: 13px; }
+    .t2-panel.hint-on { padding: 10px 5px 8px; }
     .t3-card { padding: 10px 10px 8px; border-radius: 18px; gap: 6px; }
     .t3-eqarea { padding: 8px 8px; border-radius: 16px; }
-    .t3-difflabel { font-size: 13px; }
     .ch-panel { padding: 10px 10px 8px; gap: 6px; border-radius: 18px; }
     .hint-pill { font-size: 11.5px; padding: 5px 12px; }
     .hint-pill.big { font-size: 14px; padding: 9px 18px; min-height: 44px; margin-top: 3px; }
@@ -647,7 +681,7 @@
 
     <!-- ===== 탭1: 1:1 대응 비교 ===== -->
     <section class="board" id="board1">
-      <div class="t1-grid">
+      <div class="t1-grid" id="t1Grid">
         <div class="t1-left">
           <div class="t1-stage" id="t1Stage">
             <div class="t1-row" id="t1Top"></div>
@@ -659,23 +693,25 @@
           </div>
           <div class="t1-leftpill" id="t1LeftPill" hidden></div>
         </div>
-        <div class="t1-right">
-          <div class="t1-step2" id="t1Step2" hidden>
-            <div class="cmp-eq" id="t1EqRow">
-              <span class="num-card sm" id="t1A">4</span>
-              <span class="eq-blank" id="t1Sym">?</span>
-              <span class="num-card sm" id="t1B">7</span>
+        <div class="t1-right" id="t1Right">
+          <div class="t1-right-in">
+            <div class="t1-step2" id="t1Step2" hidden>
+              <div class="cmp-eq" id="t1EqRow">
+                <span class="num-card sm" id="t1A">4</span>
+                <span class="eq-blank" id="t1Sym">?</span>
+                <span class="num-card sm" id="t1B">7</span>
+              </div>
+              <div class="op-btns" id="t1Ops" role="group" aria-label="부등호 고르기">
+                <button class="op-btn" type="button" data-op="&lt;" aria-label="작다">&lt;</button>
+                <button class="op-btn" type="button" data-op="&gt;" aria-label="크다">&gt;</button>
+                <button class="op-btn" type="button" data-op="=" aria-label="같다">=</button>
+              </div>
             </div>
-            <div class="op-btns" id="t1Ops" role="group" aria-label="부등호 고르기">
-              <button class="op-btn" type="button" data-op="&lt;" aria-label="작다">&lt;</button>
-              <button class="op-btn" type="button" data-op="&gt;" aria-label="크다">&gt;</button>
-              <button class="op-btn" type="button" data-op="=" aria-label="같다">=</button>
-            </div>
-          </div>
-          <div class="t1-step3" id="t1Step3" hidden>
-            <div class="diff-row" id="t1DiffRow">
-              <span class="diff-label">두 수의 차는</span>
-              <span class="eq-blank" id="t1DiffBlank">?</span>
+            <div class="t1-step3" id="t1Step3" hidden>
+              <div class="diff-row" id="t1DiffRow">
+                <span class="diff-label">두 수의 차는</span>
+                <span class="eq-blank" id="t1DiffBlank">?</span>
+              </div>
             </div>
           </div>
         </div>
@@ -690,9 +726,9 @@
           <span class="eq-blank" id="t2Sym">?</span>
           <span class="num-card" id="t2B">9</span>
         </div>
-        <div class="t2-diffrow">
-          <span class="t2-difflabel">두 수의 차</span>
-          <span class="eq-blank dim" id="t2Blank">?</span>
+        <div class="t2-diffrow" id="t2DiffRow" hidden>
+          <span class="t2-difflabel">두 수의 차는?</span>
+          <span class="eq-blank" id="t2Blank">?</span>
         </div>
         <div class="t2-ops" id="t2Ops" role="group" aria-label="부등호 고르기">
           <button class="op-btn" type="button" data-op="&lt;" aria-label="작다">&lt;</button>
@@ -700,10 +736,10 @@
           <button class="op-btn" type="button" data-op="&gt;" aria-label="크다">&gt;</button>
         </div>
         <div class="t2-hint" id="t2Hint" hidden aria-hidden="true">
-          <svg class="t2-nl" id="t2NlSvg" viewBox="0 0 360 104"></svg>
+          <svg class="t2-nl" id="t2NlSvg" viewBox="0 0 360 112"></svg>
           <div class="t2-nl-msg" id="t2NlMsg" hidden></div>
         </div>
-        <button class="hint-pill big" id="t2HintBtn" type="button" aria-pressed="false" disabled>💡 구슬 수직선 힌트</button>
+        <button class="hint-pill big" id="t2HintBtn" type="button" aria-pressed="false" hidden disabled>💡 구슬 수직선 힌트</button>
       </div>
     </section>
 
@@ -717,12 +753,13 @@
             <span class="num-card" id="t3B">8</span>
           </div>
           <div class="t3-diffrow" id="t3DiffRow">
-            <span class="t3-difflabel">두 수의 차는</span>
+            <span class="t3-difflabel">두 수의 차는?</span>
             <span class="eq-blank active" id="t3DiffBlank">?</span>
           </div>
           <button class="hint-pill" id="t3HintBtn" type="button" aria-pressed="false">💡 부등호 힌트</button>
         </div>
         <div class="t3-eqarea" id="t3EqArea">
+          <div class="t3-swapmsg" id="t3SwapMsg" hidden>뺄셈은 큰 수에서 작은 수를 빼야 해요!</div>
           <div class="t3-ph" id="t3Ph" aria-hidden="true">
             <span class="ph-slot">?</span>
             <span class="ph-op">−</span>
@@ -739,6 +776,14 @@
           </div>
           <div class="t3-msg" id="t3Msg" hidden></div>
         </div>
+        <svg class="t3-arrows" id="t3Arrows" aria-hidden="true" focusable="false" hidden>
+          <defs>
+            <marker id="t3ArrCoral" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="15" markerHeight="15" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="#F25F74"/></marker>
+            <marker id="t3ArrBlue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="15" markerHeight="15" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="#2F8FD8"/></marker>
+          </defs>
+          <path id="t3ArrowA" class="t3-arrow" pathLength="1" d=""></path>
+          <path id="t3ArrowB" class="t3-arrow" pathLength="1" d=""></path>
+        </svg>
       </div>
     </section>
 
@@ -747,6 +792,8 @@
       <div class="ch-panel" id="chPanel">
         <div class="star-hint" id="chHint" hidden aria-hidden="true">
           <div class="sh-grid" id="shGrid"></div>
+          <svg class="ch-rab" id="chRabSvg" hidden></svg>
+          <div class="ch-hint-msg" id="chHintMsg" hidden></div>
         </div>
         <div class="ch-eq-row" id="chEqRow">
           <span class="eq-big" id="chA">8</span>
@@ -755,7 +802,7 @@
           <span class="eq-op">=</span>
           <span class="eq-blank coral" id="chBlank">?</span>
         </div>
-        <button class="hint-pill big gold" id="chHintBtn" type="button" aria-pressed="false">💡 별 비교 힌트</button>
+        <button class="hint-pill big gold" id="chHintBtn" type="button" aria-pressed="false">💡 힌트 보기</button>
       </div>
     </section>
 
@@ -894,6 +941,7 @@
   var board1 = $("#board1"), board2 = $("#board2"), board3 = $("#board3"), board4 = $("#board4");
 
   // 탭1
+  var t1Grid = $("#t1Grid");
   var t1Stage = $("#t1Stage"), t1Top = $("#t1Top"), t1Bot = $("#t1Bot"), t1Lines = $("#t1Lines"), t1Guide = $("#t1Guide");
   var t1LeftPill = $("#t1LeftPill");
   var t1Step2 = $("#t1Step2"), t1EqRow = $("#t1EqRow"), t1A = $("#t1A"), t1B = $("#t1B"), t1Sym = $("#t1Sym");
@@ -901,17 +949,18 @@
   var t1Step3 = $("#t1Step3"), t1DiffRow = $("#t1DiffRow"), t1DiffBlank = $("#t1DiffBlank");
 
   // 탭2
-  var t2Panel = $("#t2Panel"), t2A = $("#t2A"), t2B = $("#t2B"), t2Sym = $("#t2Sym"), t2Blank = $("#t2Blank");
+  var t2Panel = $("#t2Panel"), t2A = $("#t2A"), t2B = $("#t2B"), t2Sym = $("#t2Sym"), t2Blank = $("#t2Blank"), t2DiffRow = $("#t2DiffRow");
   var t2Ops = $("#t2Ops"), t2OpBtns = $$("#t2Ops .op-btn"), t2Hint = $("#t2Hint"), t2NlSvg = $("#t2NlSvg"), t2NlMsg = $("#t2NlMsg"), t2HintBtn = $("#t2HintBtn");
 
   // 탭3
-  var t3Card = $("#t3Card"), t3A = $("#t3A"), t3B = $("#t3B"), t3Rel = $("#t3Rel");
+  var t3Panel = $("#t3Panel"), t3Card = $("#t3Card"), t3A = $("#t3A"), t3B = $("#t3B"), t3Rel = $("#t3Rel");
   var t3DiffRow = $("#t3DiffRow"), t3DiffBlank = $("#t3DiffBlank"), t3HintBtn = $("#t3HintBtn");
   var t3EqArea = $("#t3EqArea"), t3Ph = $("#t3Ph"), t3Eq = $("#t3Eq"), t3Ea = $("#t3Ea"), t3Eb = $("#t3Eb"), t3Ec = $("#t3Ec"), t3Msg = $("#t3Msg");
+  var t3SwapMsg = $("#t3SwapMsg"), t3Arrows = $("#t3Arrows"), t3ArrowA = $("#t3ArrowA"), t3ArrowB = $("#t3ArrowB");
 
   // 탭4
   var chPanel = $("#chPanel"), chEqRow = $("#chEqRow"), chA = $("#chA"), chB = $("#chB"), chBlank = $("#chBlank");
-  var chHint = $("#chHint"), shGrid = $("#shGrid"), chHintBtn = $("#chHintBtn");
+  var chHint = $("#chHint"), shGrid = $("#shGrid"), chHintBtn = $("#chHintBtn"), chHintMsg = $("#chHintMsg"), chRabSvg = $("#chRabSvg");
 
   // 키패드
   var pad = $("#pad"), padKeys = $$(".key[data-n]");
@@ -1228,6 +1277,7 @@
       t1Lock = false;
       t1Step2.hidden = false;
       t1Sym.className = "eq-blank active";
+      t1Grid.classList.add("split");
       play("level");
       setPrompt(P1b, false);
       t1RefreshLayout();
@@ -1249,6 +1299,7 @@
     t1DiffBlank.textContent = "?"; t1DiffBlank.className = "eq-blank";
     t1DiffRow.classList.remove("wrong");
     t1LeftPill.hidden = true; t1LeftPill.textContent = "";
+    t1Grid.classList.add("noanim"); t1Grid.classList.remove("split"); void t1Grid.offsetWidth; t1Grid.classList.remove("noanim");
     pad.classList.add("locked");
     pad.classList.remove("shake");
     t1FitRows();
@@ -1429,8 +1480,6 @@
 
   /* ================= 탭2 · 탭3 공통 출제 =================
      a,b ∈ 0..9: 같은 수 2 · 0 포함 2 · a<b 3 · a>b 3, 서로 다른 수 쌍, 연속 같은 쌍 금지 */
-  var T2_NL_X0 = 22, T2_NL_STEP = 35.11;
-  function t2NlX(n) { return round1(T2_NL_X0 + n * T2_NL_STEP); }
   function pairBuildDeck() {
     for (var attempt = 0; attempt < 600; attempt++) {
       var cats = shuffle(["eq", "eq", "zero", "zero", "lt", "lt", "lt", "gt", "gt", "gt"]);
@@ -1477,27 +1526,50 @@
     t2Idx = 0;
     t2RenderQ();
   }
+  function t2SetMsg(text, cls) {
+    t2NlMsg.hidden = false;
+    t2NlMsg.textContent = text;
+    t2NlMsg.className = "t2-nl-msg" + (cls ? " " + cls : "");
+  }
+  /* v2: 카드 안 가로 폭을 재어 구슬 지름을 정한다 (태블릿 46px · 폰 28px 내외, 인접 구슬 안 겹침) */
+  function t2NlMeasure() {
+    var W = Math.max(220, Math.round(t2Hint.clientWidth || 320));
+    var D = Math.max(24, Math.min(46, Math.floor((W - 4 - 9 * 2) / 10)));
+    var x0 = 2 + D / 2, x9 = W - 2 - D / 2;
+    var step = (x9 - x0) / 9;
+    var lineY = 44;
+    var H = lineY + 14 + D + 10;
+    var archH = Math.min(40, step * 0.9);
+    var hitH = Math.max(48, D + 10);
+    return { W: W, H: H, D: D, x0: x0, step: step, lineY: lineY, archH: archH, hitH: hitH };
+  }
+  function t2NlX(n) { return round1(t2NlGeom.x0 + n * t2NlGeom.step); }
   function t2RenderHint(q) {
+    t2NlGeom = t2NlMeasure();
+    var g = t2NlGeom, D = g.D, R = D / 2;
+    var big = D >= 40;
     var s = "";
     s += '<defs><marker id="t2Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#3E9BE0"/></marker></defs>';
     s += '<g id="t2Arches"></g>';
-    s += '<line class="t2-track" x1="8" y1="56" x2="352" y2="56" stroke="#B9A88E" stroke-width="2.8" stroke-linecap="round"/>';
+    s += '<line class="t2-track" x1="' + round1(g.x0 - 8) + '" y1="' + g.lineY + '" x2="' + round1(g.x0 + 9 * g.step + 8) + '" y2="' + g.lineY + '" stroke="#B9A88E" stroke-width="' + (big ? 3.6 : 2.6) + '" stroke-linecap="round"/>';
     for (var i = 0; i <= 9; i++) s += t2NlBead(i, "");
+    t2NlSvg.setAttribute("viewBox", "0 0 " + g.W + " " + g.H);
     t2NlSvg.innerHTML = s;
     t2HintPick = 0; t2ArchesShown = 0;
-    t2NlMsg.hidden = false;
-    t2NlMsg.textContent = "작은 수 구슬을 먼저 눌러 보세요!";
-    t2NlMsg.className = "t2-nl-msg";
+    t2SetMsg("작은 수 구슬을 먼저 눌러 보세요!", "");
   }
   function t2NlBead(i, kind) {
-    var x = t2NlX(i);
+    var g = t2NlGeom, x = t2NlX(i), R = g.D / 2, cy = round1(g.lineY + 14 + R);
+    var big = g.D >= 40;
     var cls = "t2-bead" + (kind ? " " + kind : "");
+    var tb = big ? 8 : 6;
+    var hx = Math.max(0, x - g.step / 2), hw = Math.min(g.W, x + g.step / 2) - hx;
     return '<g class="' + cls + '" data-bn="' + i + '">' +
-      '<line class="t2-ntick" x1="' + x + '" y1="45" x2="' + x + '" y2="66" stroke="#8A7663" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<circle class="t2-bring" cx="' + x + '" cy="84" r="18"/>' +
-      '<circle class="t2-bdish" cx="' + x + '" cy="84" r="15" fill="#FFF7E6" stroke="#E0D2B2" stroke-width="2.2"/>' +
-      '<text class="t2-bnum" x="' + x + '" y="84" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="#6B5D4C" font-family="Pretendard, sans-serif">' + i + '</text>' +
-      '<circle class="t2-bhit" cx="' + x + '" cy="84" r="17" fill="transparent"/>' +
+      '<line class="t2-ntick" x1="' + x + '" y1="' + (g.lineY - tb) + '" x2="' + x + '" y2="' + (g.lineY + tb) + '" stroke="#8A7663" stroke-width="' + (big ? 3 : 2) + '" stroke-linecap="round"/>' +
+      '<circle class="t2-bring" cx="' + x + '" cy="' + cy + '" r="' + round1(R + 3.5) + '"/>' +
+      '<circle class="t2-bdish" cx="' + x + '" cy="' + cy + '" r="' + R + '" fill="#FFF7E6" stroke="#E0D2B2" stroke-width="' + (big ? 3 : 2.2) + '"/>' +
+      '<text class="t2-bnum" x="' + x + '" y="' + (cy + 0.5) + '" text-anchor="middle" dominant-baseline="central" font-size="' + Math.round(g.D * 0.56) + '" font-weight="800" fill="#6B5D4C" font-family="Pretendard, sans-serif">' + i + '</text>' +
+      '<rect class="t2-bhit" x="' + round1(hx) + '" y="' + round1(cy - g.hitH / 2) + '" width="' + round1(hw) + '" height="' + g.hitH + '" fill="transparent"/>' +
       '</g>';
   }
   function t2BeadEl(n) { return t2NlSvg.querySelector('.t2-bead[data-bn="' + n + '"]'); }
@@ -1511,20 +1583,25 @@
     var g = t2BeadEl(n);
     if (g) restartClass(g, "wrong", 470);
     play("wrong");
-    t2NlMsg.textContent = msg;
-    t2NlMsg.className = "t2-nl-msg warn";
+    t2SetMsg(msg, "warn");
   }
-  function t2AddArches(q) {
+  function t2AddArches(q, instant) {
     var small = Math.min(q.a, q.b), big = Math.max(q.a, q.b);
     var cont = t2NlSvg.querySelector("#t2Arches");
-    if (!cont) return;
+    if (!cont || !t2NlGeom) return;
+    var g = t2NlGeom, sw = g.D >= 40 ? 3.6 : 2.8;
     var html = "";
     for (var k = small; k < big; k++) {
       var xa = t2NlX(k), xb = t2NlX(k + 1), xm = round1((xa + xb) / 2);
-      html += '<path class="t2-arch" data-k="' + (k - small) + '" d="M' + xa + ' 45 Q' + xm + ' 10 ' + xb + ' 45" fill="none" stroke="#3E9BE0" stroke-width="3" stroke-linecap="round" marker-end="url(#t2Arr)" style="animation-delay:' + ((k - small) * 180) + 'ms"/>';
+      html += '<path class="t2-arch" data-k="' + (k - small) + '" d="M' + xa + ' ' + g.lineY + ' Q' + xm + ' ' + round1(g.lineY - 2 * g.archH) + ' ' + xb + ' ' + g.lineY + '" fill="none" stroke="#3E9BE0" stroke-width="' + sw + '" stroke-linecap="round" marker-end="url(#t2Arr)"' + (instant ? '' : ' style="animation-delay:' + ((k - small) * 180) + 'ms"') + '/>';
     }
     cont.innerHTML = html;
     t2ArchesShown = 0;
+    if (instant) {
+      t2ArchesShown = big - small;
+      for (var m = small + 1; m < big; m++) t2MarkBead(m, "mid");
+      return;
+    }
     for (var j = 0; j < big - small; j++) {
       (function (idx) {
         later(function () {
@@ -1532,13 +1609,7 @@
           t2ArchesShown = idx + 1;
           play("arch");
           var mid = small + idx + 1;
-          if (mid < big) {
-            var g = t2BeadEl(mid);
-            if (g) {
-              g.classList.add("mid");
-              g.classList.remove("spark"); void g.getBoundingClientRect(); g.classList.add("spark");
-            }
-          }
+          if (mid < big) t2MarkBead(mid, "mid");
         }, idx * 180 + 30);
       })(j);
     }
@@ -1552,8 +1623,7 @@
       t2HintPick = 2;
       t2MarkBead(n, "same");
       play("pop");
-      t2NlMsg.textContent = "같은 자리예요! 이동할 칸이 없어요";
-      t2NlMsg.className = "t2-nl-msg same";
+      t2SetMsg("같은 자리예요! 이동할 칸이 없어요", "same");
       return;
     }
     if (t2HintPick === 0) {
@@ -1561,8 +1631,7 @@
       t2HintPick = 1;
       t2MarkBead(n, "small");
       play("pop");
-      t2NlMsg.textContent = "이제 큰 수 구슬을 눌러 보세요!";
-      t2NlMsg.className = "t2-nl-msg";
+      t2SetMsg("이제 큰 수 구슬을 눌러 보세요!", "");
       return;
     }
     if (t2HintPick === 1) {
@@ -1570,9 +1639,21 @@
       t2HintPick = 2;
       t2MarkBead(n, "big");
       play("pop");
-      t2NlMsg.textContent = "몇 칸 뛰었는지 세어 보세요!";
-      t2NlMsg.className = "t2-nl-msg ok";
-      t2AddArches(q);
+      t2SetMsg("몇 칸 뛰었는지 세어 보세요!", "ok");
+      t2AddArches(q, false);
+    }
+  }
+  /* 창 크기가 바뀌면 구슬 수직선을 새 폭으로 다시 그리고, 골라 둔 상태는 그대로 되살린다 */
+  function t2HintRerender() {
+    if (st.tab !== 2 || st.mode !== "t2" || !t2Cur || !t2HintOn || t2Hint.hidden) return;
+    var q = t2Cur, pick = t2HintPick;
+    var small = Math.min(q.a, q.b), big = Math.max(q.a, q.b);
+    t2RenderHint(q);
+    if (pick >= 1) {
+      t2HintPick = pick;
+      if (big === small) { t2MarkBead(small, "same"); t2SetMsg("같은 자리예요! 이동할 칸이 없어요", "same"); }
+      else if (pick === 1) { t2MarkBead(small, "small"); t2SetMsg("이제 큰 수 구슬을 눌러 보세요!", ""); }
+      else { t2MarkBead(small, "small"); t2MarkBead(big, "big"); t2SetMsg("몇 칸 뛰었는지 세어 보세요!", "ok"); t2AddArches(q, true); }
     }
   }
   t2NlSvg.addEventListener("click", function (e) {
@@ -1581,12 +1662,12 @@
     var g = t && t.closest ? t.closest(".t2-bead") : null;
     var b = null;
     if (g) b = Number(g.getAttribute("data-bn"));
-    else if (typeof e.clientX === "number" && e.clientX > 0) {
+    else if (t2NlGeom && typeof e.clientX === "number" && e.clientX > 0) {
       var r = t2NlSvg.getBoundingClientRect();
       if (r.width > 0) {
-        var vx = (e.clientX - r.left) / r.width * 360;
-        var idx = Math.round((vx - T2_NL_X0) / T2_NL_STEP);
-        if (idx >= 0 && idx <= 9 && Math.abs(vx - t2NlX(idx)) <= 18) b = idx;
+        var vx = (e.clientX - r.left) / r.width * t2NlGeom.W;
+        var idx = Math.round((vx - t2NlGeom.x0) / t2NlGeom.step);
+        if (idx >= 0 && idx <= 9) b = idx;
       }
     }
     if (b === null || isNaN(b)) return;
@@ -1598,11 +1679,15 @@
     t2Lock = false; t2HintOn = false; t2Stage = 1; t2HintPick = 0; t2ArchesShown = 0;
     t2A.textContent = String(q.a); t2B.textContent = String(q.b);
     t2Sym.textContent = "?"; t2Sym.className = "eq-blank";
-    t2Blank.textContent = "?"; t2Blank.className = "eq-blank dim";
+    t2Blank.textContent = "?"; t2Blank.className = "eq-blank";
+    t2Ops.hidden = false;
     t2Ops.classList.remove("shake");
     t2OpBtns.forEach(function (b) { b.classList.remove("ok", "bad"); b.disabled = false; });
+    t2DiffRow.hidden = true; t2DiffRow.classList.remove("t2-reveal");
     t2Hint.hidden = true; t2NlSvg.innerHTML = ""; t2NlMsg.hidden = true; t2NlMsg.textContent = "";
-    t2HintBtn.classList.remove("on");
+    t2Panel.classList.remove("hint-on");
+    t2HintBtn.hidden = true;
+    t2HintBtn.classList.remove("on"); t2HintBtn.classList.remove("t2-reveal");
     t2HintBtn.setAttribute("aria-pressed", "false");
     t2HintBtn.disabled = true;
     t2Panel.classList.remove("shake");
@@ -1626,9 +1711,14 @@
         if (st.tab !== 2 || st.mode !== "t2" || t2Cur !== q) return;
         t2Stage = 2;
         t2Lock = false;
+        t2Ops.hidden = true;
+        t2DiffRow.hidden = false;
+        t2DiffRow.classList.remove("t2-reveal"); void t2DiffRow.offsetWidth; t2DiffRow.classList.add("t2-reveal");
         t2Blank.className = "eq-blank active";
-        pad.classList.remove("locked");
+        t2HintBtn.hidden = false;
         t2HintBtn.disabled = false;
+        t2HintBtn.classList.remove("t2-reveal"); void t2HintBtn.offsetWidth; t2HintBtn.classList.add("t2-reveal", "d1");
+        pad.classList.remove("locked");
         setPrompt(P2b, false);
       }, 850);
     } else {
@@ -1653,12 +1743,14 @@
     if (t2Stage < 2 || t2HintBtn.disabled) return;
     t2HintOn = !t2HintOn;
     if (t2HintOn) {
-      t2RenderHint(t2Cur);
+      t2Panel.classList.add("hint-on");
       t2Hint.hidden = false;
+      t2RenderHint(t2Cur);
     } else {
+      t2Panel.classList.remove("hint-on");
       t2Hint.hidden = true;
       t2HintPick = 0; t2ArchesShown = 0;
-      t2NlSvg.innerHTML = ""; t2NlMsg.textContent = "";
+      t2NlSvg.innerHTML = ""; t2NlMsg.textContent = ""; t2NlMsg.hidden = true;
     }
     t2HintBtn.classList.toggle("on", t2HintOn);
     t2HintBtn.setAttribute("aria-pressed", t2HintOn ? "true" : "false");
@@ -1729,10 +1821,34 @@
       t3Rel.setAttribute("aria-hidden", "true");
     }
   }
+  /* v2: a < b(큰 수가 오른쪽)일 때 교차 화살표 — 실제 DOM 좌표로 계산해 리사이즈에도 안 깨짐 */
+  var t3SwapArrows = false;
+  function t3ClearArrows() {
+    t3SwapArrows = false;
+    t3Arrows.hidden = true;
+    t3Arrows.classList.remove("go");
+    t3ArrowA.setAttribute("d", ""); t3ArrowB.setAttribute("d", "");
+    t3SwapMsg.hidden = true;
+  }
+  function t3LayoutArrows() {
+    if (!t3SwapArrows) return;
+    var pr = t3Panel.getBoundingClientRect();
+    if (pr.width < 10 || pr.height < 10) return;
+    var rel = function (el) {
+      var r = el.getBoundingClientRect();
+      return { cx: r.left - pr.left + r.width / 2, top: r.top - pr.top, bottom: r.bottom - pr.top };
+    };
+    var B = rel(t3B), A = rel(t3A), FE = rel(t3Ea), SE = rel(t3Eb);
+    var y0 = B.bottom - 2, y1 = FE.top - 4;
+    var dy = Math.max(24, y1 - y0), k = dy * 0.56;
+    t3ArrowA.setAttribute("d", "M" + round1(B.cx) + " " + round1(y0) + " C" + round1(B.cx) + " " + round1(y0 + k) + " " + round1(FE.cx) + " " + round1(y1 - k) + " " + round1(FE.cx) + " " + round1(y1));
+    t3ArrowB.setAttribute("d", "M" + round1(A.cx) + " " + round1(y0) + " C" + round1(A.cx) + " " + round1(y0 + k) + " " + round1(SE.cx) + " " + round1(y1 - k) + " " + round1(SE.cx) + " " + round1(y1));
+  }
   function t3RenderQ() {
     clearTimers();
     var q = t3Deck[t3Idx]; t3Cur = q;
     t3Stage = 1; t3Lock = false; t3HintOn = false;
+    t3ClearArrows();
     t3A.textContent = String(q.a); t3B.textContent = String(q.b);
     t3ApplyHint();
     t3HintBtn.classList.remove("on");
@@ -1781,6 +1897,19 @@
         t3Msg.className = "t3-msg";
         t3EqArea.classList.add("done");
         setPrompt("딩동댕! 뺄셈식에 같은 답을 한 번 더 넣어 보세요!", true);
+        if (q.a < q.b) {
+          t3SwapArrows = true;
+          t3SwapMsg.hidden = false;
+          t3Arrows.hidden = true;
+          t3Arrows.classList.remove("go");
+          later(function () {
+            if (st.tab !== 3 || st.mode !== "t3" || t3Cur !== q || t3Stage !== 2 || !t3SwapArrows) return;
+            t3Arrows.hidden = false;
+            t3LayoutArrows();
+            void t3Arrows.getBoundingClientRect();
+            t3Arrows.classList.add("go");
+          }, 640);
+        }
         later(function () {
           if (st.tab !== 3 || st.mode !== "t3" || t3Cur !== q || t3Stage !== 2) return;
           t3Lock = false;
@@ -1879,6 +2008,7 @@
     chA.textContent = String(q.a); chB.textContent = String(q.b);
     chBlank.textContent = "?"; chBlank.className = "eq-blank coral";
     chHint.hidden = true;
+    chHintReset();
     chHintBtn.classList.remove("on");
     chHintBtn.setAttribute("aria-pressed", "false");
     chEqRow.classList.remove("wrong");
@@ -1886,7 +2016,48 @@
     progChip.textContent = (st.mode === "challenge" ? "도전 " : "연습 ") + (chIdx + 1) + " / 10";
     pad.classList.remove("locked");
   }
+  var chHintRun = 0;
+  var CH_RAB_INNER =
+    '<circle cx="11" cy="46" r="6" fill="#FFFFFF" stroke="#D9C6B0" stroke-width="2"/>' +
+    '<g transform="rotate(-14 27 17)"><ellipse cx="27" cy="17" rx="5.3" ry="13" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/><ellipse cx="27" cy="18" rx="2.4" ry="8.4" fill="#F7C6C2"/></g>' +
+    '<ellipse cx="23" cy="56" rx="7" ry="4" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/>' +
+    '<ellipse cx="30" cy="46" rx="15" ry="13" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/>' +
+    '<ellipse cx="42" cy="57" rx="7" ry="4" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/>' +
+    '<g transform="rotate(10 39 15)"><ellipse cx="39" cy="15" rx="5.3" ry="13" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/><ellipse cx="39" cy="16" rx="2.4" ry="8.4" fill="#F7C6C2"/></g>' +
+    '<circle cx="35" cy="35" r="16" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/>' +
+    '<ellipse cx="45.5" cy="40.5" rx="4.2" ry="2.5" fill="#F9B8B2" opacity="0.8"/>' +
+    '<circle cx="42.5" cy="32.5" r="2.7" fill="#3B322A"/>' +
+    '<circle cx="43.5" cy="31.5" r="0.95" fill="#FFFFFF"/>' +
+    '<ellipse cx="48.8" cy="37.2" rx="2.1" ry="1.6" fill="#F08A8A"/>' +
+    '<path d="M48.6 39.4 q -1.7 2.5 -4 1.2" fill="none" stroke="#B78D7E" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<ellipse cx="42" cy="49" rx="4.2" ry="5.2" fill="#FFFDF8" stroke="#D9C6B0" stroke-width="2"/>';
+  function chHintReset() {
+    chHintRun++;
+    chHintMsg.hidden = true; chHintMsg.textContent = "";
+    shGrid.hidden = false; shGrid.innerHTML = "";
+    chRabSvg.hidden = true; chRabSvg.innerHTML = "";
+  }
+  /* v2: b 크기에 따라 힌트 전략 자동 분기
+     b=1..3 토끼 수직선 거꾸로 뛰기 · b>=4 별 1:1 비교 · b=0 개념 멘트 (정답 숫자 스포일러 0) */
   function chRenderHint(q) {
+    chHintReset();
+    var run = chHintRun;
+    shGrid.hidden = true; shGrid.innerHTML = "";
+    chRabSvg.hidden = true; chRabSvg.innerHTML = "";
+    if (q.b === 0) {
+      chHintMsg.textContent = "0을 빼면 하나도 안 줄어들어요!";
+      chHintMsg.hidden = false;
+      return;
+    }
+    if (q.b <= 3) {
+      chHintMsg.textContent = "−1, −2, −3은 토끼처럼 거꾸로 세어 봐요!";
+      chHintMsg.hidden = false;
+      chRenderRabbitHint(q, run);
+      return;
+    }
+    chHintMsg.textContent = "−4 이상은 1:1로 짝지어 두 수의 차를 찾아봐요!";
+    chHintMsg.hidden = false;
+    shGrid.hidden = false;
     var html = "";
     for (var i = 0; i < q.a; i++) {
       html += '<div class="sh-col">';
@@ -1896,12 +2067,63 @@
     }
     shGrid.innerHTML = html;
   }
+  function chRenderRabbitHint(q, run) {
+    var W = Math.max(240, Math.round(chHint.clientWidth || 320));
+    var d = Math.min(34, Math.max(24, Math.floor((W - 8) / 11.5)));
+    var x0 = 4 + d / 2, x9 = W - 4 - d / 2;
+    var step = (x9 - x0) / 9;
+    var R = Math.round(Math.min(48, Math.max(36, d + 14)));
+    var lineY = R + 8;
+    var cy = lineY + 12 + d / 2;
+    var H = Math.round(cy + d / 2 + 4);
+    var archH = Math.round(R * 0.44);
+    var land = q.a - q.b;
+    var X = function (n) { return round1(x0 + n * step); };
+    var s = "";
+    s += '<defs><marker id="chRabArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#F25F74"/></marker></defs>';
+    s += '<line x1="' + round1(x0 - d / 2) + '" y1="' + lineY + '" x2="' + round1(x9 + d / 2) + '" y2="' + lineY + '" stroke="#B9A88E" stroke-width="2.8" stroke-linecap="round"/>';
+    for (var i = 0; i <= 9; i++) {
+      var xi = X(i);
+      var isLand = i === land;
+      s += '<line x1="' + xi + '" y1="' + (lineY - 7) + '" x2="' + xi + '" y2="' + (lineY + 7) + '" stroke="#8A7663" stroke-width="2.4" stroke-linecap="round"/>';
+      s += '<g class="ch-cell' + (isLand ? " ch-land" : "") + '" data-cn="' + i + '">' +
+        '<circle cx="' + xi + '" cy="' + round1(cy) + '" r="' + round1(d / 2) + '" fill="' + (isLand ? "#FFF1F3" : "#FFF7E6") + '" stroke="' + (isLand ? "#F25F74" : "#E0D2B2") + '" stroke-width="' + (isLand ? 2.6 : 2.2) + '"' + (isLand ? ' stroke-dasharray="4 3"' : "") + '/>' +
+        '<text class="ch-cnum" x="' + xi + '" y="' + round1(cy + 0.4) + '" text-anchor="middle" dominant-baseline="central" font-size="' + Math.round(d * 0.56) + '" font-weight="800" fill="' + (isLand ? "#C62F48" : "#6B5D4C") + '" font-family="Pretendard, sans-serif">' + (isLand ? "?" : i) + '</text>' +
+        '</g>';
+    }
+    for (var k = 0; k < q.b; k++) {
+      var xa = X(q.a - k), xb = X(q.a - k - 1), xm = round1((xa + xb) / 2);
+      var delay = k * 220;
+      s += '<path class="ch-arc" d="M' + xa + ' ' + lineY + ' Q' + xm + ' ' + round1(lineY - 2 * archH) + ' ' + xb + ' ' + lineY + '" fill="none" stroke="#F25F74" stroke-width="3.4" stroke-linecap="round" marker-end="url(#chRabArr)" style="animation-delay:' + delay + 'ms"/>';
+      s += '<text class="ch-alabel" x="' + xm + '" y="' + round1(lineY - archH - 3) + '" text-anchor="middle" font-size="' + Math.round(Math.max(11, R * 0.3)) + '" font-weight="800" fill="#C62F48" font-family="Pretendard, sans-serif" style="animation-delay:' + delay + 'ms">' + (k + 1) + '</text>';
+    }
+    var rabX = X(q.a) - R / 2, rabY = lineY - R + 1;
+    s += '<g class="ch-rabbit" id="chRabbit" style="transform:translate(' + round1(rabX) + 'px,' + round1(rabY) + 'px)"><g class="ch-rab-hop" id="chRabbitHop"><g transform="translate(' + R + ',0) scale(' + (-R / 64).toFixed(4) + ',' + (R / 64).toFixed(4) + ')">' + CH_RAB_INNER + '</g></g></g>';
+    chRabSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    chRabSvg.innerHTML = s;
+    for (var j = 1; j <= q.b; j++) {
+      (function (kk) {
+        later(function () {
+          if (chHintRun !== run || !chHintOn || st.tab !== 4 || chCur !== q) return;
+          var el = chRabSvg.querySelector("#chRabbit"), h = chRabSvg.querySelector("#chRabbitHop");
+          if (!el || !h) return;
+          el.style.transform = "translate(" + round1(X(q.a - kk) - R / 2) + "px," + round1(rabY) + "px)";
+          h.classList.remove("hop"); void h.getBoundingClientRect(); h.classList.add("hop");
+        }, kk * 220 - 40);
+      })(j);
+    }
+  }
   chHintBtn.addEventListener("click", function () {
     if (st.tab !== 4 || (st.mode !== "practice" && st.mode !== "challenge")) return;
     if (chLock || st.done) return;
     chHintOn = !chHintOn;
-    if (chHintOn) chRenderHint(chCur);
-    chHint.hidden = !chHintOn;
+    if (chHintOn) {
+      chHint.hidden = false;
+      chRenderHint(chCur);
+    } else {
+      chHint.hidden = true;
+      chHintReset();
+    }
     chHintBtn.classList.toggle("on", chHintOn);
     chHintBtn.setAttribute("aria-pressed", chHintOn ? "true" : "false");
     play("tap");
@@ -2098,15 +2320,34 @@
   renderStars();
   updateSoundUI();
   applyTab(1);
+  var resizeTmr = null;
   window.addEventListener("resize", function () {
     if (st.tab === 1) t1RefreshLayout();
+    if (st.tab === 3 && t3SwapArrows) t3LayoutArrows();
+    if (resizeTmr) clearTimeout(resizeTmr);
+    resizeTmr = setTimeout(function () {
+      resizeTmr = null;
+      if (st.tab === 1) t1RefreshLayout();
+      if (st.tab === 2) t2HintRerender();
+      if (st.tab === 3 && t3SwapArrows) t3LayoutArrows();
+      if (st.tab === 4 && chHintOn && chCur && !chHint.hidden) chRenderHint(chCur);
+    }, 140);
   });
   try {
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
         if (st.tab === 1) t1RefreshLayout();
       }).observe(t1Stage);
+      new ResizeObserver(function () {
+        if (st.tab === 3 && t3SwapArrows) t3LayoutArrows();
+      }).observe(t3Panel);
     }
+  } catch (e) {}
+  try {
+    var t1LeftEl = document.querySelector(".t1-left");
+    if (t1LeftEl) t1LeftEl.addEventListener("transitionend", function (e) {
+      if (e.propertyName === "width") t1RefreshLayout();
+    });
   } catch (e) {}
   try {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { t1RefreshLayout(); });
