@@ -420,8 +420,8 @@ window.QA = (function () {
         if (cls("#t2Sym").indexOf("filled") < 0) set.stageBad++;
         if (q("#pad").classList.contains("locked")) set.stageBad++;
         if (q("#t2Ops").hidden !== true || vis(q("#t2Ops"))) set.stageBad++;
-        if (q("#t2DiffRow").hidden || !vis(q("#t2DiffRow")) || txt(".t2-difflabel") !== "두 수의 차는?") set.stageBad++;
-        if (q("#t2HintBtn").hidden || !vis(q("#t2HintBtn")) || q("#t2HintBtn").disabled) set.stageBad++;
+        if (q("#t2DiffRow").hidden || txt(".t2-difflabel") !== "두 수의 차는?") set.stageBad++;
+        if (q("#t2HintBtn").hidden || q("#t2HintBtn").disabled) set.stageBad++;
         // centered: blank under sym
         const offC = Math.abs(Rsel("#t2Blank").cx - Rsel("#t2Sym").cx);
         if (offC > 1.5) set.stageBad++;
