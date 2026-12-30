@@ -159,6 +159,11 @@
       for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
       await sleep(120);
       click(ks(5)); await sleep(260);
+    } else if (state === "5wave") {
+      for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
+      await sleep(300);
+      qa(".tf-cell").slice(0, 5).forEach((c) => { c.querySelector(".tf-dot").style.animationPlayState = "paused"; });
+      await sleep(60);
     } else if (state === "5ansview") {
       for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
       await sleep(200);
