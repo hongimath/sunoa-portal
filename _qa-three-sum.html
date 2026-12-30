@@ -607,6 +607,38 @@ window.QA = (function () {
     return { out, errors: errs.slice() };
   }
 
+  /* ================= LOGIC B3: 탭3 자동 넘김 후 힌트 자동 OFF · 완주 축하 ================= */
+  async function runLogicB3() {
+    await loadApp(1024, 640);
+    hookAudio();
+    click(tabBtn(3)); await sleep(360);
+    click(q("#t3HintBtn")); await sleep(120);
+    const h1on = cls("#t3HintBtn");
+    const a = num("#yRALbl");
+    clickSvg(q('[data-ball="lb"]')); await sleep(80);
+    clickSvg(q('[data-ball="rb"]')); await sleep(120);
+    click(keyEl(10 - a));
+    await sleep(1780);
+    const after = { prog: txt("#progChip"), btn: cls("#t3HintBtn"), aria: q("#t3HintBtn").getAttribute("aria-pressed"), hinting: qa(".yarn.hinting").length, erased: qa(".yarn.erased").length, locked: q("#pad").classList.contains("locked"), angle: beamAngle(), msg: txt("#t3Msg"), blank: txt("#yBlankLbl") };
+    click(q("#t3HintBtn")); await sleep(80);
+    const h2on = cls("#t3HintBtn");
+    click(tabBtn(1)); await sleep(150); click(tabBtn(3)); await sleep(260);
+    const afterReenter = { btn: cls("#t3HintBtn"), aria: q("#t3HintBtn").getAttribute("aria-pressed"), hinting: qa(".yarn.hinting").length };
+    warp(true);
+    for (let i = 0; i < 10; i++) {
+      const aa = num("#yRALbl");
+      clickSvg(q('[data-ball="lb"]')); await sleep(40);
+      clickSvg(q('[data-ball="rb"]')); await sleep(50);
+      click(keyEl(10 - aa)); await sleep(110);
+    }
+    warp(false);
+    await sleep(250);
+    const celeb = modalInfo("celeb");
+    click(q("#celebMainBtn")); await sleep(300);
+    const afterMain = { open: modalInfo("celeb").open, prog: txt("#progChip") };
+    return { h1on, a, after, h2on, afterReenter, celeb, afterMain, errors: errs.slice() };
+  }
+
   /* ================= SHOT ================= */
   async function shot(state, vw, vh) {
     await loadApp(vw, vh);
@@ -641,7 +673,7 @@ window.QA = (function () {
     return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
   }
 
-  return { loadApp: loadApp, measure: measure, runLayout: runLayout, runLogicA1: runLogicA1, runLogicA2: runLogicA2, runLogicB1: runLogicB1, runLogicB2: runLogicB2, runLogicC1: runLogicC1, runLogicC2: runLogicC2, shot: shot };
+  return { loadApp: loadApp, measure: measure, runLayout: runLayout, runLogicA1: runLogicA1, runLogicA2: runLogicA2, runLogicB1: runLogicB1, runLogicB2: runLogicB2, runLogicB3: runLogicB3, runLogicC1: runLogicC1, runLogicC2: runLogicC2, shot: shot };
 })();
 </script>
 </body>
