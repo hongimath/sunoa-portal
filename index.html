@@ -372,6 +372,13 @@
   .act-link.dbl610 { border-color: #A7D8B4; background: #F2FBF4; }
   .act-link.dbl610 .act-num { background: #16A34A; color: #FFFFFF; }
   .act-link.dbl610 .act-go { color: #15803D; }
+  .act-link.tenmake { border-color: #F8C4C9; background: #FFF7F8; }
+  .act-link.tenmake .act-num { background: #F9848F; color: #FFFFFF; }
+  .act-link.tenmake .act-go { color: #C9405C; }
+  .featured-card.butter { border-color: #E8D27A; background: #FFFEF4; margin-top: 18px; }
+  .feat-kicker.butter { background: #FFF7CC; color: #8A6A00; }
+  .cover-live-badge.butter { background: #B08A00; }
+  .featured-card.butter .feat-cover-btn { border-color: #EBD98F; box-shadow: 0 8px 18px rgba(199, 163, 44, 0.22); }
 
   /* Common Math Manipulatives */
   .common-tool-card {
@@ -814,7 +821,7 @@
             <div class="brand-name">학습 포털</div>
           </div>
         </div>
-        <span class="status-pill"><span class="status-dot"></span>구축 중 · 1-1·1-2호 오픈</span>
+        <span class="status-pill"><span class="status-dot"></span>구축 중 · 1-1·1-2·1-3호 오픈</span>
       </div>
 
       <div class="hero-copy">
@@ -830,15 +837,15 @@
 
       <div class="metrics">
         <div class="metric">
-          <div class="metric-val coral">2 / 18</div>
+          <div class="metric-val coral">3 / 18</div>
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">11개</div>
+          <div class="metric-val live">12개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">14개</div>
+          <div class="metric-val">16개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -849,7 +856,7 @@
     <!-- Featured 1-1 Book + Direct Linked Activities -->
     <section>
       <div class="sec-head">
-        <h2 class="sec-title">지금 연결된 교재 · 1-1호 · 1-2호</h2>
+        <h2 class="sec-title">지금 연결된 교재 · 1-1호 · 1-2호 · 1-3호</h2>
         <span class="sec-note">표지 또는 활동을 눌러 실행</span>
       </div>
 
@@ -1037,6 +1044,34 @@
               <span class="act-meta">
                 <div class="act-name">같은 수(6~10)의 합</div>
                 <div class="act-sub">5가르기 익히기 · 주사위 · 수 모으기 · 똑같이 가르기 · 도전! 10문제</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-card butter">
+        <button class="feat-cover-btn" type="button" data-open-book="1-3" aria-label="1-3호 상세 보기">
+          <span class="cover-live-badge butter">활동 1개</span>
+          <img src="cover_1_3.jpg?v=2" alt="수와 노는 아이 1-3호 표지" />
+        </button>
+
+        <div class="feat-info">
+          <div>
+            <span class="feat-kicker butter">1단계 · 수와 노는 아이 1-3호</span>
+            <h3 class="feat-title">10 만들기 · 10보수와 10의 짝꿍수</h3>
+            <p class="feat-desc">
+              텐프레임으로 10을 채우고, 10이 되는 짝꿍 두 수를 모으기·가르기와 빈칸 식으로 익힙니다.
+            </p>
+          </div>
+
+          <div class="feat-acts">
+            <a class="act-link tenmake" href="./make-ten-1-3/?v=2">
+              <span class="act-num">1</span>
+              <span class="act-meta">
+                <div class="act-name">10 만들기</div>
+                <div class="act-sub">텐프레임 수 읽기 · ★ 채워 10 만들기 · 짝꿍 모으기·식</div>
               </span>
               <span class="act-go">열기 ▶</span>
             </a>
@@ -1267,6 +1302,21 @@
               name: "같은 수(6~10)의 합",
               sub: "5가르기 익히기 · 주사위 · 수 모으기 · 똑같이 가르기 · 도전! 10문제",
               url: "doubles-6-to-10/"
+            }
+          ]
+        });
+      } else if (code === "1-3") {
+        BOOKS.push({
+          code, stage: s, vol: v, live: true,
+          cover: "cover_1_3.jpg?v=2",
+          title: "10 만들기 · 10보수와 10의 짝꿍수",
+          desc: "텐프레임으로 10을 채우고, 10이 되는 짝꿍 두 수를 모으기·가르기와 빈칸 식으로 익힙니다.",
+          activities: [
+            {
+              cls: "tenmake", num: "1",
+              name: "10 만들기",
+              sub: "텐프레임 수 읽기 · ★ 채워 10 만들기 · 짝꿍 모으기·식",
+              url: "./make-ten-1-3/?v=2"
             }
           ]
         });

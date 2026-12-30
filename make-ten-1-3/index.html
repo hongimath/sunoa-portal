@@ -1099,8 +1099,8 @@
   var mixDeck = [], mixIdx = 0;
   var lackDeck = [], lackIdx = 0;
   var pairDeck = [], pairIdx = 0, pairStage = 1;
-  var bondDeck = [], bondIdx = 0, bondAnsEl = null;
-  var eqDeck = [], eqIdx = 0, eqAnsEl = null;
+  var bondDeck = [], bondIdx = 0, bondAnsEl = null, bondKnownLeft = true;
+  var eqDeck = [], eqIdx = 0, eqAnsEl = null, eqKnownLeft = true;
   var linkRound = 1, linkLock = false, linkSel = null, linkUsed = [], linkPairs = 0, linkLines = [];
 
   /* ================= 타이머 ================= */
@@ -1466,15 +1466,11 @@
         pairAsk1.className = "ans-box filled-green";
         pairSlot1.classList.remove("active");
         flashKey(val, "ok-flash", 380);
-        if (n === ans) {
-          /* 5·5: 한 번에 완성 (순서 무관) */
-          pairComplete(n, ans);
-        } else {
-          pairStage = 2;
-          pairSlot2.classList.add("active");
-          play("pop");
-          pairGuide.textContent = "이제 ★가 몇 개인지 눌러 보세요!";
-        }
+        /* 5·5도 다른 짝꿍수와 똑같이: 첫 5는 ● 칸만 채우고, ★ 칸은 5를 다시 눌러 완성 */
+        pairStage = 2;
+        pairSlot2.classList.add("active");
+        play("pop");
+        pairGuide.textContent = "이제 ★가 몇 개인지 눌러 보세요!";
       } else {
         play("wrong");
         pairAnsCard.classList.remove("wrong"); void pairAnsCard.offsetWidth; pairAnsCard.classList.add("wrong");
@@ -1516,11 +1512,16 @@
       el.appendChild(c);
     }
   }
-  function fillMini(el, n, mode) {
+  /* knownLeft=true: 기준 n이 왼쪽(n + [ ? ] = 10) → 앞 ● n칸, 뒤 ★/빈칸 10-n칸
+     knownLeft=false: [ ? ]가 왼쪽([ ? ] + n = 10) → 앞 ★/빈칸 10-n칸, 뒤 ● n칸 */
+  function fillMini(el, n, mode, knownLeft) {
     if (!el.children.length) buildMini(el);
     var cells = Array.prototype.slice.call(el.children);
+    var missingCls = mode === "confirm" ? " star" : " blank";
+    var dotFirst = knownLeft !== false;
     cells.forEach(function (c, i) {
-      c.className = "mini-cell" + (i < n ? " on" : (mode === "confirm" ? " star" : " blank"));
+      var isDot = dotFirst ? i < n : i >= 10 - n;
+      c.className = "mini-cell" + (isDot ? " on" : missingCls);
     });
   }
   function setLine(line, x1, y1, x2, y2) {
@@ -1545,11 +1546,12 @@
     bondLeft.className = "bond-box " + (askLeft ? "ask" : "known");
     bondRight.className = "bond-box " + (askLeft ? "known" : "ask");
     bondAnsEl = askLeft ? bondLeft : bondRight;
+    bondKnownLeft = !askLeft;
     bondDiagram.classList.remove("wrong");
     bondHintBtn.classList.remove("on");
     bondHintBtn.setAttribute("aria-pressed", "false");
     bondHint.hidden = true;
-    fillMini(bondHint, n, "hint");
+    fillMini(bondHint, n, "hint", bondKnownLeft);
     bondGuide.textContent = "10이 되는 짝꿍수를 눌러 보세요!";
     bondGuide.classList.remove("ok");
     progChip.textContent = "모으기·가르기 " + (bondIdx + 1) + "/10";
@@ -1565,6 +1567,11 @@
       flashKey(val, "ok-flash", 420);
       bondAnsEl.textContent = String(ans);
       bondAnsEl.className = "bond-box filled-gold";
+      /* 맞히면 미니 텐프레임으로 좌·우 순서까지 확인 */
+      bondHint.hidden = false;
+      fillMini(bondHint, n, "confirm", bondKnownLeft);
+      bondHintBtn.classList.add("on");
+      bondHintBtn.setAttribute("aria-pressed", "true");
       bondGuide.textContent = "딩동댕! " + pairPhrase(n, ans);
       bondGuide.classList.add("ok");
       var isLast = bondIdx === 9;
@@ -1613,11 +1620,12 @@
       eqB.textContent = String(n); eqB.className = "eq-num";
       eqAnsEl = eqA;
     }
+    eqKnownLeft = right;
     eqLine.classList.remove("wrong");
     eqHintBtn.classList.remove("on");
     eqHintBtn.setAttribute("aria-pressed", "false");
     eqMini.hidden = true;
-    fillMini(eqMini, n, "hint");
+    fillMini(eqMini, n, "hint", eqKnownLeft);
     eqGuide.textContent = "빈칸에 들어갈 수를 눌러 보세요!";
     eqGuide.classList.remove("ok");
     progChip.textContent = "빈칸 식 " + (eqIdx + 1) + "/10";
@@ -1634,7 +1642,7 @@
       eqAnsEl.className = "eq-box filled-gold";
       /* 식 먼저 → 맞히면 미니 텐프레임으로 확인 */
       eqMini.hidden = false;
-      fillMini(eqMini, n, "confirm");
+      fillMini(eqMini, n, "confirm", eqKnownLeft);
       eqHintBtn.classList.add("on");
       eqHintBtn.setAttribute("aria-pressed", "true");
       eqGuide.textContent = "딩동댕! " + n + " + " + ans + " = 10";
