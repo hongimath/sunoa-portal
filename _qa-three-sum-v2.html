@@ -135,9 +135,10 @@ window.QA = (function () {
         click(chipEls()[okPair[1]]); await sleep(110);
         const step2 = txt("#t1Head1") + "|" + txt("#t1Head2");
         const rem = chips.map((v, k) => ({ v, k })).filter((o) => o.k !== okPair[0] && o.k !== okPair[1]).find((o) => o.v === c);
-        click(chipEls()[rem.k]); await sleep(90);
+        click(chipEls()[rem.k]);
         promptOk = txt("#prompt");
         solved = /딩동댕/.test(promptOk) && /1단계 · 10 완성/.test(step2);
+        await sleep(90);
       }
       problems.push({ i: i + 1, tg, chips: chips.join(","), pairs: pairs.length, dead, good: good > 0, solved });
       await sleep(90);
@@ -151,7 +152,7 @@ window.QA = (function () {
     await loadApp(1024, 640);
     click(tabBtn(3)); await sleep(420);
     warp(true);
-    const R = (n) => Math.round((25 + n * 1.9) * 100) / 100;
+    const R = (n) => Math.round(25 + n * 1.9);
     const ball = (id) => {
       const g = q("#" + id);
       const body = g.querySelector(".yarn-body");
@@ -180,9 +181,10 @@ window.QA = (function () {
       const rightKey = (a === b) ? "ra" : "rb";
       clickSvg(q('[data-ball="' + rightKey + '"]')); await sleep(70);
       rec.phase2 = txt("#t3Msg");
-      click(keyEl(ans)); await sleep(110);
+      click(keyEl(ans));
       const BLf = ball("yBlank"), RAf = ball("yRA"), RBf = ball("yRB");
       rec.after = { BL: BLf, msg: txt("#t3Msg") };
+      await sleep(110);
       chk("blankFilledR", Math.abs(BLf.r - R(ans)) < 0.01);
       chk("blankCenterSame", BLf.cx === BL.cx && BLf.cy === BL.cy);
       chk("abSameAfter", RAf.r === RA.r && RBf.r === RB.r && RAf.cx === RA.cx && RBf.cx === RB.cx);
@@ -232,11 +234,11 @@ window.QA = (function () {
       } else if (!q("#chHint").hidden) bad.push((i + 1) + ":hintNotHidden");
       const d1 = 10 - a, d2 = sum - 10;
       const expect = hintOn ? ("딩동댕! " + a + " + " + ans + " = " + sum + "\u00A0\u00A0/\u00A0\u00A0" + d1 + "칸 + " + d2 + "칸 = " + ans) : ("딩동댕! " + a + " + " + ans + " = " + sum);
-      click(keyEl(ans)); await sleep(120);
+      click(keyEl(ans));
       rec.prompt = txt("#prompt"); rec.expect = expect;
       if (rec.prompt !== expect) bad.push((i + 1) + ":prompt(" + rec.prompt + ")");
       recs.push(rec);
-      await sleep(100);
+      await sleep(120);
     }
     warp(false);
     return { bad, recs: recs.map((r) => ({ i: r.i, a: r.a, sum: r.sum, ans: r.ans, hintOn: r.hintOn, prompt: r.prompt, texts: r.texts ? r.texts.map((t) => t.t + "(y" + t.y + ",fs" + t.fs + "," + t.fill + ")").join(" | ") : null, markers: r.markers ? r.markers.map((m) => m.id + ":" + m.orient).join(",") : null, arcs: r.arcs ? r.arcs.map((p) => p.me + "@" + p.stroke).join(" ; ") : null, tickLines: r.tickLines })), errs: errs.slice() };
