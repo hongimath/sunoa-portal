@@ -218,7 +218,8 @@
     await loadApp(vw, vh);
     if (state === "lack") {
       click(tabBtn(2)); await sleep(350);
-      // tap two empty cells to show stars
+      // pick a question with n in 4..7 so both filled stars and '+' cells are visible
+      for (let t = 0; t < 12; t++) { const n = Number(txt("#lackGiven")); if (n >= 4 && n <= 7) break; click(nextBtn()); await sleep(90); }
       const empties = qa("#lackGrid .tf-cell").filter((c) => !c.classList.contains("on"));
       if (empties[0]) click(empties[0]);
       if (empties[1]) click(empties[1]);
