@@ -172,23 +172,29 @@
   async function gotoBond() {
     click(tabBtn(3)); await sleep(380);
   }
+  /* 덱이 10문제이므로 next 는 질문 10/10 에서는 누르지 않는다(축하 모달 방지) */
   async function findPair5() {
-    for (let t = 0; t < 12; t++) {
+    for (let t = 0; t < 10; t++) {
       if (qa("#pairGrid .tf-cell.on").length === 5) return true;
+      if (t === 9) break;
       click(nextBtn()); await sleep(80);
     }
     return false;
   }
-  async function findEq(askLeftWanted) {
-    for (let t = 0; t < 12; t++) {
-      if (readEq().askLeft === askLeftWanted) return true;
+  async function findEq(askLeftWanted, nLo, nHi) {
+    for (let t = 0; t < 10; t++) {
+      const e = readEq();
+      if (e.askLeft === askLeftWanted && (nLo == null || (e.n >= nLo && e.n <= nHi))) return true;
+      if (t === 9) break;
       click(nextBtn()); await sleep(70);
     }
     return false;
   }
-  async function findBond(askLeftWanted) {
-    for (let t = 0; t < 12; t++) {
-      if (readBond().askLeft === askLeftWanted) return true;
+  async function findBond(askLeftWanted, nLo, nHi) {
+    for (let t = 0; t < 10; t++) {
+      const b = readBond();
+      if (b.askLeft === askLeftWanted && (nLo == null || (b.n >= nLo && b.n <= nHi))) return true;
+      if (t === 9) break;
       click(nextBtn()); await sleep(70);
     }
     return false;
@@ -357,34 +363,22 @@
       await findPair5();
       click(keyEl(5)); await sleep(200);
       click(keyEl(5)); await sleep(260);
-    } else if (state === "eqleft_hint") {
-      await gotoEq();
-      await findEq(true);
-      click(q("#eqHintBtn")); await sleep(260);
-    } else if (state === "eqleft_after") {
-      await gotoEq();
-      await findEq(true);
-      const n = readEq().n;
-      click(keyEl(10 - n)); await sleep(320);
-    } else if (state === "eqright_after") {
-      await gotoEq();
-      await findEq(false);
-      const n = readEq().n;
-      click(keyEl(10 - n)); await sleep(320);
-    } else if (state === "bondleft_hint") {
-      await gotoBond();
-      await findBond(true);
-      click(q("#bondHintBtn")); await sleep(260);
-    } else if (state === "bondleft_after") {
-      await gotoBond();
-      await findBond(true);
-      const n = readBond().n;
-      click(keyEl(10 - n)); await sleep(320);
-    } else if (state === "bondright_after") {
-      await gotoBond();
-      await findBond(false);
-      const n = readBond().n;
-      click(keyEl(10 - n)); await sleep(320);
+    } else if (state === "eqleft_hint" || state === "eqleft_after" || state === "eqright_after") {
+      const want = state !== "eqright_after";
+      for (let k = 0; k < 6; k++) {
+        await loadApp(vw, vh); await gotoEq();
+        if (await findEq(want, 3, 3)) break;
+      }
+      if (state === "eqleft_hint") { click(q("#eqHintBtn")); await sleep(260); }
+      else { click(keyEl(10 - readEq().n)); await sleep(320); }
+    } else if (state === "bondleft_hint" || state === "bondleft_after" || state === "bondright_after") {
+      const want = state !== "bondright_after";
+      for (let k = 0; k < 6; k++) {
+        await loadApp(vw, vh); await gotoBond();
+        if (await findBond(want, 3, 3)) break;
+      }
+      if (state === "bondleft_hint") { click(q("#bondHintBtn")); await sleep(260); }
+      else { click(keyEl(10 - readBond().n)); await sleep(320); }
     }
     outEl.textContent = "READY " + state + " " + vw + "x" + vh;
     document.title = "READY";
@@ -450,7 +444,10 @@
     await loadApp(vw, vh);
     await gotoBond();
     M("t3_bond_init");
-    if (await findBond(true)) {
+    let foundBondL = await findBond(true);
+    for (let k = 0; k < 4 && !foundBondL; k++) { await loadApp(vw, vh); await gotoBond(); foundBondL = await findBond(true); }
+    rec.st.bondLfound = foundBondL;
+    if (foundBondL) {
       click(q("#bondHintBtn")); await sleep(160);
       rec.st.bondHintL = readBond();
       M("t3_bond_hintL");
@@ -462,7 +459,10 @@
     }
     await loadApp(vw, vh);
     await gotoBond();
-    if (await findBond(false)) {
+    let foundBondR = await findBond(false);
+    for (let k = 0; k < 4 && !foundBondR; k++) { await loadApp(vw, vh); await gotoBond(); foundBondR = await findBond(false); }
+    rec.st.bondRfound = foundBondR;
+    if (foundBondR) {
       const nB2 = readBond().n;
       click(keyEl(10 - nB2)); await sleep(260);
       rec.st.bondAnsR = readBond();
@@ -474,7 +474,10 @@
     await loadApp(vw, vh);
     await gotoEq();
     M("t3_eq_init");
-    if (await findEq(true)) {
+    let foundEqL = await findEq(true);
+    for (let k = 0; k < 4 && !foundEqL; k++) { await loadApp(vw, vh); await gotoEq(); foundEqL = await findEq(true); }
+    rec.st.eqLfound = foundEqL;
+    if (foundEqL) {
       click(q("#eqHintBtn")); await sleep(160);
       rec.st.eqHintL = readEq();
       M("t3_eq_hintL");
@@ -486,7 +489,10 @@
     }
     await loadApp(vw, vh);
     await gotoEq();
-    if (await findEq(false)) {
+    let foundEqR = await findEq(false);
+    for (let k = 0; k < 4 && !foundEqR; k++) { await loadApp(vw, vh); await gotoEq(); foundEqR = await findEq(false); }
+    rec.st.eqRfound = foundEqR;
+    if (foundEqR) {
       const nE2 = readEq().n;
       click(keyEl(10 - nE2)); await sleep(240);
       rec.st.eqAnsR = readEq();
