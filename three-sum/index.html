@@ -1340,12 +1340,31 @@
   }
 
   /* ================= 탭2: 등호 · 10 가르기 ================= */
+  /* 탭2·탭3 공통 출제 v3: a·b 모두 1~9를 한 번씩 섞고 랜덤 1개를 더한다(총 10개).
+     - 모든 문제에서 a !== b: 양쪽 접시에 같은 수가 두 곳에 겹쳐 보이지 않게(한쪽에 같은 수는 딱 1개씩)
+     - 연속한 두 문제의 b는 서로 다르게 */
+  function t23MakeAB() {
+    function deck10() {
+      var base = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      var extra = base[Math.floor(Math.random() * 9)];
+      return shuffle(base.concat([extra]));
+    }
+    function okB(a, b) {
+      for (var i = 0; i < 10; i++) {
+        if (b[i] === a[i]) return false;
+        if (i > 0 && b[i] === b[i - 1]) return false;
+      }
+      return true;
+    }
+    var a = deck10(), b = deck10(), t = 0;
+    while (!okB(a, b) && t < 4000) { b = deck10(); t++; }
+    return { a: a, b: b };
+  }
+
   function t2MakeDeck() {
-    var base = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    var extra = base[Math.floor(Math.random() * 9)];
-    var as = shuffle(base.concat([extra]));
-    return as.map(function (a) {
-      var b = 1 + Math.floor(Math.random() * 9);
+    var ab = t23MakeAB();
+    return ab.a.map(function (a, i) {
+      var b = ab.b[i];
       return { a: a, b: b, ans: 10 - a, sum: 10 + b };
     });
   }
@@ -1429,11 +1448,9 @@
 
   /* ================= 탭3: 양팔 저울 ================= */
   function t3MakeDeck() {
-    var base = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    var extra = base[Math.floor(Math.random() * 9)];
-    var as = shuffle(base.concat([extra]));
-    return as.map(function (a) {
-      var b = 1 + Math.floor(Math.random() * 9);
+    var ab = t23MakeAB();
+    return ab.a.map(function (a, i) {
+      var b = ab.b[i];
       return { a: a, b: b, ans: 10 - a };
     });
   }
@@ -1768,42 +1785,45 @@
   /* 위쪽 수직선(수직선 힌트): 핵심 눈금 3개({a} · 10 · {sum}) + 큰 점프 곡선 2개(도착점에 화살표 촉)
      10은 동그라미 배지 없이 다른 눈금과 같은 ┼ 눈금 + 같은 기준선의 아래 숫자(골드브라운 강조).
      정답 숫자는 표시하지 않는다. */
+  var NL_AY = 78, NL_CY = 24, NL_BADGE_Y = 30; /* v3 고정값: 꼭대기 y = (NL_AY + NL_CY) / 2 = 51 */
   function renderNl(q) {
     var d1 = 10 - q.a, d2 = q.sum - 10;
-    var x0 = 32, total = 318;
-    var w1 = Math.min(Math.max(total * d1 / (d1 + d2), 70), total - 70);
+    /* v3: 두 곡선의 출발·도착 높이(NL_AY)와 제어점 y(NL_CY)가 폭과 무관한 고정값이라
+       (+7 vs +2처럼 폭이 달라도) 두 아크의 꼭대기 y와 배지 y가 1px도 다르지 않다.
+       양끝 숫자(a·sum)는 < · > 화살표(24·376)와 20px 이상 여유를 두고 안쪽에 놓는다. */
+    var xa = 52, xc = 342, total = xc - xa, minW = 74;
+    var w1 = Math.min(Math.max(total * d1 / (d1 + d2), minW), total - minW);
     var w2 = total - w1;
-    var xa = x0, xb = x0 + w1, xc = x0 + w1 + w2;
+    var xb = xa + w1;
+    var xc2 = xa + w1 + w2;
     var yLine = 88, yNum = yLine + 29;
-    var mA = (xa + xb) / 2, mB = (xb + xc) / 2;
-    var cy = yLine - 68; /* 아크 꼭대기 y ≈ yLine - 36 */
-    var ay = yLine - 4;
+    var mA = (xa + xb) / 2, mB = (xb + xc2) / 2;
+    var ay = NL_AY, cy = NL_CY;
     var f = function (n) { return Math.round(n * 10) / 10; };
     function tick(x) {
       return '<line x1="' + f(x) + '" y1="' + (yLine - 10) + '" x2="' + f(x) + '" y2="' + (yLine + 10) + '" stroke="#8A7663" stroke-width="3.5" stroke-linecap="round"/>';
     }
-    /* 점프 곡선: 끝(도착 눈금)의 접선 방향으로 화살표 촉(marker-end, orient=auto)이 꽂히게 */
+    /* 점프 곡선: 출발·도착 모두 눈금 꼭대기 높이(ay)에서 시작·종료하고 제어점 y는 두 곡선이 같은 cy.
+       도착점 접선 방향으로 화살표 촉(marker-end, orient=auto)이 꽂힌다. */
     function arc(xs, xe, xm, stroke, marker) {
-      var dx = xe - xm, dy = ay - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var tx = xe - (dx / len) * 5, ty = ay - (dy / len) * 5; /* 촉 자리만큼 살짝 당겨 곡선을 끝낸다 */
-      return '<path d="M' + f(xs) + ' ' + ay + ' Q' + f(xm) + ' ' + f(cy) + ' ' + f(tx) + ' ' + f(ty) + '" fill="none" stroke="' + stroke + '" stroke-width="4" stroke-linecap="round" marker-end="url(#' + marker + ')"/>';
+      return '<path d="M' + f(xs) + ' ' + ay + ' Q' + f(xm) + ' ' + f(cy) + ' ' + f(xe) + ' ' + ay + '" fill="none" stroke="' + stroke + '" stroke-width="4" stroke-linecap="round" marker-end="url(#' + marker + ')"/>';
     }
     var svg = "";
     svg += '<defs>' +
       '<marker id="nlArrCoral" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#EF7A5C"/></marker>' +
       '<marker id="nlArrBlue" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#5B7BE0"/></marker>' +
       '</defs>';
-    svg += '<line x1="18" y1="' + yLine + '" x2="378" y2="' + yLine + '" stroke="#8A7663" stroke-width="3" stroke-linecap="round"/>';
-    svg += '<path d="M18 ' + (yLine - 7) + ' L6 ' + yLine + ' L18 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-    svg += '<path d="M378 ' + (yLine - 7) + ' L390 ' + yLine + ' L378 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-    svg += tick(xa) + tick(xb) + tick(xc);
+    svg += '<line x1="24" y1="' + yLine + '" x2="376" y2="' + yLine + '" stroke="#8A7663" stroke-width="3" stroke-linecap="round"/>';
+    svg += '<path d="M24 ' + (yLine - 7) + ' L12 ' + yLine + ' L24 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    svg += '<path d="M376 ' + (yLine - 7) + ' L388 ' + yLine + ' L376 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    svg += tick(xa) + tick(xb) + tick(xc2);
     svg += '<text x="' + f(xa) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.a + '</text>';
     svg += '<text x="' + f(xb) + '" y="' + yNum + '" text-anchor="middle" font-size="24" font-weight="800" fill="#B45309" font-family="Pretendard, sans-serif">10</text>';
-    svg += '<text x="' + f(xc) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.sum + '</text>';
+    svg += '<text x="' + f(xc2) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.sum + '</text>';
     svg += arc(xa, xb, mA, "#EF7A5C", "nlArrCoral");
-    svg += arc(xb, xc, mB, "#5B7BE0", "nlArrBlue");
-    svg += nlBadge(mA, 31, "+" + d1, "#FFF1EC", "#EF7A5C", "#C2452A");
-    svg += nlBadge(mB, 31, "+" + d2, "#ECF0FF", "#5B7BE0", "#3A55B8");
+    svg += arc(xb, xc2, mB, "#5B7BE0", "nlArrBlue");
+    svg += nlBadge(mA, NL_BADGE_Y, "+" + d1, "#FFF1EC", "#EF7A5C", "#C2452A");
+    svg += nlBadge(mB, NL_BADGE_Y, "+" + d2, "#ECF0FF", "#5B7BE0", "#3A55B8");
     chNlSvg.innerHTML = svg;
   }
 
@@ -1834,7 +1854,7 @@
       var d1 = 10 - q.a, d2 = q.sum - 10;
       /* 힌트 OFF: 깔끔하게 식만 / 수직선 힌트 ON: 넉넉한 공백 + '/'로 구분한 칸 수 설명을 덧붙임 */
       var okMsg = "딩동댕! " + q.a + " + " + q.ans + " = " + q.sum;
-      if (chHintOn) okMsg += "\u00A0\u00A0/\u00A0\u00A0" + d1 + "칸 + " + d2 + "칸 = " + q.ans;
+      if (chHintOn) okMsg += "\u00A0\u00A0/\u00A0\u00A0" + d1 + "칸 + " + d2 + "칸 = " + q.ans + "칸";
       setPrompt(okMsg, true);
       var isLast = chIdx === 9;
       if (isLast) st.done = true;
