@@ -53,7 +53,7 @@ window.QA = (function () {
 
   const q = (s) => d.querySelector(s);
   const qa = (s) => Array.from(d.querySelectorAll(s));
-  const click = (el) => { if (!el) throw new Error("click: null"); el.click(); };
+  const click = (el) => { if (!el) throw new Error("click: null"); if (typeof el.click === "function") el.click(); else el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true })); };
   const txt = (s) => { const e = q(s); return e ? e.textContent : null; };
   const cls = (sel) => { const e = (typeof sel === "string") ? q(sel) : sel; return e ? (e.getAttribute("class") || "") : ""; };
   const vis = (el) => {
