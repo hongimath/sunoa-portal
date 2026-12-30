@@ -1049,11 +1049,35 @@
 
   /* ================= 탭1: 십몇 만들기 게임 ================= */
   var T1_SLOT_BASE = { s1: "slot round pink", s2: "slot round pink", s3: "slot round purple" };
+  /* 10짝꿍 5종(1·9, 2·8, 3·7, 4·6, 5·5) — 한 세트(10문제)에 각 짝이 정확히 2번씩 나온다. */
+  var T1_PAIRS = [[1, 9], [2, 8], [3, 7], [4, 6], [5, 5]];
 
+  /* 10문제 덱: 목표 수 11~19(9값 + 랜덤 1중복)와 10짝꿍 10쌍(5종 × 2세트)을 짝지어
+     한 문제 = { target, pair }. 짝은 셔플하되 연속한 두 문제에 같은 짝이 오지 않게 한다. */
   function t1BuildDeck() {
     var base = [11, 12, 13, 14, 15, 16, 17, 18, 19];
     var extra = base[Math.floor(Math.random() * 9)];
-    return shuffle(base.concat([extra]));
+    var targets = shuffle(base.concat([extra]));
+    var slots = [];
+    for (var i = 0; i < T1_PAIRS.length; i++) { slots.push(i); slots.push(i); }
+    var order = null;
+    for (var t = 0; t < 500; t++) {
+      var cand = shuffle(slots.slice());
+      var ok = true;
+      for (var k = 1; k < cand.length; k++) {
+        if (cand[k] === cand[k - 1]) { ok = false; break; }
+      }
+      if (ok) { order = cand; break; }
+    }
+    if (!order) {
+      /* 셔플로 못 찾으면(거의 없음) 서로 다른 짝을 번갈아 놓아 연속 중복을 없앤다. */
+      var alt = shuffle([0, 1, 2, 3, 4]);
+      order = alt.concat(alt.slice());
+    }
+    return targets.map(function (tg, idx) {
+      var p = T1_PAIRS[order[idx]];
+      return { target: tg, pair: [p[0], p[1]] };
+    });
   }
 
   /* 10이 되는 짝이 있도록 5개 칩 검증:
@@ -1076,34 +1100,50 @@
     return extra === 0 ? 0 : 1;
   }
 
-  function t1MakeChips(target) {
+  /* forcedPair(10짝꿍)를 그대로 써서 오답 칩 2개(d1, d2)를 고른다.
+     - tier === 0(10을 만드는 방법이 그 짝 하나뿐)이면 바로 채택
+     - tier >= 0(다른 10짝꿍이 있어도 c가 남으면 유효)은 fallback으로 기억해 두었다가 사용
+     => 어떤 10짝꿍이 배정돼도 다른 짝(예: 5·5)으로 바뀌지 않는다. */
+  function t1MakeChips(target, forcedPair) {
     var c = target - 10;
-    var pairs = [[1, 9], [2, 8], [3, 7], [4, 6], [5, 5]];
-    var fallback = null;
-    for (var t = 0; t < 600; t++) {
-      var p = pairs[Math.floor(Math.random() * pairs.length)];
-      var a = p[0], b = p[1];
-      if (Math.random() < 0.5) { var sw = a; a = b; b = sw; }
-      var near = [];
-      [c - 1, c + 1, c - 2, c + 2, c + 3, c - 3].forEach(function (n) { if (n >= 1 && n <= 9) near.push(n); });
-      if (!near.length) near = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      var d1 = near[Math.floor(Math.random() * near.length)];
-      var d2 = near[Math.floor(Math.random() * near.length)];
-      if (d1 === c || d2 === c) continue;
-      var chips = [a, b, c, d1, d2];
-      var tier = t1ChipTier(chips, c);
-      if (tier < 0) continue;
-      if (tier === 0) return shuffle(chips);
-      if (!fallback) fallback = chips.slice();
+    var near = [];
+    [c - 1, c + 1, c - 2, c + 2, c + 3, c - 3].forEach(function (n) { if (n >= 1 && n <= 9) near.push(n); });
+    if (!near.length) near = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+    function tryPair(p) {
+      var fallback = null;
+      for (var t = 0; t < 600; t++) {
+        var a = p[0], b = p[1];
+        if (Math.random() < 0.5) { var sw = a; a = b; b = sw; }
+        var d1 = near[Math.floor(Math.random() * near.length)];
+        var d2 = near[Math.floor(Math.random() * near.length)];
+        if (d1 === c || d2 === c) continue;
+        var chips = [a, b, c, d1, d2];
+        var tier = t1ChipTier(chips, c);
+        if (tier < 0) continue;
+        if (tier === 0) return shuffle(chips);
+        if (!fallback) fallback = chips.slice();
+      }
+      return fallback ? shuffle(fallback) : null;
     }
-    if (fallback) return shuffle(fallback);
+
+    var fp = forcedPair || T1_PAIRS[Math.floor(Math.random() * T1_PAIRS.length)];
+    var made = tryPair(fp);
+    if (made) return made;
+    /* forcedPair로 도저히 유효 조합을 못 만들 때만 다른 10짝꿍으로 (현재 조합에서는 일어나지 않음) */
+    var others = shuffle(T1_PAIRS.filter(function (p) { return p[0] !== fp[0] || p[1] !== fp[1]; }));
+    for (var i = 0; i < others.length; i++) {
+      made = tryPair(others[i]);
+      if (made) return made;
+    }
     for (var x = 1; x <= 9; x++) {
       for (var y = 1; y <= 9; y++) {
-        var ch2 = [1, 9, c, x, y];
+        if (x === c || y === c) continue;
+        var ch2 = [fp[0], fp[1], c, x, y];
         if (t1ChipTier(ch2, c) >= 0) return shuffle(ch2);
       }
     }
-    return shuffle([1, 9, c, 2, 2]);
+    return shuffle([fp[0], fp[1], c, 2, 2]);
   }
 
   function t1Start() {
@@ -1115,8 +1155,9 @@
 
   function t1RenderQ() {
     clearTimers();
-    t1Target = t1Deck[t1Idx];
-    t1Chips = t1MakeChips(t1Target);
+    var q = t1Deck[t1Idx];
+    t1Target = q.target;
+    t1Chips = t1MakeChips(t1Target, q.pair);
     t1InitQuestion();
   }
 
