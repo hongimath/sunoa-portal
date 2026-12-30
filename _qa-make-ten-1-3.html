@@ -135,7 +135,6 @@
     for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
       const a = regions[i], b = regions[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      if (a.sel.indexOf(".stage>") === 0 && b.sel.indexOf(".stage>") === 0) continue; // same flex row: measured separately below
       const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
       const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
       if (ox > 2 && oy > 2) overlaps.push(a.sel + "x" + b.sel + "(" + Math.round(ox) + "x" + Math.round(oy) + ")");

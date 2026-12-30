@@ -96,9 +96,12 @@
       --bb: 72px;
       --mc: 21px;
       --eqfs: 36px;
-      --lt: 46px;
-      --lgap: 7px;
+      --lt: 44px;
+      --lgap: 4px;
     }
+  }
+  @media (min-width: 641px) and (max-height: 700px) {
+    .purple-card { gap: 4px; padding-bottom: 8px; }
   }
   @media (min-width: 900px) and (min-height: 740px) {
     :root {
@@ -1136,6 +1139,11 @@
     var extra = base[Math.floor(Math.random() * 9)];
     return shuffle(base.concat([extra]));
   }
+  /* 숫자 읽기 끝소리에 맞는 조사: 2·4·5·9(이·사·오·구)는 와/를, 그 밖은 과/을 */
+  function pairPhrase(n, ans) {
+    var vowel = [2, 4, 5, 9];
+    return n + (vowel.indexOf(n) >= 0 ? "와" : "과") + " " + ans + (vowel.indexOf(ans) >= 0 ? "를" : "을") + " 모으면 10이에요!";
+  }
   function flashKey(n, cls, ms) {
     var k = padKeys.filter(function (b) { return Number(b.getAttribute("data-n")) === n; })[0];
     if (!k) return;
@@ -1434,7 +1442,7 @@
     pairAsk2.textContent = String(ans);
     pairAsk2.className = "ans-box filled-gold";
     pairSlot2.classList.remove("active");
-    pairGuide.textContent = "딩동댕! " + n + "과 " + ans + "을 모으면 10이에요!";
+    pairGuide.textContent = "딩동댕! " + pairPhrase(n, ans);
     pairGuide.classList.add("ok");
     var isLast = pairIdx === 9;
     later(function () {
@@ -1553,7 +1561,7 @@
       flashKey(val, "ok-flash", 420);
       bondAnsEl.textContent = String(ans);
       bondAnsEl.className = "bond-box filled-gold";
-      bondGuide.textContent = "딩동댕! " + n + "과 " + ans + "을 모으면 10이에요!";
+      bondGuide.textContent = "딩동댕! " + pairPhrase(n, ans);
       bondGuide.classList.add("ok");
       var isLast = bondIdx === 9;
       later(function () {
