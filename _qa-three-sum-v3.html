@@ -340,7 +340,7 @@ window.QA = (function () {
   async function nlMatrix() {
     await loadApp(375, 812);
     const html = await (await fetch("./three-sum/?v=" + Date.now())).text();
-    const s0 = html.indexOf("var NL_AY");
+    const s0 = html.indexOf("function nlBadge(");
     const s1 = html.indexOf("function renderNl(");
     const e1 = html.indexOf("chNlSvg.innerHTML = svg;", s1);
     const e2 = html.indexOf("}", e1);
