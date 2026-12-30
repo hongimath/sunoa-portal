@@ -316,7 +316,7 @@
 
   if (mode === "scenario") {
     const out = { steps: [] };
-    const log = (k, v) => out.steps.push([k, v]);
+    const log = (k, v) => { out.steps.push([k, v]); window.__steps = out.steps; };
     await loadApp(1024, 640); hookAudio();
 
     // ---- 초기 상태 ----
