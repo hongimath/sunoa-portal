@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness three-sum v2 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<script>
+window.QA = (function () {
+  const f = document.getElementById("f");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d = null, win = null, errs = [];
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 9000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  async function loadApp(vw, vh) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = "./three-sum/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await waitLoad();
+    await sleep(420);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(120);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+  }
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  function measure(label) {
+    const de = d.documentElement;
+    const overX = Math.max(0, de.scrollWidth - de.clientWidth);
+    const overY = Math.max(0, de.scrollHeight - de.clientHeight);
+    let worstR = 0, worstB = 0;
+    qa("body *").forEach((el) => {
+      if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (r.right > de.clientWidth + 1.2) worstR = Math.max(worstR, r.right - de.clientWidth);
+      if (r.bottom > de.clientHeight + 1.2) worstB = Math.max(worstB, r.bottom - de.clientHeight);
+    });
+    const R = (el) => { const r = el.getBoundingClientRect(); return { t: Math.round(r.top * 10) / 10, b: Math.round(r.bottom * 10) / 10, l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10 }; };
+    const prompt = R(q("#prompt")), head = R(q(".card-head")), goal = R(q(".goal-card")), steps = R(q(".steps")), tray = R(q(".tray")), card = R(q(".main-card"));
+    const gaps = {
+      promptToGoal: Math.round((goal.t - head.b) * 10) / 10,
+      goalToSteps: Math.round((steps.t - goal.b) * 10) / 10,
+      stepsToTray: Math.round((tray.t - steps.b) * 10) / 10,
+      trayToCardBottom: Math.round((card.b - tray.b) * 10) / 10
+    };
+    return { label, vw: win.innerWidth, vh: win.innerHeight, overX, overY, worstR: Math.round(worstR * 10) / 10, worstB: Math.round(worstB * 10) / 10, gaps, prompt, goal, steps, tray, card,
+      broken: qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).length,
+      font: win.getComputedStyle(d.body).fontFamily.split(",")[0],
+      justify: win.getComputedStyle(q("#board1")).justifyContent,
+      title: q("#t1TargetText") ? q("#t1TargetText").textContent : null,
+      chips: qa(".chip").map((c) => c.textContent).join(",") };
+  }
+  async function shot(vw, vh, state) {
+    await loadApp(vw, vh);
+    try { win.localStorage.removeItem("sn_ts13_stars"); win.localStorage.removeItem("sn_ts13_sound"); } catch (e) {}
+    await loadApp(vw, vh);
+    document.title = "READY";
+    return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
+  }
+  return { loadApp, measure, shot };
+})();
+</script>
+</body>
+</html>
