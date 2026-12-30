@@ -42,6 +42,8 @@ window.QA = (function () {
     await sleep(130);
     errs = [];
     origSetTimeout = null;
+    hookedWin = null;
+    oscLog = [];
     try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
   }
 

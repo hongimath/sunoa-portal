@@ -600,6 +600,7 @@
     .step-sub { font-size: 11px; }
     .tray { padding: 6px 10px 8px; border-radius: 16px; }
     .tray-cap { font-size: 11px; }
+    .split-hint { width: 104px; transform: translateX(-58%); }
     .t2-panel { padding: 12px 10px 10px; border-radius: 18px; }
     .ch-panel { padding: 10px 10px 8px; gap: 6px; border-radius: 18px; }
     .scale-panel { padding: 7px 6px 2px; border-radius: 18px; }
@@ -733,14 +734,14 @@
       <div class="scale-panel" id="scalePanel">
         <div class="scale-msg" id="t3Msg">양쪽 접시에서 똑같은 수를 하나씩 톡! 눌러 없애 보세요!</div>
         <div class="scale-wrap">
-          <svg class="scale-svg" id="scaleSvg" viewBox="0 0 600 208" role="img" aria-label="양팔 저울">
+          <svg class="scale-svg" id="scaleSvg" viewBox="36 0 528 208" role="img" aria-label="양팔 저울">
             <!-- 받침대 (고정) -->
             <polygon class="fulcrum" points="300,134 262,196 338,196" />
             <rect class="base" x="242" y="194" width="116" height="8" rx="4" />
             <!-- 막대 + 털실 공 (피벗 중심 회전) -->
             <g class="beam-group" id="beamGroup">
-              <rect class="beam" x="16" y="118" width="272" height="14" rx="7" />
-              <rect class="beam" x="312" y="118" width="272" height="14" rx="7" />
+              <rect class="beam" x="44" y="118" width="244" height="14" rx="7" />
+              <rect class="beam" x="312" y="118" width="244" height="14" rx="7" />
 
               <g class="yarn big" id="yL10" data-ball="l10">
                 <circle class="hint-ring" cx="100" cy="78" r="49" />
@@ -1023,6 +1024,11 @@
     }
     return a;
   }
+  /* 십몇 뒤 조사: 일·삼·육·칠·팔(받침 있음)은 이, 이·사·오·구(모음 끝)는 가 */
+  function targetParticle(n) {
+    var d = n - 10;
+    return [2, 4, 5, 9].indexOf(d) >= 0 ? "가" : "이";
+  }
   function setPrompt(text, ok) {
     promptEl.textContent = text;
     promptEl.classList.toggle("ok", !!ok);
@@ -1200,7 +1206,7 @@
         t1Slot3.className = T1_SLOT_BASE.s3 + " active";
         play("chime");
         sparkleAt(t1TenBox);
-        setPrompt("10 완성! 이제 " + t1Target + "이 되게 남은 칩을 눌러 보세요!", true);
+        setPrompt("10 완성! 이제 " + t1Target + targetParticle(t1Target) + " 되게 남은 칩을 눌러 보세요!", true);
         later(function () { t1Lock = false; }, 400);
       } else {
         t1Lock = true;
