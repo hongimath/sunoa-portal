@@ -1830,7 +1830,10 @@
       chBlank.className = "eq-blank coral filled";
       flashKey(n, "ok-flash", 420);
       var d1 = 10 - q.a, d2 = q.sum - 10;
-      setPrompt("딩동댕! " + q.a + " + " + q.ans + " = " + q.sum + "  (+" + d1 + ") + (+" + d2 + ") = " + q.ans, true);
+      /* 힌트 OFF: 깔끔하게 식만 / 수직선 힌트 ON: 넉넉한 공백 + '/'로 구분한 칸 수 설명을 덧붙임 */
+      var okMsg = "딩동댕! " + q.a + " + " + q.ans + " = " + q.sum;
+      if (chHintOn) okMsg += "\u00A0\u00A0/\u00A0\u00A0" + d1 + "칸 + " + d2 + "칸 = " + q.ans;
+      setPrompt(okMsg, true);
       var isLast = chIdx === 9;
       if (isLast) st.done = true;
       later(function () {

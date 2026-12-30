@@ -14,7 +14,7 @@
 window.QA = (function () {
   const f = document.getElementById("f");
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let d = null, win = null, errs = [];
+  let d = null, win = null, errs = [], origSetTimeout = null;
   function waitLoad(ms) {
     return new Promise((r) => {
       let done = false;
@@ -31,15 +31,39 @@ window.QA = (function () {
     try { await d.fonts.ready; } catch (e) {}
     await sleep(120);
     errs = [];
+    origSetTimeout = null;
     try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+  }
+  function warp(on) {
+    try {
+      if (on) {
+        if (!origSetTimeout) origSetTimeout = win.setTimeout;
+        win.setTimeout = function (fn, ms) {
+          const args = Array.prototype.slice.call(arguments, 2);
+          return origSetTimeout.apply(win, [fn, Math.min(Number(ms) || 0, 25)].concat(args));
+        };
+      } else if (origSetTimeout) {
+        win.setTimeout = origSetTimeout;
+        origSetTimeout = null;
+      }
+    } catch (e) {}
   }
   const q = (s) => d.querySelector(s);
   const qa = (s) => Array.from(d.querySelectorAll(s));
+  const click = (el) => { if (!el) throw new Error("click: null"); el.click(); };
+  const clickSvg = (el) => { if (!el) throw new Error("clickSvg: null"); el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true })); };
+  const keyEl = (n) => qa(".key[data-n]").find((b) => b.getAttribute("data-n") === String(n));
+  const tabBtn = (t) => q('.tab[data-tab="' + t + '"]');
+  const txt = (s) => (q(s) || {}).textContent;
+  const num = (s) => Number(String(txt(s)).replace(/[^0-9]/g, ""));
+  const chipEls = () => qa(".chip");
+  const chipVals = () => chipEls().map((c) => Number(c.textContent));
+
   function measure(label) {
     const de = d.documentElement;
     const overX = Math.max(0, de.scrollWidth - de.clientWidth);
     const overY = Math.max(0, de.scrollHeight - de.clientHeight);
-    let worstR = 0, worstB = 0;
+    let worstR = 0, worstB = 0, selB = "";
     qa("body *").forEach((el) => {
       if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") return;
       const r = el.getBoundingClientRect();
@@ -47,31 +71,203 @@ window.QA = (function () {
       const cs = win.getComputedStyle(el);
       if (cs.position === "fixed") return;
       if (r.right > de.clientWidth + 1.2) worstR = Math.max(worstR, r.right - de.clientWidth);
-      if (r.bottom > de.clientHeight + 1.2) worstB = Math.max(worstB, r.bottom - de.clientHeight);
+      if (r.bottom > de.clientHeight + 1.2) { const o = r.bottom - de.clientHeight; if (o > worstB) { worstB = o; selB = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 30); } }
     });
-    const R = (el) => { const r = el.getBoundingClientRect(); return { t: Math.round(r.top * 10) / 10, b: Math.round(r.bottom * 10) / 10, l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10 }; };
-    const prompt = R(q("#prompt")), head = R(q(".card-head")), goal = R(q(".goal-card")), steps = R(q(".steps")), tray = R(q(".tray")), card = R(q(".main-card"));
-    const gaps = {
-      promptToGoal: Math.round((goal.t - head.b) * 10) / 10,
-      goalToSteps: Math.round((steps.t - goal.b) * 10) / 10,
-      stepsToTray: Math.round((tray.t - steps.b) * 10) / 10,
-      trayToCardBottom: Math.round((card.b - tray.b) * 10) / 10
-    };
-    return { label, vw: win.innerWidth, vh: win.innerHeight, overX, overY, worstR: Math.round(worstR * 10) / 10, worstB: Math.round(worstB * 10) / 10, gaps, prompt, goal, steps, tray, card,
+    return { label, vw: win.innerWidth, vh: win.innerHeight, overX: Math.round(overX), overY: Math.round(overY), worstR: Math.round(worstR * 10) / 10, worstB: Math.round(worstB * 10) / 10, selB,
       broken: qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).length,
-      font: win.getComputedStyle(d.body).fontFamily.split(",")[0],
-      justify: win.getComputedStyle(q("#board1")).justifyContent,
-      title: q("#t1TargetText") ? q("#t1TargetText").textContent : null,
-      chips: qa(".chip").map((c) => c.textContent).join(",") };
+      font: win.getComputedStyle(d.body).fontFamily.split(",")[0] };
   }
-  async function shot(vw, vh, state) {
+  function gaps1() {
+    const R = (s) => { const r = q(s).getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom) }; };
+    const head = R(".card-head"), goal = R(".goal-card"), steps = R(".steps"), tray = R(".tray"), card = R(".main-card");
+    return { headToGoal: goal.t - head.b, goalToSteps: steps.t - goal.b, stepsToTray: tray.t - steps.b, trayToBottom: card.b - tray.b, justify: win.getComputedStyle(q("#board1")).justifyContent };
+  }
+  function btnInfo(el, panel) {
+    const r = el.getBoundingClientRect(), cs = win.getComputedStyle(el);
+    return { vis: r.width > 0 && r.height > 0, w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.top), cx: Math.round(r.left + r.width / 2), bg: cs.backgroundColor, border: cs.borderTopColor, fs: cs.fontSize, text: el.textContent.trim(), inPanel: panel.contains(el), aria: el.getAttribute("aria-pressed") };
+  }
+
+  async function audit(vw, vh) {
+    await loadApp(vw, vh);
+    const rec = {};
+    rec.t1 = measure("t1"); rec.t1gaps = gaps1();
+    click(tabBtn(2)); await sleep(400);
+    rec.t2 = measure("t2"); rec.t2btnOff = btnInfo(q("#t2HintBtn"), q("#t2Panel"));
+    click(q("#t2HintBtn")); await sleep(320);
+    rec.t2h = measure("t2hint"); rec.t2btnOn = btnInfo(q("#t2HintBtn"), q("#t2Panel")); rec.t2txt = txt("#t2HintText");
+    click(tabBtn(3)); await sleep(420);
+    rec.t3 = measure("t3"); rec.t3btnOff = btnInfo(q("#t3HintBtn"), q("#scalePanel"));
+    click(q("#t3HintBtn")); await sleep(320);
+    rec.t3h = measure("t3hint"); rec.t3btnOn = btnInfo(q("#t3HintBtn"), q("#scalePanel"));
+    click(tabBtn(4)); await sleep(400);
+    rec.t4 = measure("t4");
+    click(q("#chHintBtn")); await sleep(320);
+    rec.t4h = measure("t4hint");
+    rec.errs = errs.slice();
+    return rec;
+  }
+
+  /* 탭1: 10문제 실제 클릭 풀이 + 칩 구조(모든 10짝꿍 → c 남음, 서로 다른 오답 d1≠d2 가능) 점검 */
+  async function testT1() {
+    await loadApp(1024, 640);
+    warp(true);
+    const problems = [], targets = [];
+    for (let i = 0; i < 10; i++) {
+      const tg = num("#t1TargetText"), c = tg - 10, chips = chipVals();
+      targets.push(tg);
+      const pairs = [];
+      for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) if (chips[a] + chips[b] === 10) pairs.push([a, b]);
+      let dead = 0;
+      pairs.forEach(([a, b]) => { if (!chips.some((v, k) => k !== a && k !== b && v === c)) dead++; });
+      let good = 0;
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+        if (x === y || chips[x] + chips[y] !== 10) continue;
+        for (let z = 0; z < 5; z++) {
+          if (z === x || z === y || chips[z] !== c) continue;
+          const rest = chips.filter((_, k) => k !== x && k !== y && k !== z);
+          if (rest.length === 2 && rest[0] !== rest[1]) good++;
+        }
+      }
+      const okPair = pairs.find(([a, b]) => chips.some((v, k) => k !== a && k !== b && v === c));
+      let solved = false, promptOk = "";
+      if (okPair) {
+        click(chipEls()[okPair[0]]); await sleep(60);
+        click(chipEls()[okPair[1]]); await sleep(110);
+        const step2 = txt("#t1Head1") + "|" + txt("#t1Head2");
+        const rem = chips.map((v, k) => ({ v, k })).filter((o) => o.k !== okPair[0] && o.k !== okPair[1]).find((o) => o.v === c);
+        click(chipEls()[rem.k]); await sleep(90);
+        promptOk = txt("#prompt");
+        solved = /딩동댕/.test(promptOk) && /1단계 · 10 완성/.test(step2);
+      }
+      problems.push({ i: i + 1, tg, chips: chips.join(","), pairs: pairs.length, dead, good: good > 0, solved });
+      await sleep(90);
+    }
+    warp(false);
+    return { targets, problems, dead: problems.filter((p) => p.dead).length, solved: problems.filter((p) => p.solved).length, dupD: problems.filter((p) => !p.good).length, errs: errs.slice(), progAfter: txt("#progChip") };
+  }
+
+  /* 탭3: 문제별 공 반지름·정렬·겹침 점검 (실제 앱 클릭으로 10문제 진행) */
+  async function testT3() {
+    await loadApp(1024, 640);
+    click(tabBtn(3)); await sleep(420);
+    warp(true);
+    const R = (n) => Math.round((25 + n * 1.9) * 100) / 100;
+    const ball = (id) => {
+      const g = q("#" + id);
+      const body = g.querySelector(".yarn-body");
+      const lbl = g.querySelector(".yarn-label");
+      return { cx: Number(body.getAttribute("cx")), cy: Number(body.getAttribute("cy")), r: Number(body.getAttribute("r")), fs: lbl.style.fontSize || win.getComputedStyle(lbl).fontSize, txt: lbl.textContent };
+    };
+    const recs = [];
+    let bad = [];
+    for (let i = 0; i < 10; i++) {
+      const a = num("#yRALbl"), b = num("#yLBLbl"), b2 = num("#yRBLbl"), ans = 10 - a;
+      const L10 = ball("yL10"), LB = ball("yLB"), RA = ball("yRA"), RB = ball("yRB"), BL = ball("yBlank");
+      const rec = { i: i + 1, a, b, b2, ans, L10, LB, RA, RB, BL };
+      const chk = (name, cond) => { if (!cond) bad.push((i + 1) + ":" + name); };
+      chk("b2=b", b2 === b);
+      chk("L10r", Math.abs(L10.r - R(10)) < 0.01);
+      chk("LBr", Math.abs(LB.r - R(b)) < 0.01);
+      chk("RAr", Math.abs(RA.r - R(a)) < 0.01);
+      chk("RBr", Math.abs(RB.r - R(b)) < 0.01);
+      chk("bSame", LB.r === RB.r);
+      chk("blankR34", BL.r === 34);
+      [["L10", L10], ["LB", LB], ["RA", RA], ["RB", RB]].forEach(([n, o]) => { chk(n + "rest", Math.abs(o.cy + o.r - 118) < 0.11); });
+      const dist = (p, s) => Math.sqrt((p.cx - s.cx) * (p.cx - s.cx) + (p.cy - s.cy) * (p.cy - s.cy));
+      rec.clearInit = { blankA: Math.round((dist(BL, RA) - (BL.r + RA.r)) * 10) / 10, blankB: Math.round((dist(BL, RB) - (BL.r + RB.r)) * 10) / 10, ab: Math.round((dist(RA, RB) - (RA.r + RB.r)) * 10) / 10 };
+      chk("blankA", rec.clearInit.blankA > 0); chk("blankB", rec.clearInit.blankB > 0); chk("ab", rec.clearInit.ab > 0);
+      clickSvg(q('#yLB')); await sleep(40);
+      const rightKey = (a === b) ? "ra" : "rb";
+      clickSvg(q('[data-ball="' + rightKey + '"]')); await sleep(70);
+      rec.phase2 = txt("#t3Msg");
+      click(keyEl(ans)); await sleep(110);
+      const BLf = ball("yBlank"), RAf = ball("yRA"), RBf = ball("yRB");
+      rec.after = { BL: BLf, msg: txt("#t3Msg") };
+      chk("blankFilledR", Math.abs(BLf.r - R(ans)) < 0.01);
+      chk("blankCenterSame", BLf.cx === BL.cx && BLf.cy === BL.cy);
+      chk("abSameAfter", RAf.r === RA.r && RBf.r === RB.r && RAf.cx === RA.cx && RBf.cx === RB.cx);
+      const cFilledA = dist(BLf, RAf) - (BLf.r + RAf.r), cFilledB = dist(BLf, RBf) - (BLf.r + RBf.r);
+      rec.clearFilled = { blankA: Math.round(cFilledA * 10) / 10, blankB: Math.round(cFilledB * 10) / 10 };
+      chk("filledA", cFilledA > 0); chk("filledB", cFilledB > 0);
+      chk("solvedMsg", /딩동댕/.test(txt("#t3Msg")));
+      recs.push(rec);
+      await sleep(120);
+    }
+    warp(false);
+    return { bad, recs: recs.map((r) => ({ i: r.i, a: r.a, b: r.b, ans: r.ans, rLB: r.LB.r, rRA: r.RA.r, rRB: r.RB.r, rBL: r.BL.r, rBLafter: r.after.BL.r, ci: r.clearInit, cf: r.clearFilled, msg: r.after.msg })), errs: errs.slice(), prog: txt("#progChip") };
+  }
+
+  /* 탭4: 수직선 힌트 SVG 구조(앞 5문제) + 정답 문구(힌트 ON/OFF 각각) 점검 */
+  async function testT4() {
+    await loadApp(1024, 640);
+    click(tabBtn(4)); await sleep(400);
+    warp(true);
+    const recs = [], bad = [];
+    for (let i = 0; i < 10; i++) {
+      const a = num("#chA"), sum = num("#chSum"), ans = sum - a;
+      const hintOn = i < 5;
+      if (hintOn) { click(q("#chHintBtn")); await sleep(90); }
+      const rec = { i: i + 1, a, sum, ans, hintOn };
+      if (hintOn) {
+        const svg = q("#chNlSvg");
+        const circles = svg.querySelectorAll("circle").length;
+        const texts = Array.from(svg.querySelectorAll("text")).map((t) => ({ t: t.textContent, y: t.getAttribute("y"), fs: t.getAttribute("font-size"), fill: t.getAttribute("fill") }));
+        const markers = Array.from(svg.querySelectorAll("marker")).map((m) => ({ id: m.id, orient: m.getAttribute("orient") }));
+        const paths = Array.from(svg.querySelectorAll("path")).map((p) => ({ me: p.getAttribute("marker-end"), stroke: p.getAttribute("stroke") }));
+        const tickLines = Array.from(svg.querySelectorAll("line")).filter((l) => l.getAttribute("stroke-width") === "3.5").length;
+        const arcs = paths.filter((p) => p.me);
+        rec.texts = texts; rec.markers = markers; rec.arcs = arcs; rec.tickLines = tickLines;
+        if (circles !== 0) bad.push((i + 1) + ":circle" + circles);
+        if (q("#chHint").hidden) bad.push((i + 1) + ":hintNotShown");
+        if (!(markers.length === 2 && markers.every((m) => m.orient === "auto"))) bad.push((i + 1) + ":markers");
+        if (arcs.length !== 2 || !/nlArrCoral/.test(arcs[0].me) || !/nlArrBlue/.test(arcs[1].me)) bad.push((i + 1) + ":arcs");
+        if (tickLines !== 3) bad.push((i + 1) + ":ticks" + tickLines);
+        const t10 = texts.find((t) => t.t === "10"), ta = texts.find((t) => t.t === String(a)), ts = texts.find((t) => t.t === String(sum));
+        if (!t10 || !ta || !ts) bad.push((i + 1) + ":texts");
+        else {
+          if (!(t10.y === ta.y && ta.y === ts.y)) bad.push((i + 1) + ":baseline");
+          if (t10.fill !== "#B45309") bad.push((i + 1) + ":10fill");
+          if (!(Number(t10.fs) > Number(ta.fs))) bad.push((i + 1) + ":10fs");
+        }
+      } else if (!q("#chHint").hidden) bad.push((i + 1) + ":hintNotHidden");
+      const d1 = 10 - a, d2 = sum - 10;
+      const expect = hintOn ? ("딩동댕! " + a + " + " + ans + " = " + sum + "\u00A0\u00A0/\u00A0\u00A0" + d1 + "칸 + " + d2 + "칸 = " + ans) : ("딩동댕! " + a + " + " + ans + " = " + sum);
+      click(keyEl(ans)); await sleep(120);
+      rec.prompt = txt("#prompt"); rec.expect = expect;
+      if (rec.prompt !== expect) bad.push((i + 1) + ":prompt(" + rec.prompt + ")");
+      recs.push(rec);
+      await sleep(100);
+    }
+    warp(false);
+    return { bad, recs: recs.map((r) => ({ i: r.i, a: r.a, sum: r.sum, ans: r.ans, hintOn: r.hintOn, prompt: r.prompt, texts: r.texts ? r.texts.map((t) => t.t + "(y" + t.y + ",fs" + t.fs + "," + t.fill + ")").join(" | ") : null, markers: r.markers ? r.markers.map((m) => m.id + ":" + m.orient).join(",") : null, arcs: r.arcs ? r.arcs.map((p) => p.me + "@" + p.stroke).join(" ; ") : null, tickLines: r.tickLines })), errs: errs.slice() };
+  }
+
+  async function shot(state, vw, vh) {
     await loadApp(vw, vh);
     try { win.localStorage.removeItem("sn_ts13_stars"); win.localStorage.removeItem("sn_ts13_sound"); } catch (e) {}
     await loadApp(vw, vh);
+    if (state === "tab2") {
+      click(tabBtn(2)); await sleep(420);
+    } else if (state === "tab2hint") {
+      click(tabBtn(2)); await sleep(420);
+      click(q("#t2HintBtn")); await sleep(320);
+    } else if (state === "tab3") {
+      click(tabBtn(3)); await sleep(500);
+    } else if (state === "tab3filled") {
+      click(tabBtn(3)); await sleep(500);
+      const a = num("#yRALbl"), b = num("#yLBLbl");
+      clickSvg(q("#yLB")); await sleep(320);
+      clickSvg(q('[data-ball="' + (a === b ? "ra" : "rb") + '"]')); await sleep(520);
+      click(keyEl(10 - a)); await sleep(240);
+    } else if (state === "tab4nl") {
+      click(tabBtn(4)); await sleep(420);
+      click(q("#chHintBtn")); await sleep(330);
+    }
     document.title = "READY";
     return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
   }
-  return { loadApp, measure, shot };
+
+  return { loadApp, measure, audit, testT1, testT3, testT4, shot };
 })();
 </script>
 </body>
