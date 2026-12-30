@@ -1100,7 +1100,7 @@
     return extra === 0 ? 0 : 1;
   }
 
-  /* forcedPair(10짝꿍)를 그대로 써서 오답 칩 2개(d1, d2)를 고른다.
+  /* forcedPair(10짝꿍)를 그대로 써서 서로 다른 오답 칩 2개(d1 !== d2)를 고른다.
      - tier === 0(10을 만드는 방법이 그 짝 하나뿐)이면 바로 채택
      - tier >= 0(다른 10짝꿍이 있어도 c가 남으면 유효)은 fallback으로 기억해 두었다가 사용
      => 어떤 10짝꿍이 배정돼도 다른 짝(예: 5·5)으로 바뀌지 않는다. */
@@ -1117,7 +1117,7 @@
         if (Math.random() < 0.5) { var sw = a; a = b; b = sw; }
         var d1 = near[Math.floor(Math.random() * near.length)];
         var d2 = near[Math.floor(Math.random() * near.length)];
-        if (d1 === c || d2 === c) continue;
+        if (d1 === c || d2 === c || d1 === d2) continue;
         var chips = [a, b, c, d1, d2];
         var tier = t1ChipTier(chips, c);
         if (tier < 0) continue;
