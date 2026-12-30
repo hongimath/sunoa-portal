@@ -355,12 +355,13 @@
   .eq-blank {
     display: inline-flex; align-items: center; justify-content: center;
     width: var(--blank-d); height: var(--blank-d); border-radius: 18px;
-    border: 3px solid var(--yellow-strong); background: #FFFDF4; color: #B8860B;
+    border: 3px solid #F25F74; background: #FFFFFF; color: #C62F48;
     font-size: calc(var(--blank-d) * 0.54); font-weight: 800; line-height: 1; flex-shrink: 0;
     transition: background 0.2s ease, border-color 0.2s ease;
   }
-  .eq-blank.filled { background: #FFE9A0; border-color: var(--yellow-strong); color: #8A5A00; animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .eq-blank.coral { width: var(--blank-d-lg); height: var(--blank-d-lg); border-radius: 22px; border-color: #E0606B; background: #fff; color: #D24B58; font-size: calc(var(--blank-d-lg) * 0.5); }
+  /* 빈칸·정답 채움 모두 화이트 + 딥 코랄 (탭2·탭4 동일) */
+  .eq-blank.filled { background: #FFFFFF; border-color: #F25F74; color: #C62F48; animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .eq-blank.coral { width: var(--blank-d-lg); height: var(--blank-d-lg); border-radius: 22px; border-color: #F25F74; background: #FFFFFF; color: #C62F48; font-size: calc(var(--blank-d-lg) * 0.5); }
   .eq-blank.coral.filled { background: #FFFFFF; border-color: #F25F74; color: #C62F48; }
 
   .sum-col { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }

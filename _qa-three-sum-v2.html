@@ -244,6 +244,42 @@ window.QA = (function () {
     return { bad, recs: recs.map((r) => ({ i: r.i, a: r.a, sum: r.sum, ans: r.ans, hintOn: r.hintOn, prompt: r.prompt, texts: r.texts ? r.texts.map((t) => t.t + "(y" + t.y + ",fs" + t.fs + "," + t.fill + ")").join(" | ") : null, markers: r.markers ? r.markers.map((m) => m.id + ":" + m.orient).join(",") : null, arcs: r.arcs ? r.arcs.map((p) => p.me + "@" + p.stroke).join(" ; ") : null, tickLines: r.tickLines })), errs: errs.slice() };
   }
 
+  /* 탭2: 빈칸 위치 고정(가운데), 빈칸·정답 박스 색(화이트+딥코랄), 힌트 문구·정답 문구 점검 */
+  async function testT2(vw, vh) {
+    await loadApp(vw || 1024, vh || 640);
+    click(tabBtn(2)); await sleep(420);
+    warp(true);
+    const recs = [], bad = [];
+    const cs = (el) => { const c = win.getComputedStyle(el); return { bg: c.backgroundColor, border: c.borderTopColor, color: c.color }; };
+    for (let i = 0; i < 10; i++) {
+      const a = num("#t2A"), b = num("#t2B"), sum = num("#t2Sum"), ans = 10 - a;
+      const seq = Array.from(q("#t2EqRow").children).map((el) => el.id === "t2A" ? "a" : el.id === "t2B" ? "b" : el.id === "t2Blank" ? "?" : el.classList.contains("sum-col") ? "sum" : el.textContent.trim());
+      const seqKey = seq.join(" ");
+      const rec = { i: i + 1, a, b, sum, ans, seq: seqKey };
+      if (seqKey !== "a + ? + b = sum") bad.push((i + 1) + ":seq(" + seqKey + ")");
+      rec.init = Object.assign({ cls: q("#t2Blank").className, text: q("#t2Blank").textContent }, cs(q("#t2Blank")));
+      if (rec.init.border !== "rgb(242, 95, 116)" || rec.init.bg !== "rgb(255, 255, 255)" || rec.init.color !== "rgb(198, 47, 72)") bad.push((i + 1) + ":blankColor(" + JSON.stringify(rec.init) + ")");
+      click(q("#t2HintBtn")); await sleep(80);
+      const pt = [1, 3, 6, 7, 8].indexOf(b) >= 0 ? "을" : "를";
+      const expHint = "10 만들고 " + b + pt + " 더해! (" + a + " + ? = 10)";
+      rec.hint = txt("#t2HintText"); rec.expHint = expHint;
+      if (rec.hint !== expHint) bad.push((i + 1) + ":hint(" + rec.hint + ")");
+      if (q("#t2HintText").hidden) bad.push((i + 1) + ":hintHidden");
+      click(q("#t2HintBtn")); await sleep(60);
+      rec.hintHiddenAfterOff = q("#t2HintText").hidden;
+      click(keyEl(ans));
+      rec.prompt = txt("#prompt");
+      const expPrompt = "딩동댕! " + a + " + " + ans + " + " + b + " = " + sum;
+      if (rec.prompt !== expPrompt) bad.push((i + 1) + ":prompt(" + rec.prompt + ")");
+      rec.filled = cs(q("#t2Blank")); rec.classFilled = q("#t2Blank").className; rec.filledText = q("#t2Blank").textContent;
+      if (rec.filled.border !== "rgb(242, 95, 116)" || rec.filled.bg !== "rgb(255, 255, 255)" || rec.filled.color !== "rgb(198, 47, 72)") bad.push((i + 1) + ":filledColor(" + JSON.stringify(rec.filled) + ")");
+      recs.push(rec);
+      await sleep(120);
+    }
+    warp(false);
+    return { bad, aList: recs.map((r) => r.a).join(","), bList: recs.map((r) => r.b).join(","), recs: recs.map((r) => ({ i: r.i, a: r.a, b: r.b, ans: r.ans, seq: r.seq, hint: r.hint, prompt: r.prompt, init: r.init, filled: Object.assign({ text: r.filledText, cls: r.classFilled }, r.filled) })), errs: errs.slice() };
+  }
+
   async function shot(state, vw, vh) {
     await loadApp(vw, vh);
     try { win.localStorage.removeItem("sn_ts13_stars"); win.localStorage.removeItem("sn_ts13_sound"); } catch (e) {}
@@ -260,7 +296,7 @@ window.QA = (function () {
       const a = num("#yRALbl"), b = num("#yLBLbl");
       clickSvg(q("#yLB")); await sleep(320);
       clickSvg(q('[data-ball="' + (a === b ? "ra" : "rb") + '"]')); await sleep(520);
-      click(keyEl(10 - a)); await sleep(240);
+      click(keyEl(10 - a)); win.setTimeout = function () { return 0; }; await sleep(240);
     } else if (state === "tab4nl") {
       click(tabBtn(4)); await sleep(420);
       click(q("#chHintBtn")); await sleep(330);
@@ -268,13 +304,18 @@ window.QA = (function () {
       click(tabBtn(4)); await sleep(420);
       click(q("#chHintBtn")); await sleep(330);
       const a4 = num("#chA"), s4 = num("#chSum");
-      click(keyEl(s4 - a4)); await sleep(220);
+      click(keyEl(s4 - a4)); win.setTimeout = function () { return 0; }; await sleep(200);
+    } else if (state === "tab2ans") {
+      click(tabBtn(2)); await sleep(420);
+      click(q("#t2HintBtn")); await sleep(300);
+      const a2 = num("#t2A");
+      click(keyEl(10 - a2)); win.setTimeout = function () { return 0; }; await sleep(200);
     }
     document.title = "READY";
     return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
   }
 
-  return { loadApp, measure, audit, testT1, testT3, testT4, shot };
+  return { loadApp, measure, audit, testT1, testT2, testT3, testT4, shot };
 })();
 </script>
 </body>
