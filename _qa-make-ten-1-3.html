@@ -614,7 +614,7 @@
     M("t2_lack_init");
     const nL = Number(txt("#lackGiven"));
     const eL = qa("#lackGrid .tf-cell").filter((c) => !c.classList.contains("on"));
-    click(eL[0]); await sleep(80); click(eL[1]); await sleep(120);
+    click(eL[0]); await sleep(80); if (eL[1]) click(eL[1]); await sleep(120);
     rec.st.lackStar = readLack();
     M("t2_lack_star");
     click(keyEl(nL === 1 ? 2 : 1)); await sleep(160);
