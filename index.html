@@ -375,6 +375,9 @@
   .act-link.tenmake { border-color: #F8C4C9; background: #FFF7F8; }
   .act-link.tenmake .act-num { background: #F9848F; color: #FFFFFF; }
   .act-link.tenmake .act-go { color: #C9405C; }
+  .act-link.threesum { border-color: #A9E2CF; background: #F0FBF7; }
+  .act-link.threesum .act-num { background: #0B7A5C; color: #FFFFFF; }
+  .act-link.threesum .act-go { color: #0A6F55; }
   .featured-card.butter { border-color: #E8D27A; background: #FFFEF4; margin-top: 18px; }
   .feat-kicker.butter { background: #FFF7CC; color: #8A6A00; }
   .cover-live-badge.butter { background: #B08A00; }
@@ -876,11 +879,11 @@
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">12개</div>
+          <div class="metric-val live">13개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">16개</div>
+          <div class="metric-val">17개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -1088,7 +1091,7 @@
 
       <div class="featured-card butter">
         <button class="feat-cover-btn" type="button" data-open-book="1-3" aria-label="1-3호 상세 보기">
-          <span class="cover-live-badge butter">활동 1개</span>
+          <span class="cover-live-badge butter">활동 2개</span>
           <img src="cover_1_3.jpg?v=2" alt="수와 노는 아이 1-3호 표지" />
         </button>
 
@@ -1116,6 +1119,15 @@
                 <span class="story-lbl">스토리 영상</span>
               </a>
             </div>
+
+            <a class="act-link threesum" href="./three-sum/?v=3">
+              <span class="act-num">2</span>
+              <span class="act-meta">
+                <div class="act-name">세 수의 합</div>
+                <div class="act-sub">십몇 만들기 · 등호 · 양팔 저울 · 받아올림 식</div>
+              </span>
+              <span class="act-go">열기 ▶</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1358,6 +1370,12 @@
               name: "10 만들기",
               sub: "텐프레임 수 읽기 · ★ 채워 10 만들기 · 짝꿍 모으기·식",
               url: "./make-ten-1-3/?v=3"
+            },
+            {
+              cls: "threesum", num: "2",
+              name: "세 수의 합",
+              sub: "십몇 만들기 · 등호 · 양팔 저울 · 받아올림 식",
+              url: "./three-sum/?v=3"
             }
           ],
           video: {
