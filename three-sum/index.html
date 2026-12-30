@@ -455,6 +455,18 @@
   }
   .hint-pill.on { background: #FFE3E6; border-color: #E0606B; color: #C0392B; }
   .hint-pill:active { transform: translateY(1px); }
+  /* 탭2·탭3 힌트 버튼: 문제 박스 안 하단 중앙(4번 탭 수직선 힌트와 같은 자리)에서 한눈에 보이게 */
+  .hint-pill.big {
+    margin-top: 4px; min-height: 46px; padding: 10px 22px; border-radius: 999px;
+    border: 2.5px solid #F0A8B0; background: #FFF5F6; color: #B03A48;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 3px 0 rgba(240, 168, 176, 0.55); flex-shrink: 0;
+  }
+  .hint-pill.big.on { background: #FFE0E4; border-color: #E0606B; color: #C0392B; box-shadow: 0 3px 0 rgba(224, 96, 107, 0.35); }
+  .hint-pill.big.gold { border-color: #EDB72E; background: #FFF8DC; color: #8A5A00; box-shadow: 0 3px 0 rgba(237, 183, 46, 0.55); }
+  .hint-pill.big.gold.on { background: #FFF3C9; border-color: var(--yellow-strong); color: #8A5A00; box-shadow: 0 3px 0 rgba(228, 180, 41, 0.4); }
+  .hint-pill.big:active { transform: translateY(2px); box-shadow: none; }
 
   /* ===== 숫자 키패드 (1~9) ===== */
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex-shrink: 0; width: 100%; }
@@ -607,6 +619,7 @@
     .ch-panel { padding: 10px 10px 8px; gap: 6px; border-radius: 18px; }
     .scale-panel { padding: 7px 6px 2px; border-radius: 18px; }
     .hint-pill { font-size: 11.5px; padding: 5px 12px; }
+    .hint-pill.big { font-size: 14px; padding: 9px 18px; min-height: 44px; margin-top: 3px; }
     .pad { gap: 6px; }
     .celeb-card { padding: 22px 18px 18px; }
     .celeb-trophy { font-size: 60px; }
@@ -655,8 +668,6 @@
       </div>
       <div class="head-right">
         <button class="reset-btn" id="t1ResetBtn" type="button">다시 놓기</button>
-        <button class="hint-btn pink" id="t2HintBtn" type="button" aria-pressed="false" hidden>💡 10 가르기</button>
-        <button class="hint-btn gold" id="t3HintBtn" type="button" aria-pressed="false" hidden>💡 같은 수 빼기</button>
         <div class="seg" id="t4Seg" role="tablist" aria-label="받아올림 식 모드" hidden>
           <button class="seg-btn on" type="button" data-mode="practice" role="tab" aria-selected="true">빈칸 식 연습</button>
           <button class="seg-btn ch" type="button" data-mode="challenge" role="tab" aria-selected="false">🏆 도전! 10문제</button>
@@ -728,6 +739,7 @@
           </span>
         </div>
         <div class="t2-hint-text" id="t2HintText" hidden>10과 3으로 가르면 9 + ? = 10!</div>
+        <button class="hint-pill big pink" id="t2HintBtn" type="button" aria-pressed="false" hidden>💡 10 가르기 힌트</button>
       </div>
     </section>
 
@@ -798,6 +810,7 @@
             </g>
           </svg>
         </div>
+        <button class="hint-pill big gold" id="t3HintBtn" type="button" aria-pressed="false" hidden>💡 같은 수 빼기 힌트</button>
       </div>
     </section>
 
