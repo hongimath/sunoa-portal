@@ -79,7 +79,11 @@ window.QA = (function () {
 
   const q = (s) => d.querySelector(s);
   const qa = (s) => Array.from(d.querySelectorAll(s));
-  const click = (el) => { if (!el) throw new Error("click: null"); el.click(); };
+  const click = (el) => {
+    if (!el) throw new Error("click: null");
+    if (typeof el.click === "function") el.click();
+    else el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+  };
   const txt = (s) => { const e = q(s); return e ? e.textContent : null; };
   const cls = (sel) => { const e = (typeof sel === "string") ? q(sel) : sel; return e ? (e.getAttribute("class") || "") : ""; };
   const vis = (el) => {
@@ -396,7 +400,6 @@ window.QA = (function () {
         click(q("#t2HintBtn")); await sleep(30);
         if (!q("#t2Hint").hidden) set.hintBad++;
         click(q("#t2HintBtn")); await sleep(35);
-        if (qa(".t2-devnull").length) {}
         if (qa(".t2-bead.small, .t2-bead.big, .t2-bead.mid, .t2-bead.same").length !== 0) set.hintBad++;
         if (qa(".t2-arch").length !== 0) set.hintBad++;
         click(q("#t2HintBtn")); await sleep(30); // off before answering
