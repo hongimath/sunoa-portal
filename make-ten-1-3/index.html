@@ -1572,7 +1572,8 @@
       fillMini(bondHint, n, "confirm", bondKnownLeft);
       bondHintBtn.classList.add("on");
       bondHintBtn.setAttribute("aria-pressed", "true");
-      bondGuide.textContent = "딩동댕! " + pairPhrase(n, ans);
+      /* 정답 안내 문구는 다이어그램의 좌·우 순서를 그대로 따라 씀 */
+      bondGuide.textContent = "딩동댕! " + (bondKnownLeft ? pairPhrase(n, ans) : pairPhrase(ans, n));
       bondGuide.classList.add("ok");
       var isLast = bondIdx === 9;
       later(function () {
@@ -1645,7 +1646,8 @@
       fillMini(eqMini, n, "confirm", eqKnownLeft);
       eqHintBtn.classList.add("on");
       eqHintBtn.setAttribute("aria-pressed", "true");
-      eqGuide.textContent = "딩동댕! " + n + " + " + ans + " = 10";
+      /* 정답 안내 식은 화면의 빈칸 위치와 좌·우 순서를 그대로 따라 씀 */
+      eqGuide.textContent = eqKnownLeft ? ("딩동댕! " + n + " + " + ans + " = 10") : ("딩동댕! " + ans + " + " + n + " = 10");
       eqGuide.classList.add("ok");
       var isLast = eqIdx === 9;
       later(function () {
