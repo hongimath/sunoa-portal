@@ -1794,6 +1794,7 @@
       '<marker id="nlArrBlue" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#5B7BE0"/></marker>' +
       '</defs>';
     svg += '<line x1="18" y1="' + yLine + '" x2="378" y2="' + yLine + '" stroke="#8A7663" stroke-width="3" stroke-linecap="round"/>';
+    svg += '<path d="M18 ' + (yLine - 7) + ' L6 ' + yLine + ' L18 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
     svg += '<path d="M378 ' + (yLine - 7) + ' L390 ' + yLine + ' L378 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
     svg += tick(xa) + tick(xb) + tick(xc);
     svg += '<text x="' + f(xa) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.a + '</text>';
