@@ -264,6 +264,11 @@ window.QA = (function () {
     } else if (state === "tab4nl") {
       click(tabBtn(4)); await sleep(420);
       click(q("#chHintBtn")); await sleep(330);
+    } else if (state === "tab4ans") {
+      click(tabBtn(4)); await sleep(420);
+      click(q("#chHintBtn")); await sleep(330);
+      const a4 = num("#chA"), s4 = num("#chSum");
+      click(keyEl(s4 - a4)); await sleep(220);
     }
     document.title = "READY";
     return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
