@@ -280,7 +280,8 @@ window.QA = (function () {
     return { bad, aList: recs.map((r) => r.a).join(","), bList: recs.map((r) => r.b).join(","), recs: recs.map((r) => ({ i: r.i, a: r.a, b: r.b, ans: r.ans, seq: r.seq, hint: r.hint, prompt: r.prompt, init: r.init, filled: Object.assign({ text: r.filledText, cls: r.classFilled }, r.filled) })), errs: errs.slice() };
   }
 
-  async function shot(state, vw, vh) {
+  async function shot(state, vw, vh, zoom) {
+    f.style.transform = ""; f.style.transformOrigin = "";
     await loadApp(vw, vh);
     try { win.localStorage.removeItem("sn_ts13_stars"); win.localStorage.removeItem("sn_ts13_sound"); } catch (e) {}
     await loadApp(vw, vh);
@@ -311,8 +312,9 @@ window.QA = (function () {
       const a2 = num("#t2A");
       click(keyEl(10 - a2)); win.setTimeout = function () { return 0; }; await sleep(200);
     }
+    if (zoom) { f.style.transformOrigin = "0 0"; f.style.transform = "scale(" + zoom + ")"; await sleep(250); }
     document.title = "READY";
-    return "READY " + state + " " + vw + "x" + vh + " errors=" + errs.join(";");
+    return "READY " + state + " " + vw + "x" + vh + " zoom=" + (zoom || 1) + " errors=" + errs.join(";");
   }
 
   return { loadApp, measure, audit, testT1, testT2, testT3, testT4, shot };
