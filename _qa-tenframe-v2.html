@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness tenframe-read v2 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const mode = P.get("mode") || "matrix";
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d, win, errs = [];
+
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 9000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  async function loadApp(vw, vh) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = "./tenframe-read/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await waitLoad();
+    await sleep(420);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(150);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+  }
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  const click = (el) => { if (!el) throw new Error("click: null"); el.click(); };
+  const keyEl = (n) => qa(".key[data-n]").find((b) => b.getAttribute("data-n") === String(n));
+  const curNum = () => Number((q("#tfShell").getAttribute("aria-label") || "").replace(/[^0-9]/g, ""));
+  const activeTab = () => { const t = q(".tab.active"); return t ? t.getAttribute("data-tab") : null; };
+  const leaveOpen = () => q("#leaveConfirmOverlay").classList.contains("show");
+  const celebOpen = () => q("#celebOverlay").classList.contains("show");
+  const nextBtn = () => q("#nextBtn");
+
+  let oscLog = [];
+  function hookAudio() {
+    oscLog = [];
+    try {
+      const Orig = win.AudioContext || win.webkitAudioContext;
+      if (!Orig) return;
+      const Wrapped = function () {
+        const c = new Orig();
+        const co = c.createOscillator.bind(c);
+        c.createOscillator = function () {
+          const o = co();
+          const fst = o.frequency.setValueAtTime.bind(o.frequency);
+          o.frequency.setValueAtTime = function (v, t) { try { oscLog.push(Math.round(v * 100) / 100); } catch (e) {} return fst(v, t); };
+          return o;
+        };
+        return c;
+      };
+      Wrapped.prototype = Orig.prototype;
+      win.AudioContext = Wrapped;
+    } catch (e) {}
+  }
+
+  function brokenCount() {
+    let b = 0;
+    qa("img").forEach((im) => { if (!(im.complete && im.naturalWidth > 0)) b++; });
+    return b;
+  }
+  function measure(label) {
+    const de = d.documentElement;
+    const overX = Math.max(0, de.scrollWidth - de.clientWidth);
+    const overY = Math.max(0, de.scrollHeight - de.clientHeight);
+    let worstR = 0, worstSel = "", worstB = 0, worstBSel = "";
+    qa("body *").forEach((el) => {
+      if (el.closest("svg")) return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (el.classList.contains("row5-ring")) return;
+      if (r.right > de.clientWidth + 1.2) { const o = r.right - de.clientWidth; if (o > worstR) { worstR = o; worstSel = el.tagName + "." + String(el.className).slice(0, 32); } }
+      if (r.bottom > de.clientHeight + 1.2) { const o = r.bottom - de.clientHeight; if (o > worstB) { worstB = o; worstBSel = el.tagName + "." + String(el.className).slice(0, 32); } }
+    });
+    const regions = [".topbar", ".tabs", ".card-head", ".stage", ".pad", ".sunoa-wm"].map((sel) => {
+      const el = q(sel); if (!el || el.hidden) return null;
+      const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return null;
+      return { sel, l: r.left, t: r.top, r: r.right, b: r.bottom };
+    }).filter(Boolean);
+    let overlaps = [];
+    for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
+      const a = regions[i], b = regions[j];
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+      const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (ox > 2 && oy > 2) overlaps.push(a.sel + "x" + b.sel + "(" + Math.round(ox) + "x" + Math.round(oy) + ")");
+    }
+    const frame = q(".tf-shell").getBoundingClientRect();
+    const grid = q(".tf-grid").getBoundingClientRect();
+    return {
+      label, vw: win.innerWidth, vh: win.innerHeight,
+      overX: Math.round(overX), overY: Math.round(overY),
+      sw: de.scrollWidth, sh: de.scrollHeight,
+      worstR: Math.round(worstR * 10) / 10, worstSel, worstB: Math.round(worstB * 10) / 10, worstBSel,
+      broken: brokenCount(), overlaps,
+      frame: Math.round(frame.width) + "x" + Math.round(frame.height),
+      grid: Math.round(grid.width) + "x" + Math.round(grid.height)
+    };
+  }
+  function modalInfo(which) {
+    const ov = q(which === "leave" ? "#leaveConfirmOverlay" : "#celebOverlay");
+    const card = ov.querySelector(which === "leave" ? ".leave-card" : ".celeb-card");
+    const r = card.getBoundingClientRect();
+    return {
+      open: ov.classList.contains("show"),
+      title: (ov.querySelector("h2") || {}).textContent,
+      desc: (ov.querySelector(".leave-desc, .celeb-sub") || {}).textContent,
+      btns: Array.from(ov.querySelectorAll("button")).map((b) => b.textContent.trim()).join(" | "),
+      card: Math.round(r.width) + "x" + Math.round(r.height),
+      within: r.left >= -0.5 && r.right <= win.innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= win.innerHeight + 0.5,
+      z: win.getComputedStyle(ov).zIndex,
+      font: win.getComputedStyle(ov.querySelector("h2")).fontFamily.split(",")[0],
+      ovOver: Math.max(0, ov.scrollWidth - ov.clientWidth)
+    };
+  }
+  function seq5State() {
+    const topDots = qa(".tf-cell").slice(0, 5).map((c) => c.querySelector(".tf-dot"));
+    return {
+      label: curNum(), prog: q("#progChip").textContent,
+      badgeShown: !q("#fiveBadge").hidden, badgeText: q("#fiveBadge").textContent,
+      promptHidden: q("#prompt").hidden, promptText: q("#prompt").textContent,
+      guideShown: !q("#guide").hidden, guide: q("#guide").textContent,
+      ring: q("#row5Ring").className, gridFive: q("#tfGrid").classList.contains("five"),
+      shellFiveGlow: q("#tfShell").classList.contains("five-glow"),
+      waveCount: qa(".tf-cell.wave").length,
+      waveAnim: win.getComputedStyle(topDots[0]).animationName,
+      waveDelay0: win.getComputedStyle(topDots[0]).animationDelay,
+      waveDelay4: win.getComputedStyle(topDots[4]).animationDelay,
+      qbox: { text: q("#qBox").textContent, cls: q("#qBox").className, label: q("#qLabel").textContent },
+      ringOpacity: win.getComputedStyle(q("#row5Ring")).opacity
+    };
+  }
+
+  if (mode === "audio") {
+    await loadApp(1024, 640);
+    hookAudio();
+    for (let i = 1; i <= 4; i++) { click(keyEl(i)); await sleep(1150); }
+    await sleep(250);
+    const afterAppear = oscLog.slice();
+    oscLog = [];
+    click(keyEl(5));
+    await sleep(260);
+    const afterDing = oscLog.slice();
+    await sleep(400);
+    const afterChime = oscLog.slice();
+    window.__QA = { mode: "audio", appear: afterAppear, ding: afterDing, chime: afterChime };
+    document.title = "READY";
+    return;
+  }
+
+  if (mode === "shot") {
+    const vw = Number(P.get("w") || 1024), vh = Number(P.get("h") || 640);
+    const state = P.get("state") || "5q";
+    await loadApp(vw, vh);
+    try { win.localStorage.removeItem("sn_tfread_stars"); } catch (e) {}
+    await loadApp(vw, vh);
+    const nb = nextBtn, ks = keyEl;
+    if (state === "5q") {
+      for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
+      await sleep(260);
+    } else if (state === "5a") {
+      for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
+      await sleep(160);
+      click(ks(5)); await sleep(620);
+      qa(".tf-cell").slice(0, 5).forEach((c) => { c.querySelector(".tf-dot").style.animationPlayState = "paused"; });
+      await sleep(60);
+    } else if (state === "5awave") {
+      for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
+      await sleep(120);
+      click(ks(5)); await sleep(260);
+      qa(".tf-cell").slice(0, 5).forEach((c) => { c.querySelector(".tf-dot").style.animationPlayState = "paused"; });
+      await sleep(60);
+    } else if (state === "6") {
+      for (let i = 0; i < 5; i++) { click(nb()); await sleep(120); }
+      await sleep(300);
+    } else if (state === "mix") {
+      click(q('.tab[data-tab="2"]')); await sleep(500);
+    } else if (state === "celebseq") {
+      for (let i = 0; i < 10; i++) { click(nb()); await sleep(130); }
+      await sleep(500);
+    } else if (state === "leavemodal") {
+      click(q('.tab[data-tab="2"]')); await sleep(400);
+      const n = curNum(); click(ks(n === 1 ? 10 : 1)); await sleep(300);
+      click(q('.tab[data-tab="1"]')); await sleep(350);
+    }
+    outEl.textContent = "READY " + state + " " + vw + "x" + vh;
+    document.title = "READY";
+    return;
+  }
+
+  if (mode === "scenario") {
+    const out = { steps: [] };
+    const log = (k, v) => out.steps.push([k, v]);
+    await loadApp(1024, 640);
+    hookAudio();
+
+    // 1) 1→4 정답 자동 넘김 (1050ms)
+    for (let i = 1; i <= 3; i++) { click(keyEl(i)); await sleep(1160); }
+    log("s1_at4", q("#progChip").textContent);
+    oscLog = [];
+    click(keyEl(4));
+    await sleep(1160);
+    // 5/10 미응답 상태
+    log("s2_fiveUnanswered", seq5State());
+    log("s2_oscAfterAppear", oscLog.slice());
+    log("s2_dotsOn", qa(".tf-cell.on").length);
+
+    // 2) 5 정답
+    oscLog = [];
+    click(keyEl(5));
+    await sleep(120);
+    log("s3_afterDing", { st: seq5State(), osc: oscLog.slice() });
+    await sleep(180); // ~300ms
+    log("s3_beforeChime_osc", oscLog.slice());
+    await sleep(220); // ~520ms
+    log("s3_afterChime_osc", oscLog.slice());
+    await sleep(850); // ~1370ms
+    log("s3_at1370", { prog: q("#progChip").textContent, label: curNum(), ring: q("#row5Ring").className });
+    await sleep(900); // ~2270ms
+    log("s3_at2270", { prog: q("#progChip").textContent, label: curNum(), ring: q("#row5Ring").className, badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, guideShown: !q("#guide").hidden, guide: q("#guide").textContent, gridFive: q("#tfGrid").classList.contains("five") });
+
+    // 3) 6~10 은은한 골드 유지
+    click(nextBtn()); await sleep(150); // 7
+    click(nextBtn()); await sleep(150); // 8
+    await sleep(120);
+    log("s4_at8", { prog: q("#progChip").textContent, ring: q("#row5Ring").className, ringOpacity: win.getComputedStyle(q("#row5Ring")).opacity, badgeShown: !q("#fiveBadge").hidden, guide: q("#guide").textContent, gridFive: q("#tfGrid").classList.contains("five") });
+    click(nextBtn()); await sleep(120); // 9
+    click(nextBtn()); await sleep(120); // 10
+    log("s5_at10", { prog: q("#progChip").textContent, next: nextBtn().textContent });
+    click(nextBtn()); await sleep(500); // 10에서 다음 → 축하 모달
+    log("s5_celeb", modalInfo("celeb"));
+    click(q("#celebCloseBtn")); await sleep(200);
+    log("s5_afterCloseNext", nextBtn().textContent);
+
+    // 4) 5 정답 후 '다음 ▶' 즉시 넘김
+    await loadApp(1024, 640);
+    for (let i = 0; i < 4; i++) { click(nextBtn()); await sleep(100); }
+    log("s6_at5", q("#progChip").textContent);
+    click(keyEl(5)); await sleep(200);
+    click(nextBtn()); await sleep(120);
+    log("s6_afterNextSkip", { prog: q("#progChip").textContent, label: curNum(), ring: q("#row5Ring").className, badgeShown: !q("#fiveBadge").hidden, guide: q("#guide").textContent });
+
+    // 5) 다른 수 자동 넘김 1050ms 유지 / 오답 처리
+    await loadApp(1024, 640);
+    click(keyEl(1)); await sleep(1000);
+    log("s7_at1000", { label: curNum(), qbox: q("#qBox").textContent, cls: q("#qBox").className, label2: q("#qLabel").textContent });
+    await sleep(200);
+    log("s7_at1200", { label: curNum(), prog: q("#progChip").textContent });
+    click(keyEl(5)); await sleep(150); // 2/10 에서 오답(5)
+    log("s7_wrong", { qbox: q("#qBox").textContent, label2: q("#qLabel").textContent, cls: q("#qBox").className });
+    await sleep(800);
+    log("s7_wrongReset", { label2: q("#qLabel").textContent });
+
+    // 6) mix: 자동 넘김 950ms, 재진입 새 덱, 이탈 가드
+    click(q('.tab[data-tab="2"]')); await sleep(420);
+    log("s8_mix1", { prog: q("#progChip").textContent, deckFirst: curNum(), badgeShown: !q("#fiveBadge").hidden, ring: q("#row5Ring").className, guideShown: !q("#guide").hidden });
+    const deck = [curNum()];
+    for (let i = 0; i < 9; i++) { click(nextBtn()); await sleep(100); deck.push(curNum()); }
+    log("s8_deck", { deck: deck.join(","), sortedOk: deck.slice().sort((a, b) => a - b).join(",") === "1,2,3,4,5,6,7,8,9,10" });
+    click(nextBtn()); await sleep(450);
+    log("s8_celebMix", modalInfo("celeb"));
+    click(q("#celebCloseBtn")); await sleep(200);
+    click(q('.tab[data-tab="1"]')); await sleep(300);
+    log("s8_afterDoneNoModal", { tab: activeTab(), modal: leaveOpen() });
+    click(q('.tab[data-tab="2"]')); await sleep(380);
+    log("s8_reenter", { prog: q("#progChip").textContent });
+    click(q('.tab[data-tab="1"]')); await sleep(300);
+    log("s8_freshDirect", { tab: activeTab(), modal: leaveOpen() });
+    click(q('.tab[data-tab="2"]')); await sleep(380);
+    const cn = curNum(); click(keyEl(cn === 1 ? 10 : 1)); await sleep(250);
+    click(q('.tab[data-tab="1"]')); await sleep(300);
+    log("s8_guard", { modal: leaveOpen(), info: modalInfo("leave") });
+    click(q("#leaveConfirmStayBtn")); await sleep(200);
+    log("s8_stay", { modal: leaveOpen(), tab: activeTab() });
+    click(q('.tab[data-tab="1"]')); await sleep(250);
+    click(q("#leaveConfirmQuitBtn")); await sleep(300);
+    log("s8_quit", { modal: leaveOpen(), tab: activeTab() });
+
+    out.errs = errs;
+    out.DONE = true;
+    window.__QA = out;
+    outEl.textContent = JSON.stringify(out, null, 1);
+    return;
+  }
+
+  // ================= matrix =================
+  const VIEWS = [[375, 812], [768, 1024], [1024, 768], [1024, 640]];
+  const out = { rows: [], errs: [] };
+  for (const [vw, vh] of VIEWS) {
+    const rec = { view: vw + "x" + vh, m: {}, st: {} };
+    try {
+      await loadApp(vw, vh);
+      rec.font = win.getComputedStyle(q(".title")).fontFamily.split(",")[0];
+      rec.fontLoaded = d.fonts.check("700 16px Pretendard");
+      rec.st.init = { label: curNum(), prog: q("#progChip").textContent, next: nextBtn().textContent, keys: qa(".key[data-n]").map((k) => k.textContent).join(","), hasZero: qa(".key").some((k) => k.textContent.trim() === "0") };
+      rec.m.init = measure("init");
+
+      for (let n = 1; n <= 3; n++) { click(keyEl(n)); await sleep(1140); }
+      rec.m.seq4 = measure("seq4");
+
+      click(keyEl(4)); await sleep(1140);
+      rec.st.seq5 = seq5State();
+      rec.m.seq5 = measure("seq5");
+
+      click(keyEl(5)); await sleep(240);
+      rec.st.seq5ans = seq5State();
+      rec.m.seq5ans = measure("seq5ans");
+
+      await sleep(2050);
+      rec.st.seq6 = { label: curNum(), prog: q("#progChip").textContent, ring: q("#row5Ring").className, badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, guide: q("#guide").textContent, guideShown: !q("#guide").hidden, gridFive: q("#tfGrid").classList.contains("five") };
+      rec.m.seq6 = measure("seq6");
+
+      click(nextBtn()); await sleep(130); click(nextBtn()); await sleep(250);
+      rec.st.seq8 = { label: curNum(), ring: q("#row5Ring").className, guide: q("#guide").textContent, prog: q("#progChip").textContent };
+      rec.m.seq8 = measure("seq8");
+
+      click(nextBtn()); await sleep(120); click(nextBtn()); await sleep(250);
+      rec.st.seq10 = { label: curNum(), prog: q("#progChip").textContent, next: nextBtn().textContent };
+      rec.m.seq10 = measure("seq10");
+
+      click(nextBtn()); await sleep(520);
+      rec.st.celebSeq = modalInfo("celeb");
+      rec.m.celebSeq = measure("celebSeq");
+      click(q("#celebCloseBtn")); await sleep(220);
+
+      click(q('.tab[data-tab="2"]')); await sleep(420);
+      rec.st.mix1 = { tab: activeTab(), label: curNum(), prog: q("#progChip").textContent, ring: q("#row5Ring").className, badgeShown: !q("#fiveBadge").hidden, guideShown: !q("#guide").hidden, next: nextBtn().textContent };
+      rec.m.mix1 = measure("mix1");
+
+      const deck = [curNum()];
+      for (let i = 0; i < 9; i++) { click(nextBtn()); await sleep(110); deck.push(curNum()); }
+      rec.st.deck = deck.join(",");
+      rec.st.deckOk = deck.slice().sort((a, b) => a - b).join(",") === "1,2,3,4,5,6,7,8,9,10";
+      rec.m.mix10 = measure("mix10");
+
+      click(nextBtn()); await sleep(520);
+      rec.st.celebMix = modalInfo("celeb");
+      rec.m.celebMix = measure("celebMix");
+      click(q("#celebCloseBtn")); await sleep(200);
+
+      click(q('.tab[data-tab="1"]')); await sleep(280);
+      rec.st.afterDoneNoModal = !leaveOpen() && activeTab() === "1";
+
+      click(q('.tab[data-tab="2"]')); await sleep(400);
+      rec.st.reenter = { prog: q("#progChip").textContent, first: curNum() };
+      click(q('.tab[data-tab="1"]')); await sleep(280);
+      rec.st.freshDirect = !leaveOpen() && activeTab() === "1";
+
+      click(q('.tab[data-tab="2"]')); await sleep(400);
+      const cn = curNum(); click(keyEl(cn === 1 ? 10 : 1)); await sleep(280);
+      click(q('.tab[data-tab="1"]')); await sleep(300);
+      rec.st.leaveModal = modalInfo("leave");
+      rec.m.leaveModal = measure("leaveModal");
+      click(q("#leaveConfirmStayBtn")); await sleep(200);
+      click(q('.tab[data-tab="1"]')); await sleep(250);
+      click(q("#leaveConfirmQuitBtn")); await sleep(280);
+      rec.st.quit = { modal: leaveOpen(), tab: activeTab() };
+
+      click(q('.tab[data-tab="2"]')); await sleep(380);
+      const cn2 = curNum(); click(keyEl(cn2 === 1 ? 10 : 1)); await sleep(280);
+      const beforePath = f.contentWindow.location.pathname;
+      click(q(".portal-back-btn")); await sleep(300);
+      rec.st.portalGuard = { modal: leaveOpen(), stillApp: f.contentWindow.location.pathname === beforePath };
+      click(q("#leaveConfirmStayBtn")); await sleep(200);
+      click(q(".portal-back-btn")); await sleep(250);
+      click(q("#leaveConfirmQuitBtn")); await sleep(1500);
+      try { rec.st.portalQuitPath = f.contentWindow.location.pathname; } catch (e) { rec.st.portalQuitPath = "ERR:" + e; }
+    } catch (e) {
+      rec.error = String((e && e.stack) || e);
+    }
+    out.rows.push(rec);
+  }
+  out.errs = errs;
+  out.DONE = true;
+  window.__QA = out;
+  outEl.textContent = JSON.stringify(out, null, 1);
+})();
+</script>
+</body>
+</html>

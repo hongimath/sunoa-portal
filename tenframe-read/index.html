@@ -665,7 +665,7 @@
   var seqN = 1;
   var seqLock = false;       // 정답 판정·자동 넘김 대기
   var seqRoundDone = false;  // 1~10 한 바퀴 완료
-  var seqTimer = 0, seqLabelTimer = 0;
+  var seqTimer = 0, seqLabelTimer = 0, fiveChimeTimer = 0;
   // 2. 섞어서 읽기
   var mixDeck = [], mixIdx = 0, mixLock = false, mixDone = false, mixAnswered = false;
   var mixTimer = 0, mixLabelTimer = 0;
@@ -724,39 +724,32 @@
 
   function renderSeq(n, opts) {
     opts = opts || {};
-    var five = n === 5, gt5 = n > 5;
+    var gt5 = n > 5;
     if (opts.fresh) {
       cells.forEach(function (c) { c.classList.remove("on", "wave"); });
       void tfGrid.offsetWidth;
     }
-    if (n < 5) cells.forEach(function (c) { c.classList.remove("wave"); });
+    cells.forEach(function (c) { c.classList.remove("wave"); });
     cells.forEach(function (c, i) {
       var on = i < n;
-      if (!on) c.classList.remove("wave");
       c.classList.toggle("on", on);
       if (on) c.style.setProperty("--i", String(i));
     });
     tfShell.setAttribute("aria-label", "텐프레임 " + n);
 
-    /* 첫 줄 5 묶음 테두리: 5 = 진한 골드 + 파도, 6~10 = 은은한 골드 유지 */
-    row5Ring.classList.toggle("show", n >= 5);
-    row5Ring.classList.toggle("strong", five);
+    /* 5는 아이가 5를 눌러 맞힌 순간에만 축하 연출! 미응답 5/10([ ? ])에서는 아무것도 미리 보여 주지 않는다(스포일러 금지).
+       6~10만 첫 줄 5 묶음 테두리를 은은한 골드로 계속 유지. */
+    row5Ring.classList.toggle("show", gt5);
+    row5Ring.classList.remove("strong");
     row5Ring.classList.toggle("soft", gt5);
-    tfGrid.classList.toggle("five", five);
-    tfShell.classList.toggle("five-glow", five);
+    tfGrid.classList.remove("five");
+    tfShell.classList.remove("five-glow");
 
-    setBadge(five);
-    if (five) {
-      setGuide("▲ 첫 줄이 가득 차서 5예요! 이제 아래 줄(5보다 큰 수)로 내려가요");
-    } else if (gt5) {
+    setBadge(false);
+    if (gt5) {
       setGuide("▲ 첫 줄 5개는 그대로! 아래 줄(5보다 큰 수)에 하나씩 더 붙어요");
     } else {
       setGuide(null);
-    }
-
-    if (five) {
-      waveTopRow(false);
-      if (opts.chime) play("chime");
     }
 
     resetReadout();
@@ -764,8 +757,19 @@
     updateNextBtn();
   }
 
+  /* 5를 눌러 맞힌 순간에만: 진한 골드 테두리 + 배지 + 안내 + 왼쪽→오른쪽 파도 */
+  function showFiveCelebrate() {
+    row5Ring.classList.remove("soft");
+    row5Ring.classList.add("show", "strong");
+    tfGrid.classList.add("five");
+    tfShell.classList.add("five-glow");
+    setBadge(true);
+    setGuide("▲ 첫 줄이 가득 차서 5예요! 이제 아래 줄(5보다 큰 수)로 내려가요");
+    waveTopRow(true);
+  }
+
   function seqGo(n, opts) {
-    clearTimeout(seqTimer); clearTimeout(seqLabelTimer);
+    clearTimeout(seqTimer); clearTimeout(seqLabelTimer); clearTimeout(fiveChimeTimer);
     seqN = n; seqLock = false;
     renderSeq(n, opts || {});
   }
@@ -809,8 +813,11 @@
         qBox.classList.add("five");
         readSide.classList.add("five");
         qLabel.textContent = "한 줄 가득!";
-        waveTopRow(true);
-        setTimeout(function () { if (curTab === 1 && seqN === 5) play("chime"); }, 430);
+        showFiveCelebrate();
+        clearTimeout(fiveChimeTimer);
+        fiveChimeTimer = setTimeout(function () {
+          if (curTab === 1 && seqN === 5 && seqLock) play("chime");
+        }, 350);
       } else {
         qBox.classList.add("ok");
         qLabel.textContent = "딩동댕!";
@@ -820,9 +827,8 @@
       seqTimer = setTimeout(function () {
         if (curTab !== 1) return;
         if (isLast) { seqFinish(); return; }
-        var nn = seqN + 1;
-        seqGo(nn, { chime: nn === 5 });
-      }, seqN === 5 ? 1250 : (isLast ? 1000 : 1050));
+        seqGo(seqN + 1, {});
+      }, seqN === 5 ? 2100 : (isLast ? 1000 : 1050));
     } else {
       play("wrong");
       qBox.classList.remove("wrong"); void qBox.offsetWidth; qBox.classList.add("wrong");
@@ -834,12 +840,19 @@
   }
 
   function seqNext() {
-    if (seqLock) return;
+    if (seqLock) {
+      /* 자동 넘김 대기 중에도 다음 ▶을 누르면 즉시 넘어간다 */
+      clearTimeout(seqTimer); clearTimeout(fiveChimeTimer);
+      seqLock = false;
+      if (seqN === 10) { seqFinish(); return; }
+      play("tap");
+      seqGo(seqN + 1, {});
+      return;
+    }
     play("tap");
     if (seqRoundDone) { seqRoundDone = false; seqGo(1, { fresh: true }); return; }
     if (seqN === 10) { seqFinish(); return; }
-    var nn = seqN + 1;
-    seqGo(nn, { chime: nn === 5 });
+    seqGo(seqN + 1, {});
   }
 
   /* ================= 2. 섞어서 읽기 ================= */
@@ -941,7 +954,7 @@
 
   function applyTab(step) {
     if (step === curTab) return;
-    clearTimeout(seqTimer); clearTimeout(seqLabelTimer); clearTimeout(mixTimer); clearTimeout(mixLabelTimer);
+    clearTimeout(seqTimer); clearTimeout(seqLabelTimer); clearTimeout(fiveChimeTimer); clearTimeout(mixTimer); clearTimeout(mixLabelTimer);
     mixLock = false;
     // 1번 탭에서 정답 직후 자동 넘김 대기 중이었다면, 탭을 나가는 순간 다음 수로 마무리
     if (curTab === 1 && seqLock) {
