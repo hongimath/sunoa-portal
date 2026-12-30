@@ -2102,6 +2102,7 @@
     s += '<g class="ch-rabbit" id="chRabbit" style="transform:translate(' + round1(rabX) + 'px,' + round1(rabY) + 'px)"><g class="ch-rab-hop" id="chRabbitHop"><g transform="translate(' + R + ',0) scale(' + (-R / 64).toFixed(4) + ',' + (R / 64).toFixed(4) + ')">' + CH_RAB_INNER + '</g></g></g>';
     chRabSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
     chRabSvg.innerHTML = s;
+    chRabSvg.hidden = false;
     for (var j = 1; j <= q.b; j++) {
       (function (kk) {
         later(function () {
