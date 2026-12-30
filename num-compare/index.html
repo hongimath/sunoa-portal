@@ -350,31 +350,51 @@
 
   /* ===== 탭3: 뺄셈식 만들기 ===== */
   .t3-panel { width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; }
-  .t3-top {
+  .t3-card {
     width: 100%; background: #EAF4FF; border: 2.5px solid #9CC8F2; border-radius: 22px;
-    padding: 12px 14px; display: flex; justify-content: center; align-items: center; gap: 16px;
+    padding: 12px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
     flex-shrink: 0; min-width: 0;
   }
-  .t3-top.shake { animation: shakeX 0.4s ease; }
-  .pick-card {
-    width: var(--pick); height: var(--pick); border-radius: 22px;
-    background: #FFFFFF; border: 3px solid #7FB0E8; color: #1F4E79;
-    font-family: inherit; font-size: calc(var(--pick) * 0.52); font-weight: 800; line-height: 1;
-    cursor: pointer; touch-action: manipulation;
-    display: inline-flex; align-items: center; justify-content: center; padding: 0;
-    box-shadow: 0 4px 0 #BBD6F2; flex-shrink: 0;
-    transition: transform 0.07s ease, box-shadow 0.07s ease, opacity 0.15s ease, background 0.15s ease;
+  .t3-card.shake { animation: shakeX 0.4s ease; }
+  .t3-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .t3-card .num-card { border-color: #7FB0E8; background: #FFFFFF; color: #1F4E79; }
+  .t3-rel {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 1.25em;
+    font-size: calc(var(--ncard) * 0.62); font-weight: 800; color: #E03444; line-height: 1;
+    transition: opacity 0.15s ease;
   }
-  .pick-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #BBD6F2; }
-  .pick-card.used { opacity: 0.32; box-shadow: none; border-style: dashed; cursor: default; background: #F2F8FF; transform: none; }
-  .pick-card.shake { animation: shakeX 0.4s ease; }
-  .t3-eqwrap {
-    width: 100%; background: #FCF8F1; border: 2px solid #E9DFCC; border-radius: 20px;
-    padding: 10px 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; min-width: 0;
+  .t3-rel.off { opacity: 0; visibility: hidden; }
+  .t3-diffrow { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .t3-diffrow.wrong { animation: shakeX 0.4s ease; }
+  .t3-difflabel { font-size: 14px; font-weight: 800; color: #234A6E; white-space: nowrap; }
+  .t3-card .hint-pill { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
+  .t3-eqarea {
+    width: 100%; background: #FCF8F1; border: 2px dashed #E0D2B8; border-radius: 20px;
+    padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    flex-shrink: 0; min-width: 0; transition: border-color 0.2s ease, background 0.2s ease;
   }
-  .t3-eq { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .t3-eqarea.done { border-style: solid; border-color: #E9DFCC; }
+  .t3-ph { display: flex; align-items: center; justify-content: center; gap: 8px; opacity: 0.55; }
+  .ph-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--blank-d); height: var(--blank-d); border-radius: 16px;
+    border: 2.5px dashed #C9BBA2; color: #B7A88E;
+    font-size: calc(var(--blank-d) * 0.5); font-weight: 800; line-height: 1;
+  }
+  .ph-op { font-size: var(--big-fs); font-weight: 800; color: #C9BBA2; line-height: 1; }
+  .t3-eq { display: flex; align-items: center; justify-content: center; gap: var(--eq-gap); }
   .t3-eq.wrong { animation: shakeX 0.4s ease; }
-  .t3-eqwrap .eq-op { color: #6B5D4C; }
+  .t3-eq .eq-big { color: #3A2A1E; }
+  .t3-eq .eq-op { color: #6B5D4C; }
+  .t3-eq.show > * { animation: eqPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .t3-eq.show > :nth-child(1) { animation-delay: 0.02s; }
+  .t3-eq.show > :nth-child(2) { animation-delay: 0.07s; }
+  .t3-eq.show > :nth-child(3) { animation-delay: 0.12s; }
+  .t3-eq.show > :nth-child(4) { animation-delay: 0.17s; }
+  .t3-eq.show > :nth-child(5) { animation-delay: 0.22s; }
+  @keyframes eqPop { 0% { opacity: 0; transform: translateY(10px) scale(0.7); } 100% { opacity: 1; transform: none; } }
+  .t3-msg { font-size: var(--hint-fs); font-weight: 800; color: #1F6FA8; text-align: center; line-height: 1.25; }
+  .t3-msg.ok { color: #1F7A5A; }
 
   /* ===== 탭4: 9 이하의 뺄셈 ===== */
   .ch-panel {
@@ -525,8 +545,12 @@
     .t2-nl { max-width: 270px; }
     .t2-nl-msg { font-size: 12px; }
     .t2-difflabel { font-size: 13px; }
-    .t3-top { padding-top: 10px; padding-bottom: 10px; }
-    .t3-eqwrap { padding-top: 8px; padding-bottom: 8px; }
+    .t3-card { padding: 8px 12px 8px; gap: 5px; }
+    .t3-card .num-card { width: 66px; height: 66px; font-size: 37px; border-radius: 16px; }
+    .t3-card .eq-blank, .t3-eqarea .eq-blank { width: 52px; height: 52px; font-size: 28px; border-radius: 14px; }
+    .t3-eqarea { padding: 6px 10px; }
+    .ph-slot { width: 52px; height: 52px; font-size: 27px; border-radius: 14px; }
+    .t3-card .hint-pill { min-height: 30px; padding: 5px 12px; }
     .ch-panel { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
   }
 
@@ -561,8 +585,9 @@
     .t2-panel { padding: 12px 10px 10px; border-radius: 18px; }
     .t2-nl { max-width: 300px; }
     .t2-difflabel { font-size: 13px; }
-    .t3-top { padding: 10px 10px; border-radius: 18px; gap: 12px; }
-    .t3-eqwrap { padding: 8px 8px; border-radius: 16px; }
+    .t3-card { padding: 10px 10px 8px; border-radius: 18px; gap: 6px; }
+    .t3-eqarea { padding: 8px 8px; border-radius: 16px; }
+    .t3-difflabel { font-size: 13px; }
     .ch-panel { padding: 10px 10px 8px; gap: 6px; border-radius: 18px; }
     .hint-pill { font-size: 11.5px; padding: 5px 12px; }
     .hint-pill.big { font-size: 14px; padding: 9px 18px; min-height: 44px; margin-top: 3px; }
@@ -685,18 +710,34 @@
     <!-- ===== 탭3: 뺄셈식 만들기 ===== -->
     <section class="board" id="board3" hidden>
       <div class="t3-panel" id="t3Panel">
-        <div class="t3-top" id="t3Top">
-          <button class="pick-card" type="button" id="t3CardA" data-side="a">5</button>
-          <button class="pick-card" type="button" id="t3CardB" data-side="b">8</button>
-        </div>
-        <div class="t3-eqwrap">
-          <div class="t3-eq" id="t3Eq">
-            <span class="eq-blank" id="t3S1">?</span>
-            <span class="eq-op">−</span>
-            <span class="eq-blank" id="t3S2">?</span>
-            <span class="eq-op">=</span>
-            <span class="eq-blank" id="t3S3">?</span>
+        <div class="t3-card" id="t3Card">
+          <div class="t3-top" id="t3Top">
+            <span class="num-card" id="t3A">5</span>
+            <span class="t3-rel off" id="t3Rel" aria-hidden="true">&lt;</span>
+            <span class="num-card" id="t3B">8</span>
           </div>
+          <div class="t3-diffrow" id="t3DiffRow">
+            <span class="t3-difflabel">두 수의 차는</span>
+            <span class="eq-blank active" id="t3DiffBlank">?</span>
+          </div>
+          <button class="hint-pill" id="t3HintBtn" type="button" aria-pressed="false">💡 부등호 힌트</button>
+        </div>
+        <div class="t3-eqarea" id="t3EqArea">
+          <div class="t3-ph" id="t3Ph" aria-hidden="true">
+            <span class="ph-slot">?</span>
+            <span class="ph-op">−</span>
+            <span class="ph-slot">?</span>
+            <span class="ph-op">=</span>
+            <span class="ph-slot">?</span>
+          </div>
+          <div class="t3-eq" id="t3Eq" hidden>
+            <span class="eq-big" id="t3Ea">8</span>
+            <span class="eq-op">−</span>
+            <span class="eq-big" id="t3Eb">5</span>
+            <span class="eq-op">=</span>
+            <span class="eq-blank" id="t3Ec">?</span>
+          </div>
+          <div class="t3-msg" id="t3Msg" hidden></div>
         </div>
       </div>
     </section>
@@ -864,8 +905,9 @@
   var t2Ops = $("#t2Ops"), t2OpBtns = $$("#t2Ops .op-btn"), t2Hint = $("#t2Hint"), t2NlSvg = $("#t2NlSvg"), t2NlMsg = $("#t2NlMsg"), t2HintBtn = $("#t2HintBtn");
 
   // 탭3
-  var t3Top = $("#t3Top"), t3CardA = $("#t3CardA"), t3CardB = $("#t3CardB"), t3Eq = $("#t3Eq");
-  var t3S1 = $("#t3S1"), t3S2 = $("#t3S2"), t3S3 = $("#t3S3");
+  var t3Card = $("#t3Card"), t3A = $("#t3A"), t3B = $("#t3B"), t3Rel = $("#t3Rel");
+  var t3DiffRow = $("#t3DiffRow"), t3DiffBlank = $("#t3DiffBlank"), t3HintBtn = $("#t3HintBtn");
+  var t3EqArea = $("#t3EqArea"), t3Ph = $("#t3Ph"), t3Eq = $("#t3Eq"), t3Ea = $("#t3Ea"), t3Eb = $("#t3Eb"), t3Ec = $("#t3Ec"), t3Msg = $("#t3Msg");
 
   // 탭4
   var chPanel = $("#chPanel"), chEqRow = $("#chEqRow"), chA = $("#chA"), chB = $("#chB"), chBlank = $("#chBlank");
@@ -884,7 +926,7 @@
 
   var t1Deck = [], t1Idx = 0, t1Cur = null, t1Step = 1, t1Lock = false, t1Pairs = [], t1Sel = null, t1Drag = null, t1HoverEl = null;
   var t2Deck = [], t2Idx = 0, t2Cur = null, t2Stage = 1, t2Lock = false, t2HintOn = false, t2HintPick = 0, t2ArchesShown = 0;
-  var t3Deck = [], t3Idx = 0, t3Cur = null, t3Stage = 0, t3Lock = false, t3Picked = [];
+  var t3Deck = [], t3Idx = 0, t3Cur = null, t3Stage = 1, t3Lock = false, t3HintOn = false;
   var chDeck = [], chIdx = 0, chCur = null, chLock = false, chBusy = false, chAnswered = false, chHintOn = false;
 
   var leaveAction = null, celebKind = "t1";
@@ -894,9 +936,8 @@
   var P1c = "두 수의 차는 얼마일까요? 아래 숫자를 눌러 보세요!";
   var P2a = "두 수 중 어느 수가 더 클까요? 알맞은 부등호를 눌러 보세요!";
   var P2b = "두 수의 차를 구해 아래에서 눌러 보세요!";
-  var P3 = "큰 수부터 차례로 톡! 눌러 뺄셈식을 완성해 보세요!";
-  var P3b = "이제 작은 수를 눌러 보세요!";
-  var P3c = "이제 두 수의 차를 숫자로 눌러 보세요!";
+  var P3 = "두 수의 차는 얼마일까요? 아래 숫자를 눌러 보세요!";
+  var P3b = "빈칸에 같은 답을 한 번 더 톡! 눌러 보세요!";
   var P4 = "9 이하의 뺄셈! 빈칸에 알맞은 수를 눌러 보세요!";
 
   /* ================= 타이머 ================= */
@@ -1428,7 +1469,7 @@
 
   /* ================= 탭2: 두 수의 차 =================
      1단계 부등호(< · = · >) 직접 선택 → 2단계 0~9 키패드로 차 구하기
-     💡 이어세기 힌트: 0~9 교과서 수직선 + 1칸씩 뛰는 점프 아치(정답 숫자 없음) */
+     💡 구슬 수직선 힌트: 0~9 구슬 수직선(터치형) + 1칸씩 뛰는 점프 아치(정답 숫자 없음) */
   function t2Start() {
     clearTimers();
     st.done = false;
@@ -1667,7 +1708,9 @@
   }
   function t2Finish() { st.done = true; t2Lock = false; openCeleb("t2"); }
 
-  /* ================= 탭3: 뺄셈식 만들기 ================= */
+  /* ================= 탭3: 뺄셈식 만들기 =================
+     1단계 두 수의 차 구하기 → 정답이면 카드 아래 {big} − {small} = [ ? ] 뺄셈식이 짠! 등장
+     2단계 뺄셈식 빈칸에 같은 답을 한 번 더 톡! → 완성 */
   function t3Start() {
     clearTimers();
     st.done = false;
@@ -1675,88 +1718,96 @@
     t3Idx = 0;
     t3RenderQ();
   }
+  function t3ApplyHint() {
+    if (t3HintOn && t3Cur) {
+      var q = t3Cur;
+      t3Rel.textContent = q.a < q.b ? "<" : (q.a > q.b ? ">" : "=");
+      t3Rel.classList.remove("off");
+      t3Rel.setAttribute("aria-hidden", "false");
+    } else {
+      t3Rel.classList.add("off");
+      t3Rel.setAttribute("aria-hidden", "true");
+    }
+  }
   function t3RenderQ() {
     clearTimers();
     var q = t3Deck[t3Idx]; t3Cur = q;
-    t3Stage = 0; t3Lock = false; t3Picked = [];
-    t3CardA.textContent = String(q.a); t3CardB.textContent = String(q.b);
-    [t3CardA, t3CardB].forEach(function (c) { c.className = "pick-card"; });
-    t3S1.textContent = "?"; t3S1.className = "eq-blank active";
-    t3S2.textContent = "?"; t3S2.className = "eq-blank";
-    t3S3.textContent = "?"; t3S3.className = "eq-blank";
-    t3Eq.classList.remove("wrong"); t3Top.classList.remove("shake");
-    pad.classList.add("locked"); pad.classList.remove("shake");
+    t3Stage = 1; t3Lock = false; t3HintOn = false;
+    t3A.textContent = String(q.a); t3B.textContent = String(q.b);
+    t3ApplyHint();
+    t3HintBtn.classList.remove("on");
+    t3HintBtn.setAttribute("aria-pressed", "false");
+    t3DiffBlank.textContent = "?"; t3DiffBlank.className = "eq-blank active";
+    t3DiffRow.classList.remove("wrong");
+    t3Card.classList.remove("shake");
+    t3Ph.hidden = false;
+    t3Eq.hidden = true; t3Eq.className = "t3-eq"; t3Eq.classList.remove("wrong");
+    t3Ea.textContent = ""; t3Eb.textContent = ""; t3Ec.textContent = "?"; t3Ec.className = "eq-blank";
+    t3Msg.hidden = true; t3Msg.textContent = ""; t3Msg.className = "t3-msg";
+    t3EqArea.classList.remove("done");
+    pad.classList.remove("locked"); pad.classList.remove("shake");
     setPrompt(P3, false);
     progChip.textContent = "만들기 " + (t3Idx + 1) + " / 10";
   }
-  function t3CardTap(side) {
+  t3HintBtn.addEventListener("click", function () {
     if (st.tab !== 3 || st.mode !== "t3" || t3Lock || st.done) return;
-    if (t3Stage >= 2) return;
-    var q = t3Cur;
-    var card = side === "a" ? t3CardA : t3CardB;
-    var val = side === "a" ? q.a : q.b;
-    var big = Math.max(q.a, q.b), small = Math.min(q.a, q.b);
-    if (t3Stage === 0) {
-      if (val !== big) {
-        play("wrong");
-        restartClass(card, "shake", 430);
-        setPrompt("큰 수를 먼저 눌러 보세요!", false);
-        later(function () {
-          if (st.tab === 3 && st.mode === "t3" && t3Stage === 0 && !t3Lock && !st.done) setPrompt(P3, false);
-        }, 1100);
-        return;
-      }
-      t3Picked.push(side);
-      card.classList.add("used");
-      t3S1.textContent = String(val); t3S1.className = "eq-blank filled";
-      t3S2.className = "eq-blank active";
-      t3Stage = 1;
-      play("tap");
-      setPrompt(P3b, false);
-    } else {
-      if (t3Picked.indexOf(side) >= 0) {
-        play("wrong");
-        restartClass(card, "shake", 430);
-        setPrompt("다른 카드를 눌러 주세요!", false);
-        later(function () {
-          if (st.tab === 3 && st.mode === "t3" && t3Stage === 1 && !t3Lock && !st.done) setPrompt(P3b, false);
-        }, 1000);
-        return;
-      }
-      if (val !== small) return;
-      t3Picked.push(side);
-      card.classList.add("used");
-      t3S2.textContent = String(val); t3S2.className = "eq-blank filled";
-      t3S3.className = "eq-blank active";
-      t3Stage = 2;
-      play("tap");
-      pad.classList.remove("locked");
-      setPrompt(P3c, false);
-    }
-  }
-  t3CardA.addEventListener("click", function () { t3CardTap("a"); });
-  t3CardB.addEventListener("click", function () { t3CardTap("b"); });
-
+    t3HintOn = !t3HintOn;
+    t3ApplyHint();
+    t3HintBtn.classList.toggle("on", t3HintOn);
+    t3HintBtn.setAttribute("aria-pressed", t3HintOn ? "true" : "false");
+    play("tap");
+  });
   function t3Answer(n) {
     if (st.tab !== 3 || st.mode !== "t3" || st.done) return;
-    if (t3Stage < 2) {
-      if (t3Lock) return;
-      play("wrong");
-      pad.classList.remove("shake"); void pad.offsetWidth; pad.classList.add("shake");
-      setPrompt(t3Stage === 0 ? "먼저 큰 수 카드를 눌러 보세요!" : "먼저 작은 수 카드를 눌러 보세요!", false);
-      later(function () {
-        pad.classList.remove("shake");
-        if (st.tab === 3 && st.mode === "t3" && !st.done) setPrompt(t3Stage === 0 ? P3 : P3b, false);
-      }, 1000);
-      return;
-    }
     if (t3Lock) return;
     var q = t3Cur, big = Math.max(q.a, q.b), small = Math.min(q.a, q.b), diff = big - small;
+    if (t3Stage === 1) {
+      if (n === diff) {
+        t3Stage = 2;
+        t3Lock = true;
+        play("ding");
+        t3DiffBlank.textContent = String(n);
+        t3DiffBlank.className = "eq-blank filled";
+        flashKey(n, "ok-flash", 420);
+        t3Ea.textContent = String(big); t3Eb.textContent = String(small);
+        t3Ec.textContent = "?"; t3Ec.className = "eq-blank";
+        t3Ph.hidden = true;
+        t3Eq.hidden = false;
+        t3Eq.className = "t3-eq";
+        void t3Eq.offsetWidth;
+        t3Eq.className = "t3-eq show";
+        t3Msg.hidden = false;
+        t3Msg.textContent = "이제 같은 답을 뺄셈식에도 넣어 보세요!";
+        t3Msg.className = "t3-msg";
+        t3EqArea.classList.add("done");
+        setPrompt("딩동댕! 뺄셈식에 같은 답을 한 번 더 넣어 보세요!", true);
+        later(function () {
+          if (st.tab !== 3 || st.mode !== "t3" || t3Cur !== q || t3Stage !== 2) return;
+          t3Lock = false;
+          t3Ec.className = "eq-blank active";
+        }, 650);
+      } else {
+        play("wrong"); flashKey(n, "wrong-flash", 360);
+        t3DiffRow.classList.remove("wrong"); void t3DiffRow.offsetWidth; t3DiffRow.classList.add("wrong");
+        t3Card.classList.remove("shake"); void t3Card.offsetWidth; t3Card.classList.add("shake");
+        setPrompt("다시 한 번! 두 수의 차를 다시 구해 보세요!", false);
+        later(function () {
+          if (st.tab === 3 && st.mode === "t3" && t3Stage === 1 && !t3Lock && !st.done) {
+            t3DiffRow.classList.remove("wrong"); t3Card.classList.remove("shake");
+            setPrompt(P3, false);
+          }
+        }, 900);
+      }
+      return;
+    }
+    /* 2단계: 뺄셈식 빈칸에 같은 답 넣기 */
     if (n === diff) {
       t3Lock = true;
       addStar(); play("ding");
-      t3S3.textContent = String(n); t3S3.className = "eq-blank filled";
+      t3Ec.textContent = String(n); t3Ec.className = "eq-blank filled";
       flashKey(n, "ok-flash", 420);
+      t3Msg.textContent = "두 수의 차와 뺄셈의 답이 똑같아요!";
+      t3Msg.className = "t3-msg ok";
       setPrompt("딩동댕! " + big + " − " + small + " = " + diff, true);
       var isLast = t3Idx === 9;
       if (isLast) st.done = true;
@@ -1764,15 +1815,15 @@
         if (st.tab !== 3 || st.mode !== "t3") return;
         if (isLast) { t3Finish(); return; }
         t3Idx += 1; t3RenderQ();
-      }, 1500);
+      }, 1800);
     } else {
       play("wrong"); flashKey(n, "wrong-flash", 360);
       t3Eq.classList.remove("wrong"); void t3Eq.offsetWidth; t3Eq.classList.add("wrong");
-      setPrompt("다시 한 번! 두 수의 차를 다시 계산해 보세요!", false);
+      setPrompt("다시 한 번! 뺄셈식에 같은 답을 넣어 보세요!", false);
       later(function () {
-        if (st.tab === 3 && st.mode === "t3" && !t3Lock && !st.done) {
+        if (st.tab === 3 && st.mode === "t3" && t3Stage === 2 && !t3Lock && !st.done) {
           t3Eq.classList.remove("wrong");
-          setPrompt(P3c, false);
+          setPrompt(P3b, false);
         }
       }, 900);
     }
@@ -1980,7 +2031,7 @@
   var CELEBS = {
     t1: { ribbon: "🎉 1:1 대응 비교 10 / 10 완성!", title: "수의 비교 달인!", sub: "1:1로 짝지어 비교하고<br>두 수의 차까지 모두 맞혔어요!", main: "다시 하기", alt: "2번 탭으로" },
     t2: { ribbon: "🎉 두 수의 차 10 / 10 완성!", title: "두 수의 차 달인!", sub: "두 수의 차를<br>10문제 모두 맞혔어요!", main: "다시 하기", alt: "3번 탭으로" },
-    t3: { ribbon: "🎉 뺄셈식 만들기 10 / 10 완성!", title: "뺄셈식 달인!", sub: "큰 수 − 작은 수 = 차<br>뺄셈식을 모두 완성했어요!", main: "다시 하기", alt: "4번 탭으로" },
+    t3: { ribbon: "🎉 뺄셈식 만들기 10 / 10 완성!", title: "뺄셈식 달인!", sub: "두 수의 차를 구하고<br>뺄셈식을 모두 완성했어요!", main: "다시 하기", alt: "4번 탭으로" },
     practice: { ribbon: "🎉 9 이하의 뺄셈 10 / 10 완성!", title: "뺄셈 달인!", sub: "9 이하의 뺄셈을<br>10문제 모두 맞혔어요!", main: "다시 하기", alt: "1번 탭으로" },
     challenge: { ribbon: "🏆 도전! 10문제 완성!", title: "뺄셈 달인!", sub: "도전! 10문제를<br>모두 맞혔어요!", main: "다시 도전!", alt: "1번 탭으로" }
   };
