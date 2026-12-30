@@ -169,6 +169,7 @@ window.QA = (function () {
     const dishes = qa(".t2-bdish").map((c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, l: r.left, rr: r.right, t: r.top, b: r.bottom }; });
     const nums = qa(".t2-bnum").map((t) => { const r = t.getBoundingClientRect(); return { l: r.left, rr: r.right }; });
     const hits = qa(".t2-bhit").map((r) => r.getBoundingClientRect());
+    if (!dishes.length) return { n: 0 };
     let minGap = 1e9;
     for (let i = 1; i < dishes.length; i++) { const g = (dishes[i].x - dishes[i - 1].x) - (dishes[i].r + dishes[i - 1].r); if (g < minGap) minGap = g; }
     let numOverflow = 0;
@@ -721,6 +722,26 @@ window.QA = (function () {
     return out;
   }
 
+  async function diagHint2(vw, vh) {
+    await loadApp(vw, vh);
+    const seen = [];
+    win.addEventListener("error", (e) => seen.push(e.message + " @" + e.lineno + ":" + e.colno + " " + (e.error && e.error.stack ? String(e.error.stack).split("\n").slice(0,3).join(" | ") : "")));
+    click(tabBtn(2)); await sleep(150);
+    const p = t2AB();
+    click(opBtn("#t2Ops", p.a < p.b ? "<" : (p.a > p.b ? ">" : "="))); await sleep(1050);
+    click(q("#t2HintBtn")); await sleep(300);
+    return { a: p.a, b: p.b, seen, errs: errs.slice(), html: q("#t2NlSvg").innerHTML.length, beads: qa(".t2-bdish").length, hidden: q("#t2Hint").hidden, btnCls: q("#t2HintBtn").className, msg: txt("#t2NlMsg"), hintW: q("#t2Hint").clientWidth };
+  }
+  async function diagHint4(vw, vh) {
+    await loadApp(vw, vh);
+    const seen = [];
+    win.addEventListener("error", (e) => seen.push(e.message + " @" + e.lineno + ":" + e.colno + " " + (e.error && e.error.stack ? String(e.error.stack).split("\n").slice(0,3).join(" | ") : "")));
+    click(tabBtn(4)); await sleep(150);
+    const p = chAB();
+    click(q("#chHintBtn")); await sleep(400);
+    return { a: p.a, b: p.b, seen, errs: errs.slice(), hintHidden: q("#chHint").hidden, msg: txt("#chHintMsg"), rabHidden: q("#chRabSvg").hidden, rabHtml: q("#chRabSvg").innerHTML.length, cols: qa(".sh-col").length };
+  }
+
   /* ================= 스크린샷 상태 세팅 ================= */
   async function shotTab1(vw, vh, stage) {
     await loadApp(vw, vh);
@@ -790,7 +811,7 @@ window.QA = (function () {
     return { a: p.a, b: p.b, msg: txt("#chHintMsg"), cols: qa(".sh-col").length, links: qa(".sh-link").length };
   }
 
-  return { loadApp, measure, layoutVP, runT1Sets, runT2Sets, runT3Sets, runT4Sets, runLeaveTests, checkArrows, shotTab1, shotTab2, shotTab3, shotTab4, shotTab4Stars, modalInfo, beadGeom, rabInfo, Rsel };
+  return { loadApp, measure, layoutVP, runT1Sets, runT2Sets, runT3Sets, runT4Sets, runLeaveTests, checkArrows, shotTab1, shotTab2, shotTab3, shotTab4, shotTab4Stars, modalInfo, beadGeom, rabInfo, Rsel, diagHint2, diagHint4 };
 })();
 </script>
 </body>
