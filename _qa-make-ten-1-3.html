@@ -18,6 +18,7 @@
   const mode = P.get("mode") || "matrix";
   const f = document.getElementById("f");
   const outEl = document.getElementById("qa-out");
+  window.addEventListener("unhandledrejection", (e) => { outEl.textContent = "ERR " + (e.reason && e.reason.stack || e.reason); document.title = "ERROR"; });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let d, win, errs = [];
 
@@ -336,16 +337,16 @@
     for (let i = 1; i <= 3; i++) { click(keyEl(i)); await sleep(1120); }
     oscLog = [];
     click(keyEl(4)); await sleep(1120);
-    log("t1_fiveUnanswered", { prog: txt("#progChip"), badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, prompt: txt("#prompt"), guideShown: !q("#guide").hidden, ring: cls("#row5Ring"), ringOp: win.getComputedStyle(q("#row5Ring")).opacity, wave: qa(".tf-cell.wave").length, gridFive: q("#tfGrid").classList.contains("five"), qbox: txt("#qBox"), oscAfterAppear: oscLog.slice() });
+    log("t1_fiveUnanswered", { prog: txt("#progChip"), badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, prompt: txt("#prompt"), guideShown: !q("#readGuide").hidden, ring: cls("#row5Ring"), ringOp: win.getComputedStyle(q("#row5Ring")).opacity, wave: qa(".tf-cell.wave").length, gridFive: q("#tfGrid").classList.contains("five"), qbox: txt("#qBox"), oscAfterAppear: oscLog.slice() });
     oscLog = [];
     click(keyEl(5)); await sleep(120);
-    log("t1_fiveAns_120", { qbox: txt("#qBox"), qboxCls: cls("#qBox"), label: txt("#qLabel"), badgeShown: !q("#fiveBadge").hidden, badgeText: txt("#fiveBadge"), guide: txt("#guide"), ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, gridFive: q("#tfGrid").classList.contains("five"), star: txt("#starChip"), osc: oscLog.slice() });
+    log("t1_fiveAns_120", { qbox: txt("#qBox"), qboxCls: cls("#qBox"), label: txt("#qLabel"), badgeShown: !q("#fiveBadge").hidden, badgeText: txt("#fiveBadge"), guide: txt("#readGuide"), ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, gridFive: q("#tfGrid").classList.contains("five"), star: txt("#starChip"), osc: oscLog.slice() });
     await sleep(300);
     log("t1_fiveAns_420osc", oscLog.slice());
     await sleep(900);
     log("t1_at1320", { prog: txt("#progChip") });
     await sleep(950);
-    log("t1_at2270", { prog: txt("#progChip"), ring: cls("#row5Ring"), badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, guide: txt("#guide"), guideShown: !q("#guide").hidden, gridFive: q("#tfGrid").classList.contains("five") });
+    log("t1_at2270", { prog: txt("#progChip"), ring: cls("#row5Ring"), badgeShown: !q("#fiveBadge").hidden, promptHidden: q("#prompt").hidden, guide: txt("#readGuide"), guideShown: !q("#readGuide").hidden, gridFive: q("#tfGrid").classList.contains("five") });
 
     // ---- 탭2 부족한 수 ----
     await loadApp(1024, 640); hookAudio();
@@ -585,10 +586,10 @@
     M("t1_seq1");
     for (let i = 0; i < 4; i++) { click(nextBtn()); await sleep(90); }
     await sleep(150);
-    rec.st.seq5q = { badgeShown: !q("#fiveBadge").hidden, ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, guideShown: !q("#guide").hidden, promptHidden: q("#prompt").hidden };
+    rec.st.seq5q = { badgeShown: !q("#fiveBadge").hidden, ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, guideShown: !q("#readGuide").hidden, promptHidden: q("#prompt").hidden };
     M("t1_seq5q");
     click(keyEl(5)); await sleep(320);
-    rec.st.seq5a = { badgeShown: !q("#fiveBadge").hidden, ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, qbox: txt("#qBox"), guide: txt("#guide") };
+    rec.st.seq5a = { badgeShown: !q("#fiveBadge").hidden, ring: cls("#row5Ring"), wave: qa(".tf-cell.wave").length, qbox: txt("#qBox"), guide: txt("#readGuide") };
     M("t1_seq5a");
     await sleep(1850);
     M("t1_seq6");
