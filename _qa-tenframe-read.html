@@ -58,8 +58,8 @@
         const co = c.createOscillator.bind(c);
         c.createOscillator = function () {
           const o = co();
-          const st = o.start.bind(o);
-          o.start = function (t) { try { oscLog.push(Math.round(o.frequency.value * 100) / 100); } catch (e) {} return st(t); };
+          const fst = o.frequency.setValueAtTime.bind(o.frequency);
+          o.frequency.setValueAtTime = function (v, t) { try { oscLog.push(Math.round(v * 100) / 100); } catch (e) {} return fst(v, t); };
           return o;
         };
         oscLog.push("ctx");
@@ -131,6 +131,20 @@
     };
   }
 
+  if (mode === "audio") {
+    await loadApp(1024, 640);
+    hookAudio();
+    for (let i = 0; i < 4; i++) { click(nextBtn()); await sleep(130); }
+    await sleep(400);
+    const afterAppear = oscLog.slice();
+    oscLog = [];
+    click(keyEl(5)); await sleep(700);
+    const afterAns = oscLog.slice();
+    window.__QA = { mode: "audio", appear: afterAppear, ans: afterAns };
+    document.title = "READY";
+    return;
+  }
+
   if (mode === "shot") {
     const vw = Number(P.get("w") || 1024), vh = Number(P.get("h") || 640);
     const state = P.get("state") || "5";
@@ -145,6 +159,14 @@
       for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
       await sleep(120);
       click(ks(5)); await sleep(260);
+    } else if (state === "5ansview") {
+      for (let i = 0; i < 4; i++) { click(nb()); await sleep(140); }
+      await sleep(200);
+      q("#qBox").textContent = "5";
+      q("#qBox").classList.add("five");
+      q("#qLabel").textContent = "한 줄 가득!";
+      q(".read-side").classList.add("five");
+      ks(5).classList.add("ok-flash");
     } else if (state === "8") {
       for (let i = 0; i < 7; i++) { click(nb()); await sleep(120); }
       await sleep(300);
