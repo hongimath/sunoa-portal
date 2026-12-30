@@ -225,6 +225,8 @@
 
   /* ===== 보드 공통 ===== */
   .board { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--b-gap); min-height: 0; min-width: 0; width: 100%; }
+  /* 탭1: 안내 문구 — 목표 수 카드 — 1·2단계 — 칩 트레이 4단의 세로 간격을 남는 공간만큼 고르게 분배 (기본 gap은 최소 간격으로 유지) */
+  #board1 { justify-content: space-evenly; }
 
   /* ===== 탭1: 십몇 만들기 게임 ===== */
   .goal-card {
