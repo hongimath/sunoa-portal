@@ -380,6 +380,9 @@
       if (state === "bondleft_hint") { click(q("#bondHintBtn")); await sleep(260); }
       else { click(keyEl(10 - readBond().n)); await sleep(320); }
     }
+    /* 자동 넘김 등 남은 타이머 정지(스크린샷 상태 고정) */
+    try { for (let i = 1; i < 60000; i++) win.clearTimeout(i); } catch (e) {}
+    try { win.cancelAnimationFrame && 0; } catch (e) {}
     outEl.textContent = "READY " + state + " " + vw + "x" + vh;
     document.title = "READY";
     return;
