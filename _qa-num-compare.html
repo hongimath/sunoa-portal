@@ -62,6 +62,7 @@ window.QA = (function () {
       hookedWin = win;
     } catch (e) {}
   }
+  function resetStars() { try { localStorage.setItem("sn_nc13_stars", "0"); } catch (e) {} }
   function warp(on) {
     try {
       if (on) {
@@ -607,6 +608,7 @@ window.QA = (function () {
 
   /* ================= 스크린샷 상태 세팅 ================= */
   async function shotTab1(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     for (let t = 0; t < 25; t++) {
       const p = t1AB();
@@ -619,16 +621,18 @@ window.QA = (function () {
     return { a: p.a, b: p.b, diff: Math.abs(p.a - p.b), step2Hidden: q("#t1Step2").hidden, prompt: txt("#prompt"), lines: qa("#t1Lines line").length, leftover: qa(".pitem.leftover").length, pill: txt("#t1LeftPill"), pillHidden: q("#t1LeftPill").hidden };
   }
   async function shotTab1Init(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     const p = t1AB();
     return { a: p.a, b: p.b };
   }
   async function shotTab2Hint(vw, vh, stage) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(2)); await sleep(90);
     for (let t = 0; t < 30; t++) {
       const p = t2AB();
-      if (p.a !== p.b && Math.abs(p.a - p.b) >= 2 && Math.min(p.a, p.b) <= 6 && Math.max(p.a, p.b) >= 4) break;
+      if (p.a !== p.b && Math.abs(p.a - p.b) >= 2 && Math.min(p.a, p.b) >= 2 && Math.min(p.a, p.b) <= 4 && Math.max(p.a, p.b) >= 5 && Math.max(p.a, p.b) <= 8) break;
       click(tabBtn(3)); await sleep(60); click(tabBtn(2)); await sleep(80);
     }
     const p = t2AB(); const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b), diff = big - small;
@@ -642,6 +646,7 @@ window.QA = (function () {
     return { a: p.a, b: p.b, small: small, big: big, diff: diff, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, mids: qa(".t2-bead.mid").length, prompt: txt("#prompt"), sym: txt("#t2Sym") };
   }
   async function shotTab3(vw, vh, stage) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(3)); await sleep(90);
     for (let t = 0; t < 30; t++) {
@@ -656,6 +661,7 @@ window.QA = (function () {
     return { a: p.a, b: p.b, diff: diff, eqText: q("#t3Eq").textContent.replace(/\s+/g, " ").trim(), msg: txt("#t3Msg"), prompt: txt("#prompt") };
   }
   async function shotTab4Hint(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(4)); await sleep(90);
     for (let t = 0; t < 30; t++) {
@@ -668,18 +674,21 @@ window.QA = (function () {
     return { a: p.a, b: p.b, ans: p.a - p.b, cols: qa(".sh-col").length, links: qa(".sh-link").length, prompt: txt("#prompt") };
   }
   async function shotTab4Challenge(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(4)); await sleep(90);
     click(segBtn("challenge")); await sleep(120);
     return { chip: txt("#progChip") };
   }
   async function shotTab3Init(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(3)); await sleep(120);
     const p = t3AB();
     return { a: p.a, b: p.b, prompt: txt("#prompt") };
   }
   async function shotLeave(vw, vh) {
+    resetStars();
     await loadApp(vw, vh);
     click(tabBtn(4)); await sleep(90); click(segBtn("challenge")); await sleep(80);
     click(keyEl(0)); await sleep(80);
