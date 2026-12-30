@@ -1764,7 +1764,8 @@
       '<text x="' + cx + '" y="' + (cy + 1) + '" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="800" fill="' + color + '" font-family="Pretendard, sans-serif">' + txt + '</text>';
   }
 
-  /* 위쪽 수직선(수직선 힌트): 핵심 눈금 3개({a} · 10 골드 · {sum}) + 큰 점프 곡선 2개
+  /* 위쪽 수직선(수직선 힌트): 핵심 눈금 3개({a} · 10 · {sum}) + 큰 점프 곡선 2개(도착점에 화살표 촉)
+     10은 동그라미 배지 없이 다른 눈금과 같은 ┼ 눈금 + 같은 기준선의 아래 숫자(골드브라운 강조).
      정답 숫자는 표시하지 않는다. */
   function renderNl(q) {
     var d1 = 10 - q.a, d2 = q.sum - 10;
@@ -1772,22 +1773,33 @@
     var w1 = Math.min(Math.max(total * d1 / (d1 + d2), 70), total - 70);
     var w2 = total - w1;
     var xa = x0, xb = x0 + w1, xc = x0 + w1 + w2;
-    var yLine = 88;
+    var yLine = 88, yNum = yLine + 29;
     var mA = (xa + xb) / 2, mB = (xb + xc) / 2;
-    var cy = yLine - 68; /* 아크 꼭대기 y ≈ yLine - 34 */
+    var cy = yLine - 68; /* 아크 꼭대기 y ≈ yLine - 36 */
     var ay = yLine - 4;
     var f = function (n) { return Math.round(n * 10) / 10; };
+    function tick(x) {
+      return '<line x1="' + f(x) + '" y1="' + (yLine - 10) + '" x2="' + f(x) + '" y2="' + (yLine + 10) + '" stroke="#8A7663" stroke-width="3.5" stroke-linecap="round"/>';
+    }
+    /* 점프 곡선: 끝(도착 눈금)의 접선 방향으로 화살표 촉(marker-end, orient=auto)이 꽂히게 */
+    function arc(xs, xe, xm, stroke, marker) {
+      var dx = xe - xm, dy = ay - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var tx = xe - (dx / len) * 5, ty = ay - (dy / len) * 5; /* 촉 자리만큼 살짝 당겨 곡선을 끝낸다 */
+      return '<path d="M' + f(xs) + ' ' + ay + ' Q' + f(xm) + ' ' + f(cy) + ' ' + f(tx) + ' ' + f(ty) + '" fill="none" stroke="' + stroke + '" stroke-width="4" stroke-linecap="round" marker-end="url(#' + marker + ')"/>';
+    }
     var svg = "";
+    svg += '<defs>' +
+      '<marker id="nlArrCoral" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#EF7A5C"/></marker>' +
+      '<marker id="nlArrBlue" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#5B7BE0"/></marker>' +
+      '</defs>';
     svg += '<line x1="18" y1="' + yLine + '" x2="378" y2="' + yLine + '" stroke="#8A7663" stroke-width="3" stroke-linecap="round"/>';
     svg += '<path d="M378 ' + (yLine - 7) + ' L390 ' + yLine + ' L378 ' + (yLine + 7) + '" fill="none" stroke="#8A7663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-    svg += '<line x1="' + f(xa) + '" y1="' + (yLine - 10) + '" x2="' + f(xa) + '" y2="' + (yLine + 10) + '" stroke="#8A7663" stroke-width="3.5" stroke-linecap="round"/>';
-    svg += '<line x1="' + f(xc) + '" y1="' + (yLine - 10) + '" x2="' + f(xc) + '" y2="' + (yLine + 10) + '" stroke="#8A7663" stroke-width="3.5" stroke-linecap="round"/>';
-    svg += '<text x="' + f(xa) + '" y="' + (yLine + 29) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.a + '</text>';
-    svg += '<text x="' + f(xc) + '" y="' + (yLine + 29) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.sum + '</text>';
-    svg += '<circle cx="' + f(xb) + '" cy="' + yLine + '" r="16" fill="#FFD644" stroke="#D9A441" stroke-width="2.5"/>';
-    svg += '<text x="' + f(xb) + '" y="' + (yLine + 1) + '" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="#5B3F00" font-family="Pretendard, sans-serif">10</text>';
-    svg += '<path d="M' + f(xa) + ' ' + ay + ' Q' + f(mA) + ' ' + f(cy) + ' ' + f(xb) + ' ' + ay + '" fill="none" stroke="#EF7A5C" stroke-width="4" stroke-linecap="round"/>';
-    svg += '<path d="M' + f(xb) + ' ' + ay + ' Q' + f(mB) + ' ' + f(cy) + ' ' + f(xc) + ' ' + ay + '" fill="none" stroke="#5B7BE0" stroke-width="4" stroke-linecap="round"/>';
+    svg += tick(xa) + tick(xb) + tick(xc);
+    svg += '<text x="' + f(xa) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.a + '</text>';
+    svg += '<text x="' + f(xb) + '" y="' + yNum + '" text-anchor="middle" font-size="24" font-weight="800" fill="#B45309" font-family="Pretendard, sans-serif">10</text>';
+    svg += '<text x="' + f(xc) + '" y="' + yNum + '" text-anchor="middle" font-size="22" font-weight="800" fill="#2C2418" font-family="Pretendard, sans-serif">' + q.sum + '</text>';
+    svg += arc(xa, xb, mA, "#EF7A5C", "nlArrCoral");
+    svg += arc(xb, xc, mB, "#5B7BE0", "nlArrBlue");
     svg += nlBadge(mA, 31, "+" + d1, "#FFF1EC", "#EF7A5C", "#C2452A");
     svg += nlBadge(mB, 31, "+" + d2, "#ECF0FF", "#5B7BE0", "#3A55B8");
     chNlSvg.innerHTML = svg;
