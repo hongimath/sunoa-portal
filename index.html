@@ -228,7 +228,7 @@
     box-shadow: 0 8px 18px rgba(249, 132, 143, 0.22);
     transition: transform 0.14s ease;
   }
-  @media (max-width: 440px) {
+  @media (max-width: 560px) {
     .featured-card {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -787,6 +787,9 @@
     color: #B83A52;
   }
   .story-btn:focus-visible { outline: 3px solid #F9848F; outline-offset: 2px; }
+  @media (max-width: 560px) {
+    .story-btn { padding: 0 10px; }
+  }
   .song-btn.playing {
     background: #FFC506;
     border-color: #E0A800;
