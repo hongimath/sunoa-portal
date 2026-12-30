@@ -297,7 +297,7 @@ window.QA = (function () {
       const a = num("#yRALbl"), b = num("#yLBLbl");
       clickSvg(q("#yLB")); await sleep(320);
       clickSvg(q('[data-ball="' + (a === b ? "ra" : "rb") + '"]')); await sleep(520);
-      click(keyEl(10 - a)); win.setTimeout = function () { return 0; }; await sleep(240);
+      win.setTimeout = function () { return 0; }; click(keyEl(10 - a)); await sleep(240);
     } else if (state === "tab4nl") {
       click(tabBtn(4)); await sleep(420);
       click(q("#chHintBtn")); await sleep(330);
@@ -305,12 +305,12 @@ window.QA = (function () {
       click(tabBtn(4)); await sleep(420);
       click(q("#chHintBtn")); await sleep(330);
       const a4 = num("#chA"), s4 = num("#chSum");
-      click(keyEl(s4 - a4)); win.setTimeout = function () { return 0; }; await sleep(200);
+      win.setTimeout = function () { return 0; }; click(keyEl(s4 - a4)); await sleep(200);
     } else if (state === "tab2ans") {
       click(tabBtn(2)); await sleep(420);
       click(q("#t2HintBtn")); await sleep(300);
       const a2 = num("#t2A");
-      click(keyEl(10 - a2)); win.setTimeout = function () { return 0; }; await sleep(200);
+      win.setTimeout = function () { return 0; }; click(keyEl(10 - a2)); await sleep(200);
     }
     if (zoom) { f.style.transformOrigin = "0 0"; f.style.transform = "scale(" + zoom + ")"; await sleep(250); }
     document.title = "READY";
