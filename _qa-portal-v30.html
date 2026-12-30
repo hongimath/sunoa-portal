@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness portal v30 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const mode = P.get("mode") || "check";
+  const f = document.getElementById("f");
+  const outEl = document.getElementById("qa-out");
+  window.addEventListener("unhandledrejection", (e) => { outEl.textContent = "ERR " + (e.reason && e.reason.stack || e.reason); document.title = "ERROR"; });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d, win, errs = [];
+
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 12000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  async function load(vw, vh, url) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = url;
+    await waitLoad();
+    await sleep(500);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(200);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+  }
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  const txt = (s) => (q(s) || {}).textContent;
+  const click = (el) => { if (!el) throw new Error("click: null"); el.click(); };
+  const broken = () => qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).map((im) => im.getAttribute("src"));
+
+  if (mode === "shot") {
+    const vw = Number(P.get("w") || 375), vh = Number(P.get("h") || 812);
+    const scrollTo = P.get("scroll") || "13";
+    await load(vw, vh, "./?v=qa-" + Date.now());
+    if (scrollTo === "13") {
+      const card = q(".featured-card.butter");
+      if (card) win.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + win.scrollY - 70));
+      await sleep(300);
+    }
+    outEl.textContent = "READY shot";
+    document.title = "READY";
+    return;
+  }
+
+  const out = { views: [] };
+  for (const [vw, vh] of [[375, 812], [1024, 768]]) {
+    await load(vw, vh, "./?v=qa-" + Date.now());
+    const de = d.documentElement;
+    const rec = {
+      view: vw + "x" + vh,
+      overX: Math.max(0, de.scrollWidth - de.clientWidth),
+      metrics: qa(".metric-val").map((m) => m.textContent.trim()),
+      statusPill: txt(".status-pill").trim(),
+      secTitle: txt(".sec-title").trim(),
+      badges: qa(".cover-live-badge").map((b) => b.textContent.trim() + "|" + b.className),
+      covers: qa(".feat-cover-btn img").map((im) => ({
+        src: im.getAttribute("src"), nw: im.naturalWidth, nh: im.naturalHeight,
+        box: Math.round(im.parentElement.getBoundingClientRect().height) + "x" + Math.round(im.parentElement.getBoundingClientRect().width),
+        ratio: Math.round((im.getBoundingClientRect().height / im.getBoundingClientRect().width) * 1000) / 1000
+      })),
+      broken: broken(),
+      pageNum: (d.body.innerText.match(/쪽/g) || []).length,
+      font: win.getComputedStyle(q(".sec-title")).fontFamily.split(",")[0],
+      fontLoaded: d.fonts.check("700 16px Pretendard")
+    };
+    // 1-3 card
+    const card13 = q(".featured-card.butter");
+    rec.card13 = card13 ? {
+      kicker: card13.querySelector(".feat-kicker").textContent.trim(),
+      title: card13.querySelector(".feat-title").textContent.trim(),
+      desc: card13.querySelector(".feat-desc").textContent.trim(),
+      coverSrc: card13.querySelector("img").getAttribute("src"),
+      coverBoxH: Math.round(card13.querySelector(".feat-cover-btn").getBoundingClientRect().height),
+      coverBoxW: Math.round(card13.querySelector(".feat-cover-btn").getBoundingClientRect().width),
+      badge: card13.querySelector(".cover-live-badge").textContent.trim(),
+      num: card13.querySelector(".act-num").textContent.trim(),
+      name: card13.querySelector(".act-name").textContent.trim(),
+      sub: card13.querySelector(".act-sub").textContent.trim(),
+      href: card13.querySelector("a.act-link").getAttribute("href"),
+      actCount: card13.querySelectorAll("a.act-link").length,
+      cardTop: Math.round(card13.getBoundingClientRect().top + win.scrollY),
+      cardCenterY: Math.round(card13.getBoundingClientRect().top + win.scrollY + card13.getBoundingClientRect().height / 2),
+      coverCenterY: Math.round(card13.querySelector(".feat-cover-btn").getBoundingClientRect().top + win.scrollY + card13.querySelector(".feat-cover-btn").getBoundingClientRect().height / 2)
+    } : null;
+
+    // roadmap stage 1
+    const cards = qa("#bookGrid .book-card");
+    rec.roadmap = cards.map((c) => ({
+      code: (c.querySelector(".book-code") || {}).textContent,
+      meta: (c.querySelector(".book-meta") || {}).textContent.trim(),
+      badge: (c.querySelector(".book-badge") || {}).textContent,
+      img: (c.querySelector("img") || {}).getAttribute ? (c.querySelector("img") || {}).getAttribute("src") : null
+    }));
+    // modal 1-3
+    const b13 = cards.find((c) => c.getAttribute("data-open-book") === "1-3");
+    if (b13) { click(b13); await sleep(250); }
+    rec.modal = {
+      open: q("#bookModal").classList.contains("open"),
+      title: txt("#modalTitle"),
+      desc: txt("#modalDesc"),
+      thumb: (q("#modalThumb img") || {}).getAttribute ? (q("#modalThumb img") || {}).getAttribute("src") : null,
+      actions: qa("#modalActions a").map((a) => a.getAttribute("href") + " | " + (a.querySelector(".act-name") || {}).textContent),
+      overX: Math.max(0, q("#bookModal").scrollWidth - q("#bookModal").clientWidth)
+    };
+    click(q("#closeModalBtn")); await sleep(150);
+
+    // click 1-3 activity link → app loads
+    const link = card13.querySelector("a.act-link");
+    click(link); await sleep(1500);
+    let app = {};
+    try {
+      const w2 = f.contentWindow, d2 = f.contentDocument;
+      app = { path: w2.location.pathname, search: w2.location.search, title: d2.title, hasTabs: d2.querySelectorAll(".tab").length, back: !!d2.querySelector(".portal-back-btn") };
+    } catch (e) { app = { err: String(e) }; }
+    rec.linkNav = app;
+    rec.errs = errs;
+    out.views.push(rec);
+  }
+  out.broken = broken();
+  out.DONE = true;
+  window.__QA = out;
+  outEl.textContent = JSON.stringify(out, null, 1);
+  document.title = "READY";
+})();
+</script>
+</body>
+</html>
