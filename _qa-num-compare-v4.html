@@ -76,7 +76,7 @@ window.QA = (function () {
 
   /* 펄스 [ ? ] 최대 확대(50% 키프레임, scale 1.07) 순간의 실제 사각형과 잘림 여부 */
   function pulseInfo() {
-    const b = q(".eq-blank.active");
+    const b = q('.board:not([hidden]) .eq-blank.active');
     if (!b) return { none: true };
     let anims = [];
     try { anims = b.getAnimations(); } catch (e) {}
@@ -156,12 +156,18 @@ window.QA = (function () {
 
   /* ---------- 탭1 진행 도우미 ---------- */
   function t1Counts() { return { top: q("#t1Top").children.length, bot: q("#t1Bot").children.length }; }
+  function tapItem(el) {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    el.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
+    win.dispatchEvent(new win.PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
+  }
   async function t1ToStep2() {
     const c = t1Counts();
     const n = Math.min(c.top, c.bot);
     for (let i = 0; i < n; i++) {
-      click(q("#t1Top").children[i]); await sleep(25);
-      click(q("#t1Bot").children[i]); await sleep(25);
+      tapItem(q("#t1Top").children[i]); await sleep(30);
+      tapItem(q("#t1Bot").children[i]); await sleep(30);
     }
     await sleep(1450);
     return { a: c.top, b: c.bot };
@@ -225,18 +231,18 @@ window.QA = (function () {
     const br = R(btn), cr = R(card);
     const top = R(q("#t3Top")), dr = R(q("#t3DiffRow")), blank = R(q("#t3DiffBlank")), lbl = R(q(".t3-difflabel"));
     const cs = win.getComputedStyle(btn);
-    const s2 = !q("#t3Ph").hidden;
+    const s2 = q("#t3Ph").hidden;
     return {
       stage2: s2, panel: Rsel("#t3Panel"), card: { w: rd(cr.w), h: rd(cr.h) },
       btn: { hidden: btn.hidden, vis: vis(btn), text: btn.textContent, cls: btn.className, pressed: btn.getAttribute("aria-pressed"),
         pos: cs.position, top: cs.top, right: cs.right, bg: cs.backgroundColor, border: cs.borderTopColor,
         r: vis(btn) ? { l: rd(br.l), t: rd(br.t), r: rd(br.r), b: rd(br.b) } : null,
-        insideCard: br.right <= cr.right + 0.5 && br.top >= cr.top - 0.5, marginTop: rd(br.top - cr.top), marginRight: rd(cr.right - br.right) },
+        insideCard: br.r <= cr.r + 0.5 && br.t >= cr.t - 0.5, marginTop: rd(br.t - cr.t), marginRight: rd(cr.r - br.r) },
       overlaps: {
         btnTop: vis(btn) ? ovl(br, top) : null,
         btnLabel: vis(btn) ? ovl(br, lbl) : null,
         btnBlank: vis(btn) ? ovl(br, blank) : null,
-        btnCardEdgeOut: br.right > cr.right + 0.5 || br.top < cr.top - 0.5
+        btnCardEdgeOut: br.r > cr.r + 0.5 || br.t < cr.t - 0.5
       },
       rel: vis(q("#t3Rel")) ? txt("#t3Rel") : null,
       swapMsg: vis(q("#t3SwapMsg")) ? { text: txt("#t3SwapMsg"), r: Rsel("#t3SwapMsg") } : null,
