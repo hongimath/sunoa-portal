@@ -1285,14 +1285,23 @@
 
   function t1FitRows() {
     var maxIt = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--itd-max")) || 46;
-    [t1Top, t1Bot].forEach(function (row) {
-      var n = row.children.length; if (!n) return;
+    /* v4: 태블릿 가로에서는 두 줄 그림 크기를 같은 크기로 맞춘다 (한 줄에 적은 수가 있어도 짝이 같은 크기) */
+    var wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
+    var rows = [t1Top, t1Bot], sizes = [], common = Infinity;
+    rows.forEach(function (row) {
+      var n = row.children.length; if (!n) { sizes.push(0); return; }
       var gap = parseFloat(getComputedStyle(row).columnGap) || 4;
       var w = row.clientWidth;
-      if (!w) return;
+      if (!w) { sizes.push(0); return; }
       var sz = Math.floor(Math.min(maxIt, (w - gap * (n - 1)) / n));
       if (sz < 14) sz = 14;
-      for (var i = 0; i < n; i++) {
+      sizes.push(sz);
+      if (sz < common) common = sz;
+    });
+    rows.forEach(function (row, ri) {
+      var sz = sizes[ri]; if (!sz) return;
+      if (wide) sz = common;
+      for (var i = 0; i < row.children.length; i++) {
         row.children[i].style.width = sz + "px";
         row.children[i].style.height = sz + "px";
       }
