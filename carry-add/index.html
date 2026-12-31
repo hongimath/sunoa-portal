@@ -1650,7 +1650,7 @@
     t3ClearHintArt();
     showPadBig();
     progChip.textContent = (st.mode === "challenge" ? "도전 " : "연습 ") + (t3Idx + 1) + " / 10";
-    var pr = st.mode === "challenge" ? "도전! 10문제! 힌트 없이 풀어 보세요!" : "앞의 수를 갈라 보세요! 알맞은 수를 눌러 보세요!";
+    var pr = st.mode === "challenge" ? "도전! 10문제! 힌트 없이 풀어 보세요!" : "앞의 수를 가르기 하여 10을 만들어 더해 보세요.";
     t3BasePrompt = pr;
     stepPrompt = pr;
     setPrompt(pr, false);
@@ -1900,7 +1900,7 @@
       var isLast = t1Stage === T1_STAGES.length - 1;
       ribbon = "🎉 " + a + " + □ " + t1Deck.length + " / " + t1Deck.length + " 완성!";
       title = "뒤의 수 가르기 달인!";
-      sub = "뒤의 수를 가르며<br>10을 만들어 모두 더했어요!";
+      sub = "뒤의 수를 가르기 하여<br>10을 만들어 모두 더했어요!";
       if (isLast) {
         main = "2. 10으로 채우기 ▶";
         celebMainAction = function () { applyTab(2); };
@@ -1936,7 +1936,7 @@
     } else if (kind === "t3practice") {
       ribbon = "🎉 앞의 수 가르기 연습 10 / 10 완성!";
       title = "앞의 수 가르기 달인!";
-      sub = "앞의 수를 갈라 뒷수를 10으로 만들어<br>10문제 모두 맞혔어요!";
+      sub = "앞의 수를 가르기 하여 뒷수를 10으로 만들어<br>10문제 모두 맞혔어요!";
       main = "다시 하기";
       celebMainAction = function () { t3Start("practice"); };
       alt = "🏆 도전! 10문제";

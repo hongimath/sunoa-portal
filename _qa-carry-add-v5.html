@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness carry-add v5 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; display: block; }
+  #qa-out { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+window.QA = (function () {
+  const f = document.getElementById("f");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d = null, win = null, errs = [];
+
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 9000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  async function loadApp(vw, vh) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = "./carry-add/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await waitLoad();
+    await sleep(420);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(160);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+    try { win.addEventListener("unhandledrejection", (e) => errs.push("rejection: " + String(e.reason))); } catch (e) {}
+    try {
+      const ce = win.console.error.bind(win.console);
+      win.console.error = function () { errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); ce.apply(null, arguments); };
+    } catch (e) {}
+    return { vp: vw + "x" + vh, inner: [win.innerWidth, win.innerHeight], errors: errs.slice() };
+  }
+
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  const click = (el) => { if (!el) throw new Error("click: null"); if (typeof el.click === "function") el.click(); else el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true })); };
+  const txt = (s) => { const e = typeof s === "string" ? q(s) : s; return e ? e.textContent.replace(/\s+/g, " ").trim() : null; };
+  const rawTxt = (s) => { const e = typeof s === "string" ? q(s) : s; return e ? e.textContent : null; };
+  const vis = (el) => {
+    if (!el) return false;
+    if (el.hasAttribute && el.hasAttribute("hidden")) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const cs = win.getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.01;
+  };
+  const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; };
+  function overlap(a, b) { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0 && oy > 0 ? Math.round(ox * oy) : 0; }
+  function ovRect(a, b) { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0.5 && oy > 0.5 ? { w: Math.round(ox), h: Math.round(oy) } : null; }
+  function brokenCount() { return qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).length; }
+
+  function measure(label) {
+    const de = d.documentElement;
+    const overX = Math.max(0, de.scrollWidth - de.clientWidth);
+    const overY = Math.max(0, de.scrollHeight - de.clientHeight);
+    let worstR = 0, worstSel = "", worstB = 0, worstBSel = "";
+    qa("body *").forEach((el) => {
+      if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (r.right > de.clientWidth + 1.2) { const o = r.right - de.clientWidth; if (o > worstR) { worstR = o; worstSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40); } }
+      if (r.bottom > de.clientHeight + 1.2) { const o = r.bottom - de.clientHeight; if (o > worstB) { worstB = o; worstBSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40); } }
+    });
+    const regions = [];
+    [".topbar", ".tabs", ".card-head", ".play", ".board:not([hidden])", ".pad:not([hidden])", ".sunoa-wm"].forEach((sel) => {
+      const el = q(sel);
+      if (vis(el)) { const r = el.getBoundingClientRect(); regions.push({ sel, el, l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+    });
+    const overlaps = [];
+    for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
+      const a = regions[i], b = regions[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+      const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (ox > 2 && oy > 2) overlaps.push(a.sel + "x" + b.sel + "(" + Math.round(ox) + "x" + Math.round(oy) + ")");
+    }
+    const bodyText = d.body.innerText || "";
+    return {
+      label, vp: win.innerWidth + "x" + win.innerHeight,
+      overX, overY, worstR: Math.round(worstR * 10) / 10, worstSel, worstB: Math.round(worstB * 10) / 10, worstBSel,
+      overlaps, broken: brokenCount(),
+      font: win.getComputedStyle(d.body).fontFamily.split(",")[0],
+      errors: errs.slice()
+    };
+  }
+
+  /* #prompt 상세: 줄 수·줄별 문장·줄별 폭·박스·스크롤 넘침·이웃 여백·겹침 */
+  function promptDetail() {
+    const p = q("#prompt"), hr = q(".card-head"), board = q(".board:not([hidden])");
+    const card = board ? board.firstElementChild : null;
+    const pr = R(p), ar = R(hr), cr = card ? R(card) : null;
+    const cs = win.getComputedStyle(p);
+    const chars = p.textContent;
+    const lines = [];
+    for (let i = 0; i < chars.length; i++) {
+      const rg = d.createRange();
+      rg.setStart(p.firstChild, i); rg.setEnd(p.firstChild, i + 1);
+      const rc = rg.getBoundingClientRect();
+      const top = Math.round(rc.top);
+      let L = lines.find((x) => Math.abs(x.top - top) <= 3);
+      if (!L) { L = { top, left: rc.left, right: rc.right, text: "" }; lines.push(L); }
+      L.left = Math.min(L.left, rc.left); L.right = Math.max(L.right, rc.right);
+      L.text += chars[i];
+    }
+    lines.sort((a, b) => a.top - b.top);
+    const vw = win.innerWidth;
+    const outLines = lines.map((L) => ({ text: L.text.trim(), w: Math.round(L.right - L.left), l: +L.left.toFixed(1), r: +L.right.toFixed(1), leftGap: +L.left.toFixed(1), rightGap: +(vw - L.right).toFixed(1), centered: Math.abs(L.left - (vw - L.right)) <= 1.5 }));
+    const mid = cr ? (ar.b + cr.t) / 2 : null;
+    return {
+      text: txt(p), textLen: txt(p).length,
+      lineCount: lines.length, lines: outLines,
+      box: { l: +pr.l.toFixed(1), t: +pr.t.toFixed(1), r: +pr.r.toFixed(1), b: +pr.b.toFixed(1), w: +pr.w.toFixed(1), h: +pr.h.toFixed(1) },
+      scrollOverX: p.scrollWidth - p.clientWidth, scrollOverY: p.scrollHeight - p.clientHeight,
+      fs: cs.fontSize, lh: cs.lineHeight, fw: cs.fontWeight, ta: cs.textAlign, wb: cs.wordBreak, twb: cs.textWrap || cs.textWrapStyle || null,
+      gapTop: +(pr.t - ar.b).toFixed(1), gapBottom: cr ? +(cr.t - pr.b).toFixed(1) : null,
+      centerOff: mid === null ? null : +(pr.cy - mid).toFixed(1),
+      overlapHead: overlap(pr, ar), overlapCard: cr ? overlap(pr, cr) : null,
+      promptInsideViewport: pr.l >= -0.5 && pr.r <= vw + 0.5 && pr.t >= -0.5 && pr.b <= win.innerHeight + 0.5,
+      inPlay: (() => { const pl = q(".play"); const a = R(pl); return pr.t >= a.t - 0.5 && pr.b <= a.b + 0.5; })()
+    };
+  }
+
+  function modalInfo() {
+    const ov = q("#celebOverlay");
+    const sub = q("#celebSub"), card = q("#celebCard") || q(".celeb-card");
+    const sr = sub ? R(sub) : null, cr = card ? R(card) : null;
+    const cs = sub ? win.getComputedStyle(sub) : null;
+    return {
+      open: ov.classList.contains("show"),
+      ribbon: txt("#celebRibbon"), title: txt("#celebTitle"), sub: txt("#celebSub"), subRaw: rawTxt("#celebSub"),
+      main: txt("#celebMainBtn"), alt: txt("#celebAltBtn"),
+      subBox: sr ? { l: +sr.l.toFixed(1), t: +sr.t.toFixed(1), r: +sr.r.toFixed(1), b: +sr.b.toFixed(1), w: +sr.w.toFixed(1), h: +sr.h.toFixed(1) } : null,
+      cardBox: cr ? { l: +cr.l.toFixed(1), t: +cr.t.toFixed(1), r: +cr.r.toFixed(1), b: +cr.b.toFixed(1), w: +cr.w.toFixed(1), h: +cr.h.toFixed(1) } : null,
+      subOverX: sub ? sub.scrollWidth - sub.clientWidth : null,
+      subOverY: sub ? sub.scrollHeight - sub.clientHeight : null,
+      subInCard: sr && cr ? (sr.l >= cr.l - 0.5 && sr.r <= cr.r + 0.5 && sr.t >= cr.t - 0.5 && sr.b <= cr.b + 0.5) : null,
+      subInViewport: sr ? (sr.l >= -0.5 && sr.r <= win.innerWidth + 0.5 && sr.t >= -0.5 && sr.b <= win.innerHeight + 0.5) : null,
+      fs: cs ? cs.fontSize : null
+    };
+  }
+
+  function freeze() {
+    const st = d.createElement("style");
+    st.textContent = ".eq-blank.active,.split-box.active{animation:none!important}"
+      + " .pill-badge.show{animation:none!important;transform:scale(1)!important;opacity:1!important}"
+      + " .tf-frame.base.flash{animation:none!important} .tf-cell.pop .tf-star{animation:none!important} .tf2.dragging .tf-frame.base .tf-cell.slot{animation:none!important}";
+    d.head.appendChild(st);
+  }
+  const tabBtn = (t) => q('.tab[data-tab="' + t + '"]');
+  const segBtn = (m) => qa(".seg-btn").find((b) => b.getAttribute("data-mode") === m);
+  async function clickTab(t) { click(tabBtn(t)); await sleep(170); }
+  async function clickSeg(m) { click(segBtn(m)); await sleep(170); }
+
+  /* 3번 탭: 연습 기본 / 힌트 / 도전 안내 문구 + 레이아웃 */
+  async function tab3PromptTest(vw, vh) {
+    await loadApp(vw, vh);
+    await clickTab(3);
+    const out = { vp: vw + "x" + vh };
+    out.practice = { prompt: promptDetail(), m: measure("t3-practice"), prog: txt("#progChip"), mode: "practice", a: txt("#t3A"), b: txt("#t3B") };
+    click(q("#t3HintBtn")); await sleep(170);
+    out.hint = { prompt: promptDetail(), m: measure("t3-hint"), prog: txt("#progChip") };
+    click(q("#t3HintBtn")); await sleep(170);
+    out.practiceAgain = { prompt: promptDetail() };
+    await clickSeg("challenge");
+    out.challenge = { prompt: promptDetail(), m: measure("t3-challenge"), prog: txt("#progChip") };
+    await clickSeg("practice");
+    out.practiceBack = { prompt: promptDetail(), prog: txt("#progChip") };
+    out.errors = errs.slice();
+    return out;
+  }
+
+  /* 축하 모달 문구(탭1 완료 / 탭3 연습 완료) + 모달 레이아웃 */
+  async function celebTest(vw, vh) {
+    await loadApp(vw, vh);
+    const out = { vp: vw + "x" + vh };
+    try { win.openCeleb("t1"); } catch (e) { out.t1Err = String(e); }
+    await sleep(260);
+    out.t1 = { modal: modalInfo(), m: measure("celeb-t1") };
+    try { win.closeCeleb(); } catch (e) { out.closeErr = String(e); }
+    await sleep(200);
+    try { win.openCeleb("t3practice"); } catch (e) { out.t3Err = String(e); }
+    await sleep(260);
+    out.t3practice = { modal: modalInfo(), m: measure("celeb-t3practice") };
+    try { win.closeCeleb(); } catch (e) {}
+    await sleep(200);
+    out.closed = !q("#celebOverlay").classList.contains("show");
+    out.errors = errs.slice();
+    return out;
+  }
+
+  /* 스크린샷 */
+  async function shotTab3Practice1024() { await loadApp(1024, 640); await clickTab(3); freeze(); return { prompt: promptDetail(), m: measure("shot-t3-practice-1024") }; }
+  async function shotTab3Practice375() { await loadApp(375, 812); await clickTab(3); freeze(); return { prompt: promptDetail(), m: measure("shot-t3-practice-375") }; }
+
+  return { loadApp, measure, promptDetail, modalInfo, freeze, clickTab, clickSeg, tab3PromptTest, celebTest, shotTab3Practice1024, shotTab3Practice375, errors: () => errs.slice() };
+})();
+</script>
+</body>
+</html>
