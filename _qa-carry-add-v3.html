@@ -387,7 +387,7 @@ window.QA = (function () {
     // 7) move one back by tap, then drag it into f1 again -> flash again
     log.backFromFull = await tapStar("#t1TF", "s1");
     const b2 = oscN();
-    log.dragRefill = await dragStar("#t1TF", "s1", "#t1TF1");
+    log.dragRefill = await dragStar("#t1TF", "s2", "#t1TF1");
     log.refillOscDelta = oscN() - b2;
     log.refillFlags = { flash: q("#t1TF1").classList.contains("flash"), full: q("#t1TF1").classList.contains("full") };
     // 8) auto sync: chip stage 8 (fresh question) then answer need
