@@ -283,6 +283,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     width: calc(var(--num-fs) * 1.05);
     font-size: var(--num-fs); font-weight: 800; color: #2C2418; line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
   .t1-eq.prev { opacity: 0.5; }
   /* '=' 양옆 시각 여백 균형: 숫자 칸 안쪽 여백만큼 빈칸 상자를 오른쪽으로 */
@@ -298,7 +299,7 @@
     visibility: hidden; opacity: 0;
   }
   .t1-teneq.on { visibility: visible; opacity: 1; animation: riseIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  .t1-ten { font-size: var(--ten-fs); font-weight: 800; color: #1F7A5A; line-height: 1; }
+  .t1-ten { font-size: var(--ten-fs); font-weight: 800; color: #1F7A5A; line-height: 1; font-variant-numeric: tabular-nums; }
   .t1-num.sm { width: auto; font-size: var(--ten-fs); }
 
   /* 핑크 알약 묶음 + 10 배지 */
@@ -330,7 +331,7 @@
     align-items: center; justify-items: center;
     column-gap: var(--eq-gap); row-gap: var(--row-gap);
   }
-  .t2-num, .t2-ten { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--num-fs-lg) * 1.05); font-size: var(--num-fs-lg); font-weight: 800; line-height: 1; }
+  .t2-num, .t2-ten { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--num-fs-lg) * 1.05); font-size: var(--num-fs-lg); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .t2-num { color: #2C2418; }
   .t2-ten { color: #1F7A5A; justify-content: flex-end; }
   #t2Blank, #t2RemBlank { width: calc(var(--num-fs-lg) * 1.05); height: calc(var(--num-fs-lg) * 1.05); border-radius: 20px; }
