@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness num-compare v3 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; }
+  #qa-out { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+window.QA = (function () {
+  const f = document.getElementById("f");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d = null, win = null, errs = [], oscLog = [];
+
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 9000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  function spyAudio() {
+    oscLog = [];
+    try {
+      const AC = win.AudioContext || win.webkitAudioContext;
+      const proto = AC.prototype;
+      if (!proto.__qaOs) {
+        const orig = proto.createOscillator;
+        proto.createOscillator = function () {
+          const o = orig.call(this);
+          const os = o.start.bind(o);
+          const setv = o.frequency.setValueAtTime.bind(o.frequency);
+          let freq = 0;
+          o.frequency.setValueAtTime = function (v, t) { freq = v; return setv(v, t); };
+          o.start = function () { oscLog.push({ t: Math.round(performance.now()), f: Math.round(freq) }); return os.apply(o, arguments); };
+          return o;
+        };
+        proto.__qaOs = true;
+      }
+    } catch (e) {}
+  }
+  async function loadApp(vw, vh) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = "./num-compare/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await waitLoad();
+    await sleep(450);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(150);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+    try { win.addEventListener("unhandledrejection", (e) => errs.push("rejection: " + String(e.reason))); } catch (e) {}
+    try {
+      const ce = win.console.error.bind(win.console);
+      win.console.error = function () { errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); ce.apply(null, arguments); };
+    } catch (e) {}
+    spyAudio();
+  }
+
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  const click = (el) => { if (!el) throw new Error("click: null"); if (typeof el.click === "function") el.click(); else el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true })); };
+  const txt = (s) => { const e = q(s); return e ? e.textContent : null; };
+  const cls = (sel) => { const e = (typeof sel === "string") ? q(sel) : sel; return e ? (e.getAttribute("class") || "") : ""; };
+  const vis = (el) => {
+    if (!el) return false;
+    if (el.hasAttribute && el.hasAttribute("hidden")) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const cs = win.getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.01;
+  };
+  const keyEl = (n) => qa(".key[data-n]").find((b) => b.getAttribute("data-n") === String(n));
+  const tabBtn = (t) => q('.tab[data-tab="' + t + '"]');
+  const segBtn = (m) => qa(".seg-btn").find((b) => b.getAttribute("data-mode") === m);
+  const opBtn = (scope, op) => qa(scope + " .op-btn").find((b) => b.getAttribute("data-op") === op);
+  const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; };
+  const Rsel = (s) => { const e = q(s); return e ? R(e) : null; };
+  function t2AB() { return { a: Number(txt("#t2A")), b: Number(txt("#t2B")) }; }
+  function t3AB() { return { a: Number(txt("#t3A")), b: Number(txt("#t3B")) }; }
+  function chAB() { return { a: Number(txt("#chA")), b: Number(txt("#chB")) }; }
+  function brokenCount() { return qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).length; }
+
+  function measure(label) {
+    const de = d.documentElement;
+    const overX = Math.max(0, de.scrollWidth - de.clientWidth);
+    const overY = Math.max(0, de.scrollHeight - de.clientHeight);
+    let worstR = 0, worstSel = "", worstB = 0, worstBSel = "";
+    qa("body *").forEach((el) => {
+      if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (r.right > de.clientWidth + 1.2) { const o = r.right - de.clientWidth; if (o > worstR) { worstR = o; worstSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 34); } }
+      if (r.bottom > de.clientHeight + 1.2) { const o = r.bottom - de.clientHeight; if (o > worstB) { worstB = o; worstBSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 34); } }
+    });
+    const regions = [];
+    [".topbar", ".tabs", ".card-head", ".pad:not([hidden])", ".sunoa-wm"].forEach((sel) => {
+      const el = q(sel);
+      if (vis(el)) { const r = el.getBoundingClientRect(); regions.push({ sel, el, l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+    });
+    const board = q(".board:not([hidden])");
+    if (board) {
+      Array.from(board.children).forEach((ch, i) => {
+        if (!vis(ch)) return;
+        const r = ch.getBoundingClientRect();
+        regions.push({ sel: "board>" + (ch.id || ch.className || i), el: ch, l: r.left, t: r.top, r: r.right, b: r.bottom });
+      });
+    }
+    let overlaps = [];
+    for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
+      const a = regions[i], b = regions[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+      const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (ox > 2 && oy > 2) overlaps.push(a.sel + "x" + b.sel + "(" + Math.round(ox) + "x" + Math.round(oy) + ")");
+    }
+    const wm = q(".sunoa-wm"), wmImg = q(".sunoa-wm img");
+    return {
+      label, vw: win.innerWidth, vh: win.innerHeight,
+      overX: Math.round(overX), overY: Math.round(overY),
+      sw: de.scrollWidth, sh: de.scrollHeight,
+      worstR: Math.round(worstR * 10) / 10, worstSel, worstB: Math.round(worstB * 10) / 10, worstBSel,
+      broken: brokenCount(), overlaps,
+      wmVis: vis(wm), wmSrc: wmImg ? wmImg.getAttribute("src") : null, wmCap: txt(".sunoa-wm-cap"),
+      font: win.getComputedStyle(d.body).fontFamily.split(",")[0],
+      hangulCount: (d.body.innerText.match(/쪽/g) || []).length
+    };
+  }
+  function modalInfo(which) {
+    const ov = q(which === "leave" ? "#leaveConfirmOverlay" : "#celebOverlay");
+    const card = ov.querySelector(which === "leave" ? ".leave-card" : ".celeb-card");
+    const r = card.getBoundingClientRect();
+    return {
+      open: ov.classList.contains("show"),
+      title: (ov.querySelector("h2") || {}).textContent,
+      card: Math.round(r.width) + "x" + Math.round(r.height),
+      within: r.left >= -0.5 && r.right <= win.innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= win.innerHeight + 0.5,
+      z: win.getComputedStyle(ov).zIndex,
+      font: win.getComputedStyle(ov.querySelector("h2")).fontFamily.split(",")[0]
+    };
+  }
+  function beadGeom() {
+    const svg = q("#t2NlSvg");
+    if (!svg) return null;
+    const sr = svg.getBoundingClientRect();
+    const dishes = qa(".t2-bdish").map((c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, r: r.width / 2, l: r.left, rr: r.right }; });
+    if (!dishes.length) return { n: 0 };
+    let minGap = 1e9;
+    for (let i = 1; i < dishes.length; i++) { const g = (dishes[i].x - dishes[i - 1].x) - (dishes[i].r + dishes[i - 1].r); if (g < minGap) minGap = g; }
+    const clipped = dishes.filter((b) => b.l < sr.left - 0.5 || b.rr > sr.right + 0.5).length;
+    const hits = qa(".t2-bhit").map((r) => r.getBoundingClientRect());
+    return { n: dishes.length, beadD: Math.round(dishes[0].r * 200) / 100, minGapPx: Math.round(minGap * 10) / 10, clipped, hitMinH: hits.length ? Math.round(Math.min(...hits.map((h) => h.height))) : 0 };
+  }
+  function rabInfo() {
+    const svg = q("#chRabSvg");
+    if (!svg || svg.hasAttribute("hidden") || win.getComputedStyle(svg).display === "none") return { present: false };
+    return {
+      present: true, cells: qa("#chRabSvg .ch-cell").length,
+      landText: q("#chRabSvg .ch-land text") ? q("#chRabSvg .ch-land text").textContent : null,
+      arcs: qa("#chRabSvg .ch-arc").length, shown: qa("#chRabSvg .ch-arc.show").length,
+      labels: qa("#chRabSvg .ch-alabel").map((t) => t.textContent).join(","),
+      rabbit: !!q("#chRabbit"), hintText: q("#chHint").textContent.replace(/\s+/g, " ").trim()
+    };
+  }
+
+  /* ---------- 탭2 준비 ---------- */
+  async function prepT2(lo, hi) {
+    click(tabBtn(2)); await sleep(120);
+    let p = t2AB(), tries = 0;
+    const h = hi == null ? 9 : hi;
+    while (!(Math.abs(p.a - p.b) >= lo && Math.abs(p.a - p.b) <= h) && tries < 140) {
+      click(tabBtn(1)); await sleep(55); click(tabBtn(2)); await sleep(75);
+      p = t2AB(); tries++;
+    }
+    return { p, tries };
+  }
+  async function openT2Hint(p) {
+    click(opBtn("#t2Ops", p.a < p.b ? "<" : (p.a > p.b ? ">" : "=")));
+    await sleep(1000);
+    click(q("#t2HintBtn"));
+    await sleep(260);
+  }
+  const beadSel = (n) => '.t2-bead[data-bn="' + n + '"]';
+
+  /* ---------- 1) 탭2 타이밍 실측 (실제 시간) ---------- */
+  async function timingTab2(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    const r0 = await prepT2(2, 5);
+    const p = r0.p;
+    await openT2Hint(p);
+    const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b), diff = big - small;
+    click(q(beadSel(small))); await sleep(70);
+    const t0 = performance.now();
+    click(q(beadSel(big)));
+    const ev = [];
+    let lastMsg = "\u0000", lastArch = 0, lastMid = 0, lastPulse = false, lastOsc = 0, doneAt = null;
+    const limit = 1000 + diff * 650 + 1600;
+    while (performance.now() - t0 < limit) {
+      const now = Math.round(performance.now() - t0);
+      const msg = txt("#t2NlMsg");
+      const arch = qa(".t2-arch").length;
+      const mid = qa(".t2-bead.mid").length;
+      const se = q(beadSel(small));
+      const pulse = !!(se && se.classList.contains("pulse"));
+      if (msg !== lastMsg) { ev.push({ k: "msg", v: msg, t: now }); lastMsg = msg; if (msg.indexOf("몇 칸") >= 0 && doneAt === null) doneAt = now; }
+      if (arch !== lastArch) { ev.push({ k: "arch", v: arch, t: now }); lastArch = arch; }
+      if (mid !== lastMid) { ev.push({ k: "mid", v: mid, t: now }); lastMid = mid; }
+      if (pulse && !lastPulse) ev.push({ k: "pulse", v: 1, t: now });
+      lastPulse = pulse;
+      if (oscLog.length !== lastOsc) { oscLog.slice(lastOsc).forEach((o) => ev.push({ k: "osc", f: o.f, t: Math.round(o.t - t0) })); lastOsc = oscLog.length; }
+      if (doneAt !== null && now > doneAt + 260) break;
+      await sleep(8);
+    }
+    const archesT = ev.filter((e) => e.k === "arch").map((e) => e.t);
+    const steps = []; for (let i = 1; i < archesT.length; i++) steps.push(archesT[i] - archesT[i - 1]);
+    const msgOf = (needle) => { const x = ev.find((e) => e.k === "msg" && e.v.indexOf(needle) >= 0); return x ? x.t : null; };
+    const goEv = ev.find((e) => e.k === "msg" && e.v === "출발!");
+    const pulseEv = ev.find((e) => e.k === "pulse");
+    const firstArch = archesT[0], lastArchT = archesT[archesT.length - 1];
+    const oscT = ev.filter((e) => e.k === "osc").map((e) => e.t);
+    const afterAnswerTone = ev.filter((e) => e.k === "osc").map((e) => e.t);
+    return {
+      vp: (vw || 375) + "x" + (vh || 812), a: p.a, b: p.b, diff,
+      tries: r0.tries,
+      msgPromptT: msgOf("작은 수부터"), goT: goEv ? goEv.t : null, pulseT: pulseEv ? pulseEv.t : null,
+      archT: archesT, steps, midCount: lastMid, doneT: doneAt,
+      startMinusPrompt: (goEv && pulseEv) ? Math.round((Math.max(goEv.t, pulseEv.t) - Math.min(goEv.t, pulseEv.t))) : null,
+      firstArchFromGo: (goEv && firstArch != null) ? firstArch - goEv.t : null,
+      doneMinusLastArch: (doneAt != null && lastArchT != null) ? doneAt - lastArchT : null,
+      oscCount: oscT.length, oscT,
+      promptTextAtEnd: txt("#t2NlMsg"),
+      archesDrawn: qa(".t2-arch.go").length, allTip: qa(".t2-arch.tip").length,
+      msgHasDigit: /\d/.test(txt("#t2NlMsg") || ""),
+      errors: errs.slice()
+    };
+  }
+
+  /* ---------- 2) 탭2 타이머 취소 ---------- */
+  async function cancelTab2(vw, vh, kind) {
+    await loadApp(vw || 375, vh || 812);
+    const r0 = await prepT2(2, 5);
+    const p = r0.p; const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b), diff = big - small;
+    await openT2Hint(p);
+    click(q(beadSel(small))); await sleep(70);
+    click(q(beadSel(big)));
+    const waitMs = kind === "off_early" ? 380 : 1120;
+    await sleep(waitMs);
+    const before = { osc: oscLog.length, arches: qa(".t2-arch").length, msg: txt("#t2NlMsg"), pulses: qa(".t2-bead.pulse").length };
+    if (kind === "off_early" || kind === "off") click(q("#t2HintBtn"));
+    else if (kind === "answer") click(keyEl(diff));
+    else if (kind === "tab") click(tabBtn(3));
+    const tCut = performance.now();
+    const cutState = {
+      hintHidden: q("#t2Hint").hidden, arches: qa(".t2-arch").length, msgHidden: q("#t2NlMsg").hidden,
+      msg: q("#t2NlMsg").hidden ? null : txt("#t2NlMsg"), prompt: txt("#prompt"),
+      tab3Active: tabBtn(3).classList.contains("active"), prog: txt("#progChip")
+    };
+    let oscAfterCut = 0, archAfterCut = 0, midAfterCut = 0, pulseAfterCut = 0, msgChanged = false;
+    const waitLeft = kind === "off_early" ? 3200 : 2600;
+    await sleep(waitLeft);
+    const oscLate = oscLog.filter((o) => o.t > tCut + 40).length;
+    const lateState = {
+      arches: qa(".t2-arch").length, mids: qa(".t2-bead.mid").length, pulses: qa(".t2-bead.pulse").length,
+      msg: q("#t2NlMsg").hidden ? null : txt("#t2NlMsg"), hintHidden: q("#t2Hint").hidden,
+      prog: txt("#progChip"), tab3Active: tabBtn(3).classList.contains("active")
+    };
+    let backState = null;
+    if (kind === "tab") {
+      click(tabBtn(2)); await sleep(250);
+      backState = { hintHidden: q("#t2Hint").hidden, arches: qa(".t2-arch").length, hintBtnHidden: q("#t2HintBtn").hidden, prog: txt("#progChip") };
+      await sleep(1800);
+      backState.archesAfter = qa(".t2-arch").length;
+      backState.oscAfter = oscLog.filter((o) => o.t > tCut + 40).length;
+    }
+    return {
+      kind, a: p.a, b: p.b, diff, waitMs, before, cutState, lateState, backState,
+      oscLate, oscLateList: oscLog.filter((o) => o.t > tCut + 40).map((o) => ({ f: o.f, dt: Math.round(o.t - tCut) })),
+      errors: errs.slice()
+    };
+  }
+
+  /* ---------- 3) 탭4 토끼 타이밍 ---------- */
+  async function timingTab4(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(150);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 2 && p.b <= 3) && tries < 140) {
+      click(tabBtn(1)); await sleep(55); click(tabBtn(4)); await sleep(80);
+      p = chAB(); tries++;
+    }
+    click(q("#chHintBtn"));
+    const t0 = performance.now();
+    const hops = [], arcs = [];
+    let lastT = "", lastShown = 0, lastOsc = 0;
+    const limit = p.b * 650 + 1400;
+    while (performance.now() - t0 < limit) {
+      const now = Math.round(performance.now() - t0);
+      const el = q("#chRabbit");
+      const tr = el ? el.style.transform : "";
+      if (tr && tr !== lastT) { hops.push(now); lastT = tr; }
+      const shown = qa("#chRabSvg .ch-arc.show").length;
+      if (shown !== lastShown) { arcs.push({ n: shown, t: now }); lastShown = shown; }
+      if (oscLog.length !== lastOsc) lastOsc = oscLog.length;
+      await sleep(8);
+    }
+    const hopSteps = []; for (let i = 1; i < hops.length; i++) hopSteps.push(hops[i] - hops[i - 1]);
+    const arcT = arcs.map((a) => a.t);
+    const arcSteps = []; for (let i = 1; i < arcT.length; i++) arcSteps.push(arcT[i] - arcT[i - 1]);
+    return {
+      a: p.a, b: p.b, tries, hopT: hops, hopSteps, arcT, arcSteps, arcsShown: lastShown,
+      msg: txt("#chHintMsg"), labels: qa("#chRabSvg .ch-alabel.show").map((t) => t.textContent).join(","),
+      errors: errs.slice()
+    };
+  }
+
+  /* ---------- 4) 탭4 타이머 취소 ---------- */
+  async function cancelTab4(kind) {
+    await loadApp(375, 812);
+    click(tabBtn(4)); await sleep(150);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 2 && p.b <= 3) && tries < 140) {
+      click(tabBtn(1)); await sleep(55); click(tabBtn(4)); await sleep(80);
+      p = chAB(); tries++;
+    }
+    click(q("#chHintBtn"));
+    await sleep(900);
+    const pre = { shown: qa("#chRabSvg .ch-arc.show").length, tr: q("#chRabbit") ? q("#chRabbit").style.transform : "", msg: txt("#chHintMsg") };
+    if (kind === "off") click(q("#chHintBtn")); else click(keyEl(p.a - p.b));
+    const tCut = performance.now();
+    const cut = { shown: qa("#chRabSvg .ch-arc.show").length, hintHidden: q("#chHint").hidden, tr: q("#chRabbit") ? q("#chRabbit").style.transform : "" };
+    await sleep(2200);
+    return {
+      kind, a: p.a, b: p.b, pre, cut,
+      post: { shown: q("#chRabSvg") ? qa("#chRabSvg .ch-arc.show").length : null, tr: q("#chRabbit") ? q("#chRabbit").style.transform : null, hintHidden: q("#chHint").hidden, prog: txt("#progChip"), prompt: txt("#prompt") },
+      oscLate: oscLog.filter((o) => o.t > tCut + 40).map((o) => ({ f: o.f, dt: Math.round(o.t - tCut) })),
+      errors: errs.slice()
+    };
+  }
+
+  /* ---------- 5) 도전! 10문제 힌트 제거 ---------- */
+  async function challengeTests(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(180);
+    const practiceInit = { btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), btnText: txt("#chHintBtn"), hintHidden: q("#chHint").hidden };
+    click(q("#chHintBtn")); await sleep(250);
+    const practiceHintOn = { btnOn: q("#chHintBtn").classList.contains("on"), hintVis: vis(q("#chHint")), hintHidden: q("#chHint").hidden };
+    click(segBtn("challenge")); await sleep(300);
+    const p = chAB();
+    const chState = {
+      mode: segBtn("challenge").classList.contains("on"),
+      btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), btnDisplay: win.getComputedStyle(q("#chHintBtn")).display,
+      btnOn: q("#chHintBtn").classList.contains("on"), btnPressed: q("#chHintBtn").getAttribute("aria-pressed"),
+      hintHidden: q("#chHint").hidden, hintVis: vis(q("#chHint")),
+      prog: txt("#progChip"), panelH: Math.round(Rsel("#chPanel").h), prompt: txt("#prompt")
+    };
+    // 숨은 힌트 버튼을 강제 클릭해도 힌트가 켜지지 않아야 함
+    click(q("#chHintBtn")); await sleep(120);
+    const afterForceClick = { hintHidden: q("#chHint").hidden, btnOn: q("#chHintBtn").classList.contains("on"), hintVis: vis(q("#chHint")) };
+    // 도전 문제 하나 풀고 다음 문제에서도 숨김 유지
+    click(keyEl(p.a - p.b)); await sleep(1700);
+    const next = { prog: txt("#progChip"), btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), hintHidden: q("#chHint").hidden };
+    // 연습으로 전환 → 힌트 버튼 복귀
+    click(segBtn("practice")); await sleep(250);
+    // 도전에서 한 문제 풀었으므로 이탈 모달이 뜰 수 있음
+    const leaveShown = q("#leaveConfirmOverlay").classList.contains("show");
+    if (leaveShown) { click(q("#leaveConfirmQuitBtn")); await sleep(300); }
+    const backPractice = { mode: segBtn("practice").classList.contains("on"), btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), hintHidden: q("#chHint").hidden, prog: txt("#progChip"), leaveShown };
+    // layout measures
+    const mCh = measure("t4_challenge");
+    return { practiceInit, practiceHintOn, chState, afterForceClick, next, backPractice, mCh, errors: errs.slice() };
+  }
+
+  /* ---------- 6) 별 비교 문구 ---------- */
+  async function starPhrase(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(150);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 4) && tries < 160) {
+      click(tabBtn(1)); await sleep(50); click(tabBtn(4)); await sleep(75);
+      p = chAB(); tries++;
+    }
+    click(q("#chHintBtn")); await sleep(350);
+    const hintText = q("#chHint").textContent.replace(/\s+/g, " ").trim();
+    return {
+      a: p.a, b: p.b, tries, msg: txt("#chHintMsg"),
+      cols: qa(".sh-col").length, links: qa(".sh-link").length, stars: qa(".sh-col .sh-star").length,
+      hintText, hintHasDigit: /\d/.test(hintText),
+      rabPresent: rabInfo().present, errors: errs.slice()
+    };
+  }
+
+  /* ---------- 7) 뷰포트 레이아웃 스윕 (탭1~3) ---------- */
+  async function layoutVP(vw, vh) {
+    const rec = { vw, vh, m: {}, checks: {} };
+    const M = (label) => { rec.m[label] = measure(label); };
+    await loadApp(vw, vh);
+    M("t1_init");
+    click(tabBtn(2)); await sleep(200);
+    M("t2_init");
+    let p2 = t2AB(), tries = 0;
+    while (!(Math.abs(p2.a - p2.b) >= 2) && tries < 60) { click(tabBtn(1)); await sleep(50); click(tabBtn(2)); await sleep(70); p2 = t2AB(); tries++; }
+    M("t2_stage1");
+    click(opBtn("#t2Ops", p2.a < p2.b ? "<" : (p2.a > p2.b ? ">" : "=")));
+    await sleep(1000);
+    M("t2_stage2");
+    click(q("#t2HintBtn")); await sleep(260);
+    M("t2_hint_neutral");
+    rec.checks.t2 = { a: p2.a, b: p2.b, beads: qa(".t2-bead").length, msg: txt("#t2NlMsg"), geom: beadGeom() };
+    const small = Math.min(p2.a, p2.b), big = Math.max(p2.a, p2.b), diff = big - small;
+    click(q(beadSel(small))); await sleep(60);
+    click(q(beadSel(big))); await sleep(140);
+    M("t2_prompt");
+    rec.checks.t2prompt = { msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length };
+    await sleep(1000 + diff * 650 + 700);
+    M("t2_hint_done");
+    rec.checks.t2done = { msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length, mids: qa(".t2-bead.mid").length };
+    click(tabBtn(3)); await sleep(220);
+    M("t3_init");
+    const p3 = t3AB(); const d3 = Math.abs(p3.a - p3.b);
+    click(keyEl(d3)); await sleep(1150);
+    M("t3_stage2");
+    click(tabBtn(4)); await sleep(220);
+    M("t4_init");
+    rec.checks.doc = { font: win.getComputedStyle(d.body).fontFamily.split(",")[0], pretendard: d.fonts ? d.fonts.check("700 16px Pretendard") : null };
+    rec.errors = errs.slice();
+    return rec;
+  }
+
+  /* ---------- 8) 뷰포트 레이아웃 스윕 (탭4 연습 힌트·도전) ---------- */
+  async function layoutT4(vw, vh) {
+    const rec = { vw, vh, m: {}, checks: {} };
+    const M = (label) => { rec.m[label] = measure(label); };
+    await loadApp(vw, vh);
+    click(tabBtn(4)); await sleep(180);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 4) && tries < 120) { click(tabBtn(1)); await sleep(50); click(tabBtn(4)); await sleep(70); p = chAB(); tries++; }
+    click(q("#chHintBtn")); await sleep(350);
+    M("t4_stars");
+    rec.checks.stars = { a: p.a, b: p.b, msg: txt("#chHintMsg"), cols: qa(".sh-col").length };
+    click(segBtn("challenge")); await sleep(260);
+    M("t4_challenge");
+    rec.checks.ch = { btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), hintHidden: q("#chHint").hidden, hintVis: vis(q("#chHint")) };
+    const pc = chAB();
+    click(keyEl(pc.a - pc.b)); await sleep(1700);
+    M("t4_challenge_next");
+    rec.errors = errs.slice();
+    return rec;
+  }
+
+  /* ---------- 9) 스크린샷 상태 ---------- */
+  async function shotTab2Prompt(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    const r0 = await prepT2(2, 4);
+    const p = r0.p;
+    await openT2Hint(p);
+    const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b);
+    click(q(beadSel(small))); await sleep(70);
+    click(q(beadSel(big)));
+    await sleep(180);
+    return { a: p.a, b: p.b, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, prog: txt("#progChip"), prompt: txt("#prompt") };
+  }
+  async function shotTab2Mid(vw, vh) {
+    // 아치 드로잉 중간 상태 (스크린샷 참고용)
+    const r = await shotTab2Prompt(vw, vh);
+    await sleep(1000 + 650 * 2 + 120);
+    return { ...r, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length };
+  }
+  async function shotTab4Challenge(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(180);
+    click(segBtn("challenge")); await sleep(280);
+    return { btnHidden: q("#chHintBtn").hidden, btnVis: vis(q("#chHintBtn")), hintHidden: q("#chHint").hidden, prog: txt("#progChip") };
+  }
+  async function shotTab4Star(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(150);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 4) && tries < 160) { click(tabBtn(1)); await sleep(50); click(tabBtn(4)); await sleep(75); p = chAB(); tries++; }
+    click(q("#chHintBtn")); await sleep(350);
+    return { a: p.a, b: p.b, msg: txt("#chHintMsg"), cols: qa(".sh-col").length };
+  }
+  async function shotTab4Rabbit(vw, vh) {
+    await loadApp(vw || 375, vh || 812);
+    click(tabBtn(4)); await sleep(150);
+    let p = chAB(), tries = 0;
+    while (!(p.b >= 2 && p.b <= 3) && tries < 140) { click(tabBtn(1)); await sleep(50); click(tabBtn(4)); await sleep(75); p = chAB(); tries++; }
+    click(q("#chHintBtn")); await sleep(p.b * 650 + 600);
+    return { a: p.a, b: p.b, msg: txt("#chHintMsg"), shown: qa("#chRabSvg .ch-arc.show").length };
+  }
+  async function shotTab2Done(vw, vh) {
+    const r = await shotTab2Prompt(vw, vh);
+    const diff = Math.abs(r.a - r.b);
+    await sleep(1000 + diff * 650 + 750);
+    return { ...r, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length, mids: qa(".t2-bead.mid").length };
+  }
+
+  return {
+    loadApp, measure, modalInfo, beadGeom, rabInfo,
+    timingTab2, cancelTab2, timingTab4, cancelTab4, challengeTests, starPhrase, layoutVP, layoutT4,
+    shotTab2Prompt, shotTab2Mid, shotTab2Done, shotTab4Challenge, shotTab4Star, shotTab4Rabbit
+  };
+})();
+</script>
+</body>
+</html>
