@@ -376,7 +376,7 @@
   /* ===== 텐프레임 2개 (● 기준수 · ★ 옮길 수, 드래그 + 톡! 이동) ===== */
   :root { --tf-cell: 22px; --tf-gap: 3px; --tf-pad: 5px; }
   @media (min-width: 641px) { :root { --tf-cell: 24px; --tf-gap: 3px; --tf-pad: 5px; } }
-  @media (min-width: 641px) and (max-height: 700px) { :root { --tf-cell: 22px; --tf-gap: 3px; --tf-pad: 4px; } }
+  @media (min-width: 641px) and (max-height: 700px) { :root { --tf-cell: 20px; --tf-gap: 3px; --tf-pad: 4px; } }
   .tf2 {
     position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: center; gap: 12px;
@@ -529,18 +529,18 @@
 
   /* 짧은 가로 화면(전자칠판·노트북 1024×640) 컴팩트 조정 */
   @media (min-width: 641px) and (max-height: 700px) {
-    .main-card { gap: 0; padding-top: 8px; padding-bottom: 8px; }
+    .main-card { gap: 0; padding-top: 6px; padding-bottom: 6px; }
     .head-row { min-height: 26px; }
     .card-head { gap: 0; }
     .chip, .seg-btn { min-height: 28px; padding-top: 3px; padding-bottom: 3px; }
     .t1-card { padding: 6px 14px 6px; }
     .t1-split { margin-top: 18px; }
     .t1-teneq { margin-top: 4px; }
-    .pad { margin-top: 6px; }
+    .pad { margin-top: 4px; }
     .t2-card { padding: 10px 14px 10px; }
-    .t3-card { padding: 6px 14px 6px; gap: 4px; }
-    .t3-split { margin-top: 16px; }
-    .hint-pill.big { min-height: 40px; padding: 7px 20px; margin-top: 0; font-size: 14px; }
+    .t3-card { padding: 5px 14px 5px; gap: 3px; }
+    .t3-split { margin-top: 14px; }
+    .hint-pill.big { min-height: 38px; padding: 6px 20px; margin-top: 0; font-size: 14px; }
   }
 
   /* 태블릿 세로처럼 긴 화면: 카드가 늘어나 빈 공간이 커지지 않게 내용 높이로 두고 워터마크를 맨 아래에 */
