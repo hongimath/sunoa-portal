@@ -254,13 +254,16 @@
   .t1-left { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; flex: 0 0 auto; }
   .t1-right { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; flex: 0 0 auto; }
   .t1-grid.split .t1-right { display: flex; animation: riseIn 0.32s ease both; }
-  .t1-right-in { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .t1-right-in { display: flex; flex-direction: column; align-items: center; gap: 10px; overflow: visible; padding: 4px 6px; }
+  /* v4 #1: 펄스 [ ? ] 가 커질 때 잘리지 않게 상위 래퍼는 overflow: visible + 여유 패딩 */
+  .t1-right-in, .t1-step2, .t1-step3, .cmp-eq, .diff-row { overflow: visible; }
+  .cmp-eq, .diff-row { padding: 4px 2px; }
   @media (min-width: 641px) {
     .t1-grid { flex-direction: row; gap: 0; }
     .t1-left { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
     .t1-grid.split .t1-left { width: calc(50% - 9px); }
     .t1-right { display: flex; width: 0; margin-left: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.12s, visibility 0s linear 0.5s; }
-    .t1-grid.split .t1-right { width: calc(50% - 9px); margin-left: 18px; opacity: 1; visibility: visible; animation: none; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.12s, visibility 0s linear 0s; }
+    .t1-grid.split .t1-right { width: calc(50% - 9px); margin-left: 18px; opacity: 1; visibility: visible; overflow: visible; animation: none; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.12s, visibility 0s linear 0s; }
     .t1-grid.noanim .t1-left, .t1-grid.noanim .t1-right { transition: none !important; }
   }
   @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -602,6 +605,96 @@
   @media (min-width: 641px) and (min-height: 860px) {
     .main-card { flex: 0 1 auto; }
     .board { padding: 10px 0; }
+  }
+
+  /* ===== v4 #2~#5: 태블릿 가로(1024×640·1024×768·1280×800) 확대 ===== */
+  @media (min-width: 900px) and (orientation: landscape) {
+    :root {
+      --itd-max: 92px;
+      --t1gap: 34px;
+      --t1g: 6px;
+      --sh-star: 44px;
+      --sh-link: 24px;
+    }
+
+    /* ---- v4 #2: 탭1 — 그림 카드 + 식 카드, 약 1.3~1.45배 확대 ---- */
+    .t1-grid { justify-content: center; }
+    .t1-grid:not(.split) .t1-left { max-width: 600px; }
+    .t1-left {
+      background: #FFFCF3; border: 2px solid #F0E3C4; border-radius: 24px;
+      padding: 10px 14px; gap: 8px;
+    }
+    .t1-leftpill { font-size: 15px; padding: 6px 16px; }
+    .t1-grid.split .t1-left { width: calc(55% - 11px); }
+    .t1-grid.split .t1-right {
+      width: calc(45% - 11px); margin-left: 22px; overflow: visible;
+      background: #F4FBF7; border: 2px solid #CFE7D8; border-radius: 24px;
+      padding: 12px 14px;
+    }
+    .t1-right-in { gap: 12px; }
+    .t1-step2 { gap: 10px; }
+    .t1-grid .cmp-eq { gap: 10px; }
+    .t1-grid .num-card.sm { width: 84px; height: 84px; font-size: 47px; border-radius: 20px; }
+    .t1-grid .eq-blank { width: 76px; height: 76px; font-size: 41px; border-radius: 20px; }
+    .t1-grid .op-btns { gap: 10px; }
+    .t1-grid .op-btn { min-width: 86px; height: 68px; font-size: 38px; border-radius: 18px; }
+    .t1-grid .diff-row { gap: 12px; }
+    .t1-grid .diff-label { font-size: 28px; }
+
+    /* ---- v4 #3: 탭2 — 1단계 기본 1.45배 확대 → 2단계·힌트에서 컴팩트로 축소 ---- */
+    .t2-panel {
+      max-width: 800px; padding: 22px 30px; gap: 16px; border-radius: 26px;
+      transition: padding 0.32s cubic-bezier(0.4, 0, 0.2, 1), gap 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .t2-panel .t2-top { gap: 16px; }
+    .t2-panel .num-card {
+      width: 98px; height: 98px; font-size: 55px; border-radius: 24px;
+      transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1), height 0.32s cubic-bezier(0.4, 0, 0.2, 1), font-size 0.32s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.32s ease;
+    }
+    .t2-panel .eq-blank {
+      width: 78px; height: 78px; font-size: 42px; border-radius: 20px;
+      transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1), height 0.32s cubic-bezier(0.4, 0, 0.2, 1), font-size 0.32s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.32s ease;
+    }
+    .t2-panel .t2-ops { gap: 12px; }
+    .t2-panel .op-btn {
+      min-width: 88px; height: 68px; font-size: 38px; border-radius: 18px;
+      transition: min-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), height 0.32s cubic-bezier(0.4, 0, 0.2, 1), font-size 0.32s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.32s ease;
+    }
+    .t2-panel .t2-difflabel { transition: font-size 0.32s ease; }
+    .t2-panel .hint-pill.big { transition: min-height 0.32s ease, padding 0.32s ease, font-size 0.32s ease; }
+    .t2-panel.s2 { max-width: 640px; padding: 10px 14px 8px; gap: 6px; }
+    .t2-panel.s2 .num-card { width: 66px; height: 66px; font-size: 37px; border-radius: 16px; }
+    .t2-panel.s2 .eq-blank { width: 52px; height: 52px; font-size: 28px; border-radius: 14px; }
+    .t2-panel.s2 .op-btn { min-width: 56px; height: 44px; font-size: 25px; border-radius: 15px; }
+    .t2-panel.s2 .t2-difflabel { font-size: 22px; }
+    .t2-panel.s2 .hint-pill.big { min-height: 40px; padding: 6px 20px; margin-top: 1px; font-size: 14px; }
+    .t2-panel.s2 .t2-nl-msg { font-size: 12px; }
+    .t2-panel.s2.hint-on { max-width: 800px; padding: 6px 12px 6px; gap: 3px; }
+
+    /* ---- v4 #5: 탭4 — 별 비교·토끼 수직선 힌트 확대 ---- */
+    .ch-panel { max-width: 860px; padding: 8px 16px; gap: 5px; }
+    .ch-eq-row { gap: 12px; }
+    .ch-panel .eq-big { font-size: 48px; }
+    .ch-panel .eq-blank.coral { width: 80px; height: 80px; font-size: 42px; border-radius: 22px; }
+    .ch-hint-msg { font-size: 22px; }
+    .star-hint { gap: 4px; }
+    .sh-grid { max-width: 620px; gap: 8px; }
+    .sh-link { border-left-width: 3.5px; margin: 2px 0; }
+    .ch-panel .hint-pill.big { min-height: 46px; padding: 9px 24px; font-size: 16px; }
+  }
+
+  /* ===== v4 #4: 탭3 부등호 힌트 버튼 — 파란 문제 카드 우상단 고정 (태블릿) ===== */
+  @media (min-width: 641px) {
+    .t3-card { position: relative; }
+    .t3-card .hint-pill {
+      position: absolute; top: 10px; right: 12px; z-index: 6;
+      min-height: 32px; padding: 6px 14px; font-size: 13px; letter-spacing: -0.01em;
+      border: 2px solid #EDB72E; background: #FFF8DC; color: #8A5A00;
+      box-shadow: 0 3px 0 rgba(237, 183, 46, 0.45);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .t3-card .hint-pill.on { background: #FFE9A8; border-color: #D99A0B; color: #7A4E00; box-shadow: 0 3px 0 rgba(217, 154, 11, 0.4); }
+    .t3-card .hint-pill:active { transform: translateY(2px); box-shadow: none; }
   }
 
   /* ===== 폰 세로 ===== */
@@ -1767,6 +1860,7 @@
     t2DiffRow.hidden = true; t2DiffRow.classList.remove("t2-reveal");
     t2Hint.hidden = true; t2NlSvg.innerHTML = ""; t2NlMsg.hidden = true; t2NlMsg.textContent = "";
     t2Panel.classList.remove("hint-on");
+    t2Panel.classList.remove("s2");
     t2HintBtn.hidden = true;
     t2HintBtn.classList.remove("on"); t2HintBtn.classList.remove("t2-reveal");
     t2HintBtn.setAttribute("aria-pressed", "false");
@@ -1792,6 +1886,7 @@
         if (st.tab !== 2 || st.mode !== "t2" || t2Cur !== q) return;
         t2Stage = 2;
         t2Lock = false;
+        t2Panel.classList.add("s2");
         t2Ops.hidden = true;
         t2DiffRow.hidden = false;
         t2DiffRow.classList.remove("t2-reveal"); void t2DiffRow.offsetWidth; t2DiffRow.classList.add("t2-reveal");
@@ -1934,6 +2029,7 @@
     t3ClearArrows();
     t3A.textContent = String(q.a); t3B.textContent = String(q.b);
     t3ApplyHint();
+    t3HintBtn.hidden = false;
     t3HintBtn.classList.remove("on");
     t3HintBtn.setAttribute("aria-pressed", "false");
     t3DiffBlank.textContent = "?"; t3DiffBlank.className = "eq-blank active";
@@ -1964,6 +2060,7 @@
       if (n === diff) {
         t3Stage = 2;
         t3Lock = true;
+        t3HintBtn.hidden = true;
         play("ding");
         t3DiffBlank.textContent = String(n);
         t3DiffBlank.className = "eq-blank filled";
@@ -2094,6 +2191,7 @@
     chHintReset();
     chHintBtn.classList.remove("on");
     chHintBtn.setAttribute("aria-pressed", "false");
+    chHintBtn.textContent = "💡 힌트 보기";
     /* v3: 🏆 도전! 10문제(실력 확인)에서는 💡 힌트 보기 버튼·힌트 영역을 완전히 숨긴다 (뺄셈 연습에만 표시) */
     chHintBtn.hidden = st.mode === "challenge";
     chEqRow.classList.remove("wrong");
@@ -2156,10 +2254,14 @@
   var CH_RAB_STEP = 650;
   function chRenderRabbitHint(q, run) {
     var W = Math.max(240, Math.round(chHint.clientWidth || 320));
-    var d = Math.min(34, Math.max(24, Math.floor((W - 8) / 11.5)));
+    /* v4 #5: 태블릿 가로에서는 토끼 수직선을 가로 폭에 맞게 크게 (폰은 기존 크기 유지) */
+    var wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
+    var d = Math.min(wide ? 48 : 34, Math.max(24, Math.floor((W - 8) / 11.5)));
     var x0 = 4 + d / 2, x9 = W - 4 - d / 2;
     var step = (x9 - x0) / 9;
-    var R = Math.round(Math.min(48, Math.max(36, d + 14)));
+    var R = Math.round(Math.min(wide ? 68 : 48, Math.max(36, d + 14)));
+    var kw = wide ? 1.25 : 1;
+    var tk = wide ? 9 : 7;
     var lineY = R + 8;
     var cy = lineY + 12 + d / 2;
     var H = Math.round(cy + d / 2 + 4);
@@ -2168,19 +2270,19 @@
     var X = function (n) { return round1(x0 + n * step); };
     var s = "";
     s += '<defs><marker id="chRabArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L10 5 L0 9 Z" fill="#F25F74"/></marker></defs>';
-    s += '<line x1="' + round1(x0 - d / 2) + '" y1="' + lineY + '" x2="' + round1(x9 + d / 2) + '" y2="' + lineY + '" stroke="#B9A88E" stroke-width="2.8" stroke-linecap="round"/>';
+    s += '<line x1="' + round1(x0 - d / 2) + '" y1="' + lineY + '" x2="' + round1(x9 + d / 2) + '" y2="' + lineY + '" stroke="#B9A88E" stroke-width="' + round1(2.8 * kw) + '" stroke-linecap="round"/>';
     for (var i = 0; i <= 9; i++) {
       var xi = X(i);
       var isLand = i === land;
-      s += '<line x1="' + xi + '" y1="' + (lineY - 7) + '" x2="' + xi + '" y2="' + (lineY + 7) + '" stroke="#8A7663" stroke-width="2.4" stroke-linecap="round"/>';
+      s += '<line x1="' + xi + '" y1="' + (lineY - tk) + '" x2="' + xi + '" y2="' + (lineY + tk) + '" stroke="#8A7663" stroke-width="' + round1(2.4 * kw) + '" stroke-linecap="round"/>';
       s += '<g class="ch-cell' + (isLand ? " ch-land" : "") + '" data-cn="' + i + '">' +
-        '<circle cx="' + xi + '" cy="' + round1(cy) + '" r="' + round1(d / 2) + '" fill="' + (isLand ? "#FFF1F3" : "#FFF7E6") + '" stroke="' + (isLand ? "#F25F74" : "#E0D2B2") + '" stroke-width="' + (isLand ? 2.6 : 2.2) + '"' + (isLand ? ' stroke-dasharray="4 3"' : "") + '/>' +
+        '<circle cx="' + xi + '" cy="' + round1(cy) + '" r="' + round1(d / 2) + '" fill="' + (isLand ? "#FFF1F3" : "#FFF7E6") + '" stroke="' + (isLand ? "#F25F74" : "#E0D2B2") + '" stroke-width="' + round1((isLand ? 2.6 : 2.2) * kw) + '"' + (isLand ? ' stroke-dasharray="4 3"' : "") + '/>' +
         '<text class="ch-cnum" x="' + xi + '" y="' + round1(cy + 0.4) + '" text-anchor="middle" dominant-baseline="central" font-size="' + Math.round(d * 0.56) + '" font-weight="800" fill="' + (isLand ? "#C62F48" : "#6B5D4C") + '" font-family="Pretendard, sans-serif">' + (isLand ? "?" : i) + '</text>' +
         '</g>';
     }
     for (var k = 0; k < q.b; k++) {
       var xa = X(q.a - k), xb = X(q.a - k - 1), xm = round1((xa + xb) / 2);
-      s += '<path class="ch-arc" data-ak="' + k + '" d="M' + xa + ' ' + lineY + ' Q' + xm + ' ' + round1(lineY - 2 * archH) + ' ' + xb + ' ' + lineY + '" fill="none" stroke="#F25F74" stroke-width="3.4" stroke-linecap="round" marker-end="url(#chRabArr)"/>';
+      s += '<path class="ch-arc" data-ak="' + k + '" d="M' + xa + ' ' + lineY + ' Q' + xm + ' ' + round1(lineY - 2 * archH) + ' ' + xb + ' ' + lineY + '" fill="none" stroke="#F25F74" stroke-width="' + round1(3.4 * kw) + '" stroke-linecap="round" marker-end="url(#chRabArr)"/>';
       s += '<text class="ch-alabel" data-ak="' + k + '" x="' + xm + '" y="' + round1(lineY - archH - 3) + '" text-anchor="middle" font-size="' + Math.round(Math.max(11, R * 0.3)) + '" font-weight="800" fill="#C62F48" font-family="Pretendard, sans-serif">' + (k + 1) + '</text>';
     }
     var rabX = X(q.a) - R / 2, rabY = lineY - R + 1;
@@ -2213,6 +2315,7 @@
     if (st.tab !== 4 || st.mode !== "practice") return;
     if (chLock || st.done) return;
     chHintOn = !chHintOn;
+    chHintBtn.textContent = chHintOn ? "💡 힌트 닫기" : "💡 힌트 보기";
     if (chHintOn) {
       chHint.hidden = false;
       chRenderHint(chCur);
