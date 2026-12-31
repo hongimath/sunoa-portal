@@ -160,6 +160,10 @@ window.QA = (function () {
       + " .tf-frame.base.flash{animation:none!important} .tf-cell.pop .tf-star{animation:none!important} .tf2.dragging .tf-frame.base .tf-cell.slot{animation:none!important}";
     d.head.appendChild(st);
   }
+  const keyEl = (n) => qa(".key[data-n]").filter((b) => b.getAttribute("data-n") === String(n)).find((b) => !b.parentElement.hidden);
+  const pressKey = (n) => { const k = keyEl(n); if (!k) throw new Error("key hidden: " + n); click(k); };
+  function fastOn(ms) { win.eval("window.__oST = window.setTimeout; window.setTimeout = function(fn, t){ return window.__oST(fn, Math.min(t || 0, " + (ms || 15) + ")); };"); }
+  function fastOff() { win.eval("if (window.__oST) window.setTimeout = window.__oST;"); }
   const tabBtn = (t) => q('.tab[data-tab="' + t + '"]');
   const segBtn = (m) => qa(".seg-btn").find((b) => b.getAttribute("data-mode") === m);
   async function clickTab(t) { click(tabBtn(t)); await sleep(170); }
@@ -202,11 +206,45 @@ window.QA = (function () {
     return out;
   }
 
+  /* 실제 플레이로 완료 모달 띄우기: 탭1 10문제 완주 / 탭3 연습 10문제 완주 */
+  async function celebFlowTest(vw, vh) {
+    const out = { vp: vw + "x" + vh };
+    await loadApp(vw, vh);
+    fastOn(2);
+    const seen = [];
+    for (let i = 0; i < 10; i++) {
+      if (q("#celebOverlay").classList.contains("show")) break;
+      const a = Number(txt("#t1A")), b = Number(txt("#t1B")), need = 10 - a, rem = b - need, sum = a + b;
+      seen.push({ a, b, prog: txt("#progChip") });
+      pressKey(need); await sleep(30);
+      pressKey(rem); await sleep(30);
+      pressKey(sum); await sleep(50);
+    }
+    await sleep(400);
+    out.t1 = { questions: seen, modal: modalInfo(), m: measure("celeb-t1") };
+    fastOff();
+    await loadApp(vw, vh);
+    await clickTab(3);
+    fastOn(2);
+    const qs3 = [];
+    for (let i = 0; i < 10; i++) {
+      if (q("#celebOverlay").classList.contains("show")) break;
+      const a = Number(txt("#t3A")), b = Number(txt("#t3B"));
+      qs3.push({ a, b, prog: txt("#progChip") });
+      pressKey(a + b); await sleep(50);
+    }
+    await sleep(400);
+    out.t3practice = { questions: qs3, modal: modalInfo(), m: measure("celeb-t3practice") };
+    fastOff();
+    out.errors = errs.slice();
+    return out;
+  }
+
   /* 스크린샷 */
   async function shotTab3Practice1024() { await loadApp(1024, 640); await clickTab(3); freeze(); return { prompt: promptDetail(), m: measure("shot-t3-practice-1024") }; }
   async function shotTab3Practice375() { await loadApp(375, 812); await clickTab(3); freeze(); return { prompt: promptDetail(), m: measure("shot-t3-practice-375") }; }
 
-  return { loadApp, measure, promptDetail, modalInfo, freeze, clickTab, clickSeg, tab3PromptTest, celebTest, shotTab3Practice1024, shotTab3Practice375, errors: () => errs.slice() };
+  return { loadApp, measure, promptDetail, modalInfo, freeze, pressKey, clickTab, clickSeg, tab3PromptTest, celebFlowTest, shotTab3Practice1024, shotTab3Practice375, errors: () => errs.slice() };
 })();
 </script>
 </body>
