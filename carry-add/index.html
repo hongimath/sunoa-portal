@@ -162,20 +162,30 @@
     box-shadow: 0 8px 24px rgba(100, 80, 20, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0;
     min-height: 0; min-width: 0;
   }
 
-  .card-head { display: flex; flex-direction: column; align-items: stretch; gap: 6px; flex-shrink: 0; min-width: 0; }
+  .card-head { display: flex; flex-direction: column; align-items: stretch; gap: 0; flex-shrink: 0; min-width: 0; }
   .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 32px; }
   .prog-chip {
     background: #EFFAF5; border: 1.5px solid #9EDBC2; color: #1F7A5A;
     font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
     white-space: nowrap; flex-shrink: 0;
   }
+  /* 칩 줄과 문제 카드 사이: 안내 문구는 그 공간의 세로 정중앙(1fr 행), 카드는 가운데 행 */
+  .play {
+    flex: 1 1 auto; min-height: 0; min-width: 0; width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    align-items: center; justify-items: center;
+  }
   .prompt {
-    font-size: clamp(14px, 1.7vw, 19px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
-    text-align: center; line-height: 1.3; min-width: 0; word-break: keep-all;
+    grid-column: 1; grid-row: 1; align-self: center; justify-self: center;
+    font-size: clamp(18px, 1.85vw, 21px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
+    text-align: center; line-height: 1.3; min-width: 0; max-width: 100%; padding: 0 4px; margin: 0;
+    word-break: keep-all; text-wrap: balance;
   }
   .prompt.ok { color: #1F7A5A; }
 
@@ -204,7 +214,7 @@
   .seg-btn:active { transform: translateY(1px); }
 
   /* ===== 보드 공통 ===== */
-  .board { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--b-gap); min-height: 0; min-width: 0; width: 100%; }
+  .board { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--b-gap); min-height: 0; min-width: 0; width: 100%; }
 
   /* ===== 공통 숫자 · 빈칸 ===== */
   .eq-op { font-size: var(--op-fs); font-weight: 800; color: #4A4038; line-height: 1; flex-shrink: 0; }
@@ -262,29 +272,33 @@
   .t1-card.shake, .t2-card.shake, .t3-card.shake { animation: shakeX 0.4s ease; }
   .ovl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
 
+  /* 숫자 칸·가르기 칸 열 너비를 고정해 가르기 칸이 '+' 위치를 밀지 않게 한다 */
   .t1-grid, .t3-grid {
     position: relative; z-index: 1;
-    display: grid; grid-template-columns: auto auto auto auto auto;
+    display: grid;
+    grid-template-columns: calc(var(--num-fs) * 1.05) auto calc(var(--num-fs) * 1.05) auto var(--blank-lg);
     align-items: center; justify-items: center; column-gap: var(--eq-gap);
   }
   .t1-num, .t3-num {
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: var(--num-fs); font-weight: 800; color: #2C2418; line-height: 1; min-width: 1.05em;
+    width: calc(var(--num-fs) * 1.05);
+    font-size: var(--num-fs); font-weight: 800; color: #2C2418; line-height: 1;
   }
   .t1-eq.prev { opacity: 0.5; }
-  .t1-split { grid-column: 3; grid-row: 2; display: flex; gap: 8px; margin-top: 24px; }
-  .t3-split { grid-column: 3; grid-row: 2; display: flex; gap: 8px; margin-top: 24px; }
+  .t1-split, .t3-split { grid-column: 3; grid-row: 2; justify-self: center; display: flex; gap: 8px; margin-top: 24px; }
+  .t3-split.front { grid-column: 1; }
 
   .t1-teneq {
     position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: center; gap: var(--eq-gap);
+    margin-top: 8px;
     visibility: hidden; opacity: 0;
   }
   .t1-teneq.on { visibility: visible; opacity: 1; animation: riseIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   .t1-ten { font-size: var(--ten-fs); font-weight: 800; color: #1F7A5A; line-height: 1; }
-  .t1-num.sm { font-size: var(--ten-fs); }
+  .t1-num.sm { width: auto; font-size: var(--ten-fs); }
 
-  /* 핑크 알약 묶음 + 10! 배지 */
+  /* 핑크 알약 묶음 + 10 배지 */
   .hat { fill: none; stroke: var(--red); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
   .pill-line { stroke: #F796A6; stroke-linecap: round; opacity: 0; transition: opacity 0.18s ease; }
   .pill-badge {
@@ -305,14 +319,18 @@
     background: #EAF7EF; border: 2.5px solid #8FD3AE; border-radius: 24px;
     padding: 16px 16px 16px; gap: 0;
   }
+  /* 모든 칸(a·b·10·빈칸)을 같은 폭으로 맞춰 윗 식과 아랫 식의 '+'가 모두 정중앙 */
   .t2-grid {
     position: relative; z-index: 1;
-    display: grid; grid-template-columns: auto auto auto auto auto;
+    display: grid;
+    grid-template-columns: calc(var(--num-fs-lg) * 1.05) auto calc(var(--num-fs-lg) * 1.05) auto calc(var(--num-fs-lg) * 1.05);
     align-items: center; justify-items: center;
     column-gap: var(--eq-gap); row-gap: var(--row-gap);
   }
-  .t2-num { display: inline-flex; align-items: center; justify-content: center; font-size: var(--num-fs-lg); font-weight: 800; color: #2C2418; line-height: 1; min-width: 1.05em; }
-  .t2-ten { display: inline-flex; align-items: center; justify-content: center; font-size: var(--num-fs-lg); font-weight: 800; color: #1F7A5A; line-height: 1; }
+  .t2-num, .t2-ten { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--num-fs-lg) * 1.05); font-size: var(--num-fs-lg); font-weight: 800; line-height: 1; }
+  .t2-num { color: #2C2418; }
+  .t2-ten { color: #1F7A5A; }
+  #t2Blank, #t2RemBlank { width: calc(var(--num-fs-lg) * 1.05); height: calc(var(--num-fs-lg) * 1.05); border-radius: 20px; }
   .t2-eq-op { font-size: var(--op-fs); font-weight: 800; color: #4A4038; line-height: 1; }
   .t2-arrow { fill: none; stroke: var(--purple); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
   .t2-arrow#t2ArrUp { transition: stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease; }
@@ -348,7 +366,7 @@
   .hint-pill.big:disabled { opacity: 0.45; cursor: default; box-shadow: none; transform: none; }
 
   /* ===== 숫자 키패드 ===== */
-  .pad { display: grid; gap: 6px; flex-shrink: 0; width: 100%; }
+  .pad { display: grid; gap: 6px; flex-shrink: 0; width: 100%; margin-top: 8px; }
   .pad-s { grid-template-columns: repeat(5, 1fr); }
   .pad-b { grid-template-columns: repeat(4, 1fr); }
   .key {
@@ -446,12 +464,14 @@
 
   /* 짧은 가로 화면(전자칠판·노트북 1024×640) 컴팩트 조정 */
   @media (min-width: 641px) and (max-height: 700px) {
-    .main-card { gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+    .main-card { gap: 0; padding-top: 10px; padding-bottom: 10px; }
     .head-row { min-height: 26px; }
-    .card-head { gap: 4px; }
+    .card-head { gap: 0; }
     .chip, .seg-btn { min-height: 28px; padding-top: 3px; padding-bottom: 3px; }
     .t1-card { padding: 8px 14px 8px; }
     .t1-split, .t3-split { margin-top: 20px; }
+    .t1-teneq { margin-top: 6px; }
+    .pad { margin-top: 6px; }
     .t2-card { padding: 10px 14px 10px; }
     .t3-card { padding: 8px 14px 8px; gap: 5px; }
     .hint-pill.big { min-height: 40px; padding: 7px 20px; margin-top: 2px; font-size: 14px; }
@@ -478,15 +498,15 @@
     .sound-btn { font-size: 11px; padding: 5px 8px; }
     .tabs { gap: 5px; }
     .tab { font-size: 12.5px; padding: 6px 2px; border-radius: 11px; white-space: normal; min-height: 44px; letter-spacing: -0.02em; }
-    .main-card { padding: 10px 12px 10px; border-radius: 22px; gap: 8px; }
-    .card-head { gap: 6px; }
+    .main-card { padding: 10px 12px 10px; border-radius: 22px; gap: 0; }
+    .card-head { gap: 0; }
     .head-row { flex-wrap: wrap; gap: 6px; min-height: 0; }
     .prog-chip { font-size: 12px; padding: 4px 10px; }
     .stage-chips { order: 3; flex: 1 0 100%; gap: 4px; }
     .chip { flex: 1 1 0; font-size: 11px; padding: 4px 2px; min-height: 30px; }
     .seg { margin-left: auto; gap: 5px; }
     .seg-btn { font-size: 11.5px; padding: 6px 9px; min-height: 34px; }
-    .prompt { font-size: 14px; line-height: 1.3; }
+    .prompt { font-size: 17px; line-height: 1.3; }
     .t1-card { padding: 10px 10px 10px; border-radius: 20px; }
     .t1-split, .t3-split { margin-top: 22px; gap: 6px; }
     .t2-card { padding: 12px 10px 12px; border-radius: 20px; }
@@ -556,8 +576,10 @@
           <button class="seg-btn ch" type="button" data-mode="challenge" role="tab" aria-selected="false">🏆 도전! 10문제</button>
         </div>
       </div>
-      <div class="prompt" id="prompt" aria-live="polite">9가 10이 되려면 몇이 필요할까요?</div>
     </div>
+
+    <div class="play">
+    <div class="prompt" id="prompt" aria-live="polite">9가 10이 되려면 몇이 필요할까요?</div>
 
     <!-- ===== 탭1: 뒤의 수 가르기 ===== -->
     <section class="board" id="board1">
@@ -566,7 +588,7 @@
           <line class="pill-line" id="t1PillLine" x1="0" y1="0" x2="0" y2="0"></line>
           <path class="hat" id="t1Hat" d=""></path>
         </svg>
-        <span class="pill-badge" id="t1Badge" aria-hidden="true">10!</span>
+        <span class="pill-badge" id="t1Badge" aria-hidden="true">10</span>
         <div class="t1-grid" id="t1Eq">
           <span class="t1-num" id="t1A">9</span>
           <span class="eq-op">+</span>
@@ -620,7 +642,7 @@
           <line class="pill-line" id="t3PillLine" x1="0" y1="0" x2="0" y2="0"></line>
           <path class="hat" id="t3Hat" d=""></path>
         </svg>
-        <span class="pill-badge" id="t3Badge" aria-hidden="true">10!</span>
+        <span class="pill-badge" id="t3Badge" aria-hidden="true">10</span>
         <div class="t3-grid" id="t3Grid">
           <span class="t3-num" id="t3A">6</span>
           <span class="eq-op">+</span>
@@ -628,13 +650,14 @@
           <span class="eq-op">=</span>
           <span class="eq-blank lg" id="t3Blank">?</span>
           <div class="t3-split" id="t3Split" hidden>
-            <span class="split-box filled" id="t3HL">1</span>
-            <span class="split-box filled" id="t3HR">7</span>
+            <span class="split-box dim" id="t3HL">?</span>
+            <span class="split-box dim" id="t3HR">?</span>
           </div>
         </div>
         <button class="hint-pill big" id="t3HintBtn" type="button" aria-pressed="false">💡 힌트 보기</button>
       </div>
     </section>
+    </div>
 
     <div class="pad pad-s" id="padSmall" role="group" aria-label="숫자 선택 (1~9)">
       <button class="key" type="button" data-n="1">1</button>
@@ -747,7 +770,7 @@
       tone(246.94, 0, 0.14, "triangle", 0.11, 233.08);
       tone(196, 0.13, 0.22, "triangle", 0.1, 174.61);
     },
-    ten: function () { /* 10! 알약 묶음 톡! */
+    ten: function () { /* 10 알약 묶음 톡! */
       tone(880, 0, 0.09, "triangle", 0.11);
       tone(1174.66, 0.07, 0.14, "triangle", 0.12);
       tone(1568, 0.14, 0.24, "sine", 0.1);
@@ -805,6 +828,7 @@
   var t1Stage = 0, t1Deck = [], t1Idx = 0, t1Cur = null, t1Step = 1, t1Lock = false, t1PillOn = false;
   var t2Stage = 0, t2Deck = [], t2Idx = 0, t2Cur = null, t2Step = 1, t2Lock = false;
   var t3Deck = [], t3Idx = 0, t3Cur = null, t3Lock = false, t3Busy = false, t3Answered = false, t3HintOn = false;
+  var t3HintSide = "back", t3SplitStep = 0, t3BasePrompt = "";
 
   var leaveAction = null, celebKind = "t1";
   var stepPrompt = "";
@@ -876,7 +900,7 @@
   function josaI(n) { return hasBatchim(n) ? "이" : "가"; }
   function josaNeun(n) { return hasBatchim(n) ? "은" : "는"; }
 
-  /* ================= 도형 오버레이 (∧ 가르기 선 · 10! 알약 묶음) ================= */
+  /* ================= 도형 오버레이 (∧ 가르기 선 · 10 알약 묶음) ================= */
   function n1(v) { return Math.round(v * 10) / 10; }
   function baseOf(card) {
     var r = card.getBoundingClientRect();
@@ -965,11 +989,20 @@
       t3Badge.classList.remove("show");
       return;
     }
-    var b = relOf(t3B, base), l = relOf(t3HL, base), r = relOf(t3HR, base);
-    var apexX = (l.cx + r.cx) / 2, apexY = b.b + 5;
+    /* 앞수 가르기(a<b)는 a 아래, 뒷수 가르기(a>=b)는 b 아래 */
+    var host = t3HintSide === "front" ? t3A : t3B;
+    var h = relOf(host, base), l = relOf(t3HL, base), r = relOf(t3HR, base);
+    var apexX = (l.cx + r.cx) / 2, apexY = h.b + 5;
     drawHat(t3Hat, base, apexX, apexY, t3HL, t3HR);
-    var sw = Math.max(28, Math.round(t3A.offsetHeight * 0.8));
-    drawPill(t3PillLine, t3Badge, base, t3A, t3HL, sw);
+    if (t3SplitStep >= 2) {
+      var bigEl = t3HintSide === "front" ? t3B : t3A;
+      var compEl = t3HintSide === "front" ? t3HR : t3HL;
+      var sw = Math.max(28, Math.round(t3A.offsetHeight * 0.8));
+      drawPill(t3PillLine, t3Badge, base, bigEl, compEl, sw);
+    } else {
+      t3PillLine.style.opacity = "0";
+      t3Badge.classList.remove("show");
+    }
   }
 
   /* ================= 탭1: 뒤의 수 가르기 ================= */
@@ -1249,10 +1282,13 @@
   }
   function t3ClearHintArt() {
     t3Split.hidden = true;
-    t3HL.textContent = ""; t3HR.textContent = "";
+    t3Split.classList.remove("front");
+    t3HL.textContent = "?"; t3HL.className = "split-box dim";
+    t3HR.textContent = "?"; t3HR.className = "split-box dim";
     t3Badge.classList.remove("show");
     t3PillLine.style.opacity = "0";
     t3Hat.setAttribute("d", "");
+    t3HintSide = "back"; t3SplitStep = 0;
   }
   function t3RenderQ() {
     clearTimers();
@@ -1267,20 +1303,37 @@
     showPadBig();
     progChip.textContent = (st.mode === "challenge" ? "도전 " : "연습 ") + (t3Idx + 1) + " / 10";
     var pr = st.mode === "challenge" ? "도전! 10문제! 힌트 없이 풀어 보세요!" : "가로 덧셈을 해 보세요! 알맞은 수를 눌러 보세요!";
+    t3BasePrompt = pr;
     stepPrompt = pr;
     setPrompt(pr, false);
     layoutT3();
   }
+  /* 연습 힌트: 큰 수를 10으로 만드는 작은 수 가르기(빈칸 ? ?) — 숫자 스포일러 없음 */
+  function t3HintTargets(q) {
+    var front = q.a < q.b;
+    var big = front ? q.b : q.a;
+    var small = front ? q.a : q.b;
+    return { front: front, big: big, small: small, comp: 10 - big, rem: small - (10 - big) };
+  }
   function t3ToggleHint() {
     if (st.tab !== 3 || st.mode !== "practice" || t3Lock || st.done) return;
+    var q = t3Cur;
     if (!t3HintOn) {
-      var q = t3Cur;
+      var tg = t3HintTargets(q);
       t3HintOn = true;
-      t3HL.textContent = String(q.need);
-      t3HR.textContent = String(q.rem);
+      t3HintSide = tg.front ? "front" : "back";
       t3Split.hidden = false;
+      t3Split.classList.toggle("front", tg.front);
+      var compBox = tg.front ? t3HR : t3HL;
+      var remBox = tg.front ? t3HL : t3HR;
+      compBox.textContent = "?"; compBox.className = "split-box active";
+      remBox.textContent = "?"; remBox.className = "split-box dim";
+      t3SplitStep = 0;
       t3HintBtn.classList.add("on");
       t3HintBtn.setAttribute("aria-pressed", "true");
+      padSmall.hidden = false; padBig.hidden = false;
+      stepPrompt = tg.big + josaI(tg.big) + " 10이 되려면 " + tg.small + josaEul(tg.small) + " 어떻게 갈라야 할까요?";
+      setPrompt(stepPrompt, false);
       play("tap");
       layoutT3();
     } else {
@@ -1288,15 +1341,61 @@
       t3ClearHintArt();
       t3HintBtn.classList.remove("on");
       t3HintBtn.setAttribute("aria-pressed", "false");
+      showPadBig();
+      stepPrompt = t3BasePrompt;
+      setPrompt(t3BasePrompt, false);
       play("tap");
     }
   }
   t3HintBtn.addEventListener("click", t3ToggleHint);
 
+  function t3HintWrong(n) {
+    play("wrong");
+    restartClass(t3Card, "shake", 400);
+    flashKey(n, "wrong-flash", 360);
+    var keep = stepPrompt;
+    setPrompt("다시 한 번!", false);
+    later(function () {
+      if (st.tab === 3 && st.mode === "practice" && !t3Lock && !st.done && promptEl.textContent === "다시 한 번!") setPrompt(keep, false);
+    }, 800);
+  }
+  function t3AnswerHintSplit(n) {
+    var q = t3Cur;
+    var tg = t3HintTargets(q);
+    var compBox = tg.front ? t3HR : t3HL;
+    var remBox = tg.front ? t3HL : t3HR;
+    if (t3SplitStep === 0) {
+      if (n === tg.comp) {
+        compBox.textContent = String(n); compBox.className = "split-box filled";
+        remBox.className = "split-box active";
+        t3SplitStep = 1;
+        play("ding");
+        flashKey(n, "ok-flash", 420);
+        layoutT3();
+      } else {
+        t3HintWrong(n);
+      }
+    } else if (t3SplitStep === 1) {
+      if (n === tg.rem) {
+        remBox.textContent = String(n); remBox.className = "split-box filled";
+        t3SplitStep = 2;
+        play("ding"); play("ten");
+        flashKey(n, "ok-flash", 420);
+        showPadBig();
+        stepPrompt = "10" + josaGwa(10) + " " + tg.rem + josaEul(tg.rem) + " 더하면?";
+        setPrompt(stepPrompt, false);
+        layoutT3();
+      } else {
+        t3HintWrong(n);
+      }
+    }
+  }
+
   function t3Answer(n) {
     if (t3Lock || st.done) return;
     var q = t3Cur;
     t3Answered = true;
+    if (t3HintOn && st.mode === "practice" && t3SplitStep < 2 && n <= 9) { t3AnswerHintSplit(n); return; }
     if (n === q.sum) {
       t3Lock = true; t3Busy = true;
       play("ding");

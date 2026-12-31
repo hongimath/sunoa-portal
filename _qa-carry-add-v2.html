@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>QA harness carry-add v2 (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #f { position: fixed; left: 0; top: 0; border: 0; background: #fff; z-index: 5; display: block; }
+  #qa-out { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" aria-hidden="true"></iframe>
+<pre id="qa-out">PENDING</pre>
+<script>
+window.QA = (function () {
+  const f = document.getElementById("f");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let d = null, win = null, errs = [];
+
+  function waitLoad(ms) {
+    return new Promise((r) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; r(); } }, ms || 9000);
+      f.onload = () => { if (!done) { done = true; clearTimeout(to); r(); } };
+    });
+  }
+  async function loadApp(vw, vh) {
+    f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.src = "./carry-add/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    await waitLoad();
+    await sleep(420);
+    d = f.contentDocument; win = f.contentWindow;
+    try { await d.fonts.ready; } catch (e) {}
+    await sleep(160);
+    errs = [];
+    try { win.addEventListener("error", (e) => errs.push(String(e.message || e.error))); } catch (e) {}
+    try { win.addEventListener("unhandledrejection", (e) => errs.push("rejection: " + String(e.reason))); } catch (e) {}
+    try {
+      const ce = win.console.error.bind(win.console);
+      win.console.error = function () { errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); ce.apply(null, arguments); };
+    } catch (e) {}
+    return { vp: vw + "x" + vh, inner: [win.innerWidth, win.innerHeight], errors: errs.slice() };
+  }
+
+  const q = (s) => d.querySelector(s);
+  const qa = (s) => Array.from(d.querySelectorAll(s));
+  const click = (el) => { if (!el) throw new Error("click: null"); if (typeof el.click === "function") el.click(); else el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true })); };
+  const txt = (s) => { const e = typeof s === "string" ? q(s) : s; return e ? e.textContent.replace(/\s+/g, " ").trim() : null; };
+  const rawTxt = (s) => { const e = typeof s === "string" ? q(s) : s; return e ? e.textContent : null; };
+  const vis = (el) => {
+    if (!el) return false;
+    if (el.hasAttribute && el.hasAttribute("hidden")) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const cs = win.getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.01;
+  };
+  const keyEl = (n) => qa(".key[data-n]").filter((b) => b.getAttribute("data-n") === String(n)).find((b) => !b.parentElement.hidden);
+  const pressKey = (n) => { const k = keyEl(n); if (!k) throw new Error("key hidden: " + n); click(k); };
+  const tabBtn = (t) => q('.tab[data-tab="' + t + '"]');
+  const segBtn = (m) => qa(".seg-btn").find((b) => b.getAttribute("data-mode") === m);
+  const t1Chip = (a) => qa("#t1Chips .chip").find((b) => b.getAttribute("data-a") === String(a));
+  const t2Chip = (s) => qa("#t2Chips .chip").find((b) => b.getAttribute("data-s") === String(s));
+  const R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; };
+  function tr(el) { const rg = d.createRange(); rg.selectNodeContents(el); const b = rg.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }
+  function brokenCount() { return qa("img").filter((im) => !(im.complete && im.naturalWidth > 0)).length; }
+  function overlap(a, b) { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0 && oy > 0 ? Math.round(ox * oy) : 0; }
+
+  function batchim(n) { if (n === 10) return true; const x = n % 10; if (x === 0) return true; return [1, 3, 6, 7, 8].indexOf(x) >= 0; }
+  const eul = (n) => batchim(n) ? "을" : "를";
+  const gwa = (n) => batchim(n) ? "과" : "와";
+  const iga = (n) => batchim(n) ? "이" : "가";
+  const neun = (n) => batchim(n) ? "은" : "는";
+
+  function measure(label) {
+    const de = d.documentElement;
+    const overX = Math.max(0, de.scrollWidth - de.clientWidth);
+    const overY = Math.max(0, de.scrollHeight - de.clientHeight);
+    let worstR = 0, worstSel = "", worstB = 0, worstBSel = "";
+    qa("body *").forEach((el) => {
+      if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.position === "fixed") return;
+      if (r.right > de.clientWidth + 1.2) { const o = r.right - de.clientWidth; if (o > worstR) { worstR = o; worstSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40); } }
+      if (r.bottom > de.clientHeight + 1.2) { const o = r.bottom - de.clientHeight; if (o > worstB) { worstB = o; worstBSel = el.tagName + "." + String(el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40); } }
+    });
+    const regions = [];
+    [".topbar", ".tabs", ".card-head", ".play", ".board:not([hidden])", ".pad:not([hidden])", ".sunoa-wm"].forEach((sel) => {
+      const el = q(sel);
+      if (vis(el)) { const r = el.getBoundingClientRect(); regions.push({ sel, el, l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+    });
+    const overlaps = [];
+    for (let i = 0; i < regions.length; i++) for (let j = i + 1; j < regions.length; j++) {
+      const a = regions[i], b = regions[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+      const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (ox > 2 && oy > 2) overlaps.push(a.sel + "x" + b.sel + "(" + Math.round(ox) + "x" + Math.round(oy) + ")");
+    }
+    const wm = q(".sunoa-wm"), wmImg = q(".sunoa-wm img");
+    const wmR = wm ? R(wm) : null;
+    const wmCenterOff = wm ? Math.round(Math.abs((wmR.l + wmR.r) / 2 - de.clientWidth / 2) * 10) / 10 : null;
+    const bodyText = d.body.innerText || "";
+    return {
+      label, vw: win.innerWidth, vh: win.innerHeight,
+      overX: Math.round(overX), overY: Math.round(overY),
+      worstR: Math.round(worstR * 10) / 10, worstSel, worstB: Math.round(worstB * 10) / 10, worstBSel,
+      broken: brokenCount(), overlaps,
+      wmVis: vis(wm), wmSrc: wmImg ? wmImg.getAttribute("src") : null, wmCap: txt(".sunoa-wm-cap"), wmCenterOff,
+      font: win.getComputedStyle(d.body).fontFamily.split(",")[0],
+      fontSyn: win.getComputedStyle(q(".title")).fontSynthesis,
+      jjok: (bodyText.match(/쪽/g) || []).length,
+      bang10: (bodyText.match(/10!/g) || []).length,
+      errors: errs.slice()
+    };
+  }
+
+  function promptInfo() {
+    const p = q("#prompt"), hr = q(".head-row");
+    const board = q(".board:not([hidden])");
+    const card = board.firstElementChild;
+    const pr = R(p), ar = R(hr), cr = R(card);
+    const cs = win.getComputedStyle(p);
+    const lh = parseFloat(cs.lineHeight);
+    const mid = (ar.b + cr.t) / 2;
+    return {
+      text: txt(p), fs: cs.fontSize, fw: cs.fontWeight, lh: cs.lineHeight,
+      h: Math.round(pr.h), lines: Math.round(pr.h / lh),
+      centerOff: +((pr.cy - mid)).toFixed(1),
+      topGap: +(pr.t - ar.b).toFixed(1), botGap: +(cr.t - pr.b).toFixed(1),
+      cardTop: Math.round(cr.t), headBottom: Math.round(ar.b),
+      overlapsChips: overlap(pr, ar), overlapsCard: overlap(pr, cr),
+      left: Math.round(pr.l), right: Math.round(pr.r), vw: win.innerWidth
+    };
+  }
+
+  function gaps3(lEl, opEl, rEl, rIsBox) {
+    const L = tr(lEl), P = tr(opEl);
+    const Rr = rIsBox ? R(rEl) : tr(rEl);
+    const gl = +(P.l - L.r).toFixed(1), gr = +(Rr.l - P.r).toFixed(1);
+    return { left: gl, right: gr, diff: +Math.abs(gl - gr).toFixed(1) };
+  }
+  function eqGaps() {
+    const out = {};
+    const b1 = q("#board1"), b2 = q("#board2"), b3 = q("#board3");
+    if (!b1.hidden) {
+      const c = q("#t1Eq").children;
+      out.t1top = gaps3(c[0], c[1], c[2], false);
+      out.t1eq = gaps3(c[2], c[3], c[4], true);
+      const t = q("#t1TenEq").children;
+      out.t1ten = gaps3(t[0], t[1], t[2], false);
+      if (q("#t1TenEq").classList.contains("on")) out.t1tenEq = gaps3(t[2], t[3], t[4], true);
+    }
+    if (!b2.hidden) {
+      const c = q("#t2Grid").children;
+      out.t2top = gaps3(c[0], c[1], c[2], false);
+      out.t2eq = gaps3(c[2], c[3], c[4], true);
+      out.t2ten = gaps3(c[5], c[6], c[7], true);
+    }
+    if (!b3.hidden) {
+      const c = q("#t3Grid").children;
+      out.t3top = gaps3(c[0], c[1], c[2], false);
+      out.t3eq = gaps3(c[2], c[3], c[4], true);
+    }
+    return out;
+  }
+
+  function badgeInfo(cardSel, badgeSel, aSel, lSel) {
+    const card = q(cardSel), badge = q(badgeSel), a = q(aSel), l = q(lSel);
+    if (!card || !badge) return null;
+    const cr = R(card), br = R(badge), ar = R(a), lr = R(l);
+    const inside = br.l >= cr.l - 0.5 && br.r <= cr.r + 0.5 && br.t >= cr.t - 0.5 && br.b <= cr.b + 0.5;
+    const ov = (x, y) => Math.max(0, Math.min(x.r, y.r) - Math.max(x.l, y.l)) * Math.max(0, Math.min(x.b, y.b) - Math.max(x.t, y.t));
+    const tenEq = q("#t1TenEq");
+    const out = {
+      shown: badge.classList.contains("show"), vis: vis(badge), text: txt(badge),
+      insideCard: inside, overlapA: Math.round(ov(br, ar)), overlapL: Math.round(ov(br, lr)),
+      pos: [Math.round(br.l - cr.l), Math.round(br.t - cr.t)], cardWH: [Math.round(cr.w), Math.round(cr.h)]
+    };
+    if (badgeSel === "#t1Badge" && vis(tenEq)) {
+      out.overlapTenEq = qa("#t1TenEq > *").reduce((s, e) => s + (vis(e) ? Math.round(ov(br, R(e))) : 0), 0);
+      out.gapToTenEq = Math.round(R(tenEq).t - br.b);
+    }
+    return out;
+  }
+
+  function t1Info() {
+    return {
+      prog: txt("#progChip"), prompt: txt("#prompt"), a: txt("#t1A"), b: txt("#t1B"),
+      blank: txt("#t1Blank"), blankCls: q("#t1Blank").className,
+      L: txt("#t1L"), Lcls: q("#t1L").className, R: txt("#t1R"), Rcls: q("#t1R").className,
+      splitVis: vis(q("#t1Split")), hatD: (q("#t1Hat").getAttribute("d") || "").length,
+      pillOpacity: Number(win.getComputedStyle(q("#t1PillLine")).opacity),
+      pillStroke: q("#t1PillLine").getAttribute("stroke-width"),
+      final: txt("#t1Final"), finalCls: q("#t1Final").className,
+      tenEqOn: q("#t1TenEq").classList.contains("on"), tenEqVis: vis(q("#t1TenEq")),
+      remShow: txt("#t1RemShow"),
+      padSmall: !q("#padSmall").hidden, padBig: !q("#padBig").hidden,
+      padSmallVis: vis(q("#padSmall")), padBigVis: vis(q("#padBig")),
+      eqPrev: q("#t1Eq").classList.contains("prev"),
+      badge: badgeInfo("#t1Card", "#t1Badge", "#t1A", "#t1L"),
+      gaps: eqGaps(),
+      cardText: txt("#t1Card"), stars: txt("#starChip")
+    };
+  }
+  function t2Info() {
+    return {
+      prog: txt("#progChip"), prompt: txt("#prompt"), a: txt("#t2A"), b: txt("#t2B"),
+      blank: txt("#t2Blank"), blankCls: q("#t2Blank").className,
+      rem: txt("#t2RemBlank"), remCls: q("#t2RemBlank").className,
+      arrA: q("#t2ArrA").getAttribute("d"), arrB: q("#t2ArrB").getAttribute("d"), arrUp: q("#t2ArrUp").getAttribute("d"),
+      arrUpGo: q("#t2ArrUp").classList.contains("go"), arrUpMarker: q("#t2ArrUp").getAttribute("marker-end"),
+      padSmall: !q("#padSmall").hidden, padBig: !q("#padBig").hidden,
+      padSmallVis: vis(q("#padSmall")), padBigVis: vis(q("#padBig")),
+      gaps: eqGaps(), cardText: txt("#t2Card"), stars: txt("#starChip")
+    };
+  }
+  function t3Info() {
+    const big = q("#t3Badge").textContent;
+    return {
+      prog: txt("#progChip"), prompt: txt("#prompt"), a: txt("#t3A"), b: txt("#t3B"),
+      blank: txt("#t3Blank"), blankCls: q("#t3Blank").className,
+      hintBtnHidden: q("#t3HintBtn").hidden, hintBtnVis: vis(q("#t3HintBtn")), hintBtnOn: q("#t3HintBtn").classList.contains("on"), hintBtnText: txt("#t3HintBtn"),
+      splitHidden: q("#t3Split").hidden, splitVis: vis(q("#t3Split")), splitCls: q("#t3Split").className,
+      HL: txt("#t3HL"), HR: txt("#t3HR"), HLcls: q("#t3HL").className, HRcls: q("#t3HR").className,
+      hatD: (q("#t3Hat").getAttribute("d") || "").length,
+      pillOpacity: Number(win.getComputedStyle(q("#t3PillLine")).opacity),
+      badge: badgeInfo("#t3Card", "#t3Badge", "#t3A", "#t3HL"), badgeTextStatic: big,
+      cardText: txt("#t3Card"), hintRaw: rawTxt(q("#t3Card")),
+      padSmall: !q("#padSmall").hidden, padBig: !q("#padBig").hidden,
+      padSmallVis: vis(q("#padSmall")), padBigVis: vis(q("#padBig")),
+      seg: { practice: segBtn("practice").classList.contains("on"), challenge: segBtn("challenge").classList.contains("on") },
+      gaps: eqGaps(), stars: txt("#starChip")
+    };
+  }
+  function t3HintGeometry() {
+    const a = R(q("#t3A")), b = R(q("#t3B")), s = R(q("#t3Split")), hl = R(q("#t3HL")), hr = R(q("#t3HR"));
+    return {
+      a: [Math.round(a.cx), Math.round(a.b)], b: [Math.round(b.cx), Math.round(b.b)],
+      splitCx: Math.round(s.cx), splitTop: Math.round(s.t), splitL: Math.round(s.l), splitR: Math.round(s.r),
+      underA: Math.abs(s.cx - a.cx) <= 1.5, underB: Math.abs(s.cx - b.cx) <= 1.5,
+      hL: [Math.round(hl.cx), Math.round(hl.t)], hR: [Math.round(hr.cx), Math.round(hr.t)],
+      insideCard: s.l >= R(q("#t3Card")).l - 0.5 && s.r <= R(q("#t3Card")).r + 0.5
+    };
+  }
+  function modalInfo(which) {
+    const ov = q(which === "leave" ? "#leaveConfirmOverlay" : "#celebOverlay");
+    const card = ov.querySelector(which === "leave" ? ".leave-card" : ".celeb-card");
+    const r = card.getBoundingClientRect();
+    return {
+      open: ov.classList.contains("show"),
+      title: (ov.querySelector("h2") || {}).textContent,
+      desc: which === "leave" ? txt("#leaveConfirmDesc") : txt("#celebSub"),
+      ribbon: which === "leave" ? null : txt("#celebRibbon"),
+      main: which === "leave" ? txt("#leaveConfirmQuitBtn") : txt("#celebMainBtn"),
+      alt: which === "leave" ? txt("#leaveConfirmStayBtn") : txt("#celebAltBtn"),
+      card: Math.round(r.width) + "x" + Math.round(r.height),
+      within: r.left >= -0.5 && r.right <= win.innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= win.innerHeight + 0.5,
+      z: win.getComputedStyle(ov).zIndex,
+      font: win.getComputedStyle(ov.querySelector("h2")).fontFamily.split(",")[0]
+    };
+  }
+  function freeze() {
+    const st = d.createElement("style");
+    st.textContent = ".eq-blank.active,.split-box.active{animation:none!important}"
+      + " .pill-badge.show{animation:none!important;transform:scale(1)!important;opacity:1!important}";
+    d.head.appendChild(st);
+  }
+
+  /* ---------- tab1 flow ---------- */
+  async function t1Step1Correct(opts) {
+    const a = Number(txt("#t1A")), b = Number(txt("#t1B"));
+    const need = 10 - a, rem = b - need, sum = a + b;
+    const wrong = [];
+    if (opts && opts.wrong) {
+      pressKey(need === 1 ? 2 : 1);
+      wrong.push({ prompt: txt("#prompt"), L: txt("#t1L"), shake: q("#t1Card").classList.contains("shake") });
+      await sleep(900);
+      wrong.push({ promptAfter: txt("#prompt") });
+    }
+    pressKey(need);
+    const imm = { L: txt("#t1L"), prompt: txt("#prompt"), badge: badgeInfo("#t1Card", "#t1Badge", "#t1A", "#t1L"), tenEqVis: vis(q("#t1TenEq")) };
+    await sleep(540);
+    const step2 = t1Info();
+    return { a, b, need, rem, sum, imm, step2, expectStep2Prompt: b + "에서 " + need + eul(need) + " 주고 몇이 남았어요?", wrong };
+  }
+  async function t1Step2Correct(opts) {
+    const a = Number(txt("#t1A")), b = Number(txt("#t1B"));
+    const need = 10 - a, rem = b - need, sum = a + b;
+    const wrong = [];
+    if (opts && opts.wrong) {
+      pressKey(rem === 1 ? 2 : 1);
+      wrong.push({ prompt: txt("#prompt") });
+      await sleep(900);
+      wrong.push({ promptAfter: txt("#prompt") });
+    }
+    pressKey(rem);
+    const imm = { R: txt("#t1R"), prompt: txt("#prompt"), tenEqOn: q("#t1TenEq").classList.contains("on"), tenEqVis: vis(q("#t1TenEq")), remShow: txt("#t1RemShow"), tenEqText: txt("#t1TenEq") };
+    await sleep(540);
+    const step3 = t1Info();
+    return { a, b, need, rem, sum, imm, step3, expectStep3Prompt: "10" + gwa(10) + " " + rem + eul(rem) + " 더하면?", wrong };
+  }
+  async function t1Step3Correct(opts) {
+    const a = Number(txt("#t1A")), b = Number(txt("#t1B")), sum = a + b;
+    const wrongKey = sum === 18 ? 17 : 18;
+    const wrong = [];
+    if (opts && opts.wrong) {
+      pressKey(wrongKey);
+      wrong.push({ prompt: txt("#prompt"), shake: q("#t1Card").classList.contains("shake") });
+      await sleep(900);
+      wrong.push({ promptAfter: txt("#prompt") });
+    }
+    const starsBefore = Number((txt("#starChip") || "").replace(/[^0-9]/g, ""));
+    pressKey(sum);
+    const imm = { prompt: txt("#prompt"), final: txt("#t1Final"), blank: txt("#t1Blank"), stars: txt("#starChip"), starsBefore };
+    await sleep(1520);
+    return { a, b, sum, imm, after: t1Info(), celeb: modalInfo("celeb") };
+  }
+  /* ---------- tab2 flow ---------- */
+  async function t2Step1Correct(opts) {
+    const a = Number(txt("#t2A")), b = Number(txt("#t2B"));
+    const need = 10 - a, rem = b - need, sum = a + b;
+    const wrong = [];
+    if (opts && opts.wrong) {
+      pressKey(rem === 1 ? 2 : 1);
+      wrong.push({ prompt: txt("#prompt"), shake: q("#t2Card").classList.contains("shake") });
+      await sleep(900);
+      wrong.push({ promptAfter: txt("#prompt") });
+    }
+    pressKey(rem);
+    const imm = { rem: txt("#t2RemBlank"), prompt: txt("#prompt"), arrUpGo: q("#t2ArrUp").classList.contains("go"), arrUpMarker: q("#t2ArrUp").getAttribute("marker-end") };
+    await sleep(620);
+    return { a, b, need, rem, sum, imm, step2: t2Info(), expectPrompt: "10" + gwa(10) + " " + rem + eul(rem) + " 더하면?", wrong };
+  }
+  async function t2Step2Correct(opts) {
+    const a = Number(txt("#t2A")), b = Number(txt("#t2B")), sum = a + b;
+    const wrong = [];
+    if (opts && opts.wrong) {
+      pressKey(sum === 18 ? 17 : 18);
+      wrong.push({ prompt: txt("#prompt"), shake: q("#t2Card").classList.contains("shake") });
+      await sleep(900);
+      wrong.push({ promptAfter: txt("#prompt") });
+    }
+    const starsBefore = Number((txt("#starChip") || "").replace(/[^0-9]/g, ""));
+    pressKey(sum);
+    const imm = { prompt: txt("#prompt"), blank: txt("#t2Blank"), stars: txt("#starChip"), starsBefore };
+    await sleep(1520);
+    return { a, b, sum, imm, after: t2Info(), celeb: modalInfo("celeb") };
+  }
+
+  /* ---------- tab3 flow ---------- */
+  function t3HintCheck() {
+    const info = t3Info();
+    const sum = Number(info.a) + Number(info.b);
+    const raw = info.hintRaw || "";
+    const a = Number(info.a), b = Number(info.b);
+    const front = a < b, big = front ? b : a, small = front ? a : b;
+    const comp = 10 - big, rem = small - comp;
+    return {
+      info, a, b, sum, front, big, small, comp, rem,
+      spoilerContiguous: raw.indexOf(String(sum)) >= 0,
+      expectPrompt: big + iga(big) + " 10이 되려면 " + small + eul(small) + " 어떻게 갈라야 할까요?",
+      geometry: info.splitHidden ? null : t3HintGeometry()
+    };
+  }
+  async function hintToggle() { click(q("#t3HintBtn")); await sleep(160); return t3HintCheck(); }
+  async function t3Correct() {
+    const a = Number(txt("#t3A")), b = Number(txt("#t3B")), sum = a + b;
+    const starsBefore = Number((txt("#starChip") || "").replace(/[^0-9]/g, ""));
+    pressKey(sum);
+    const imm = { prompt: txt("#prompt"), blank: txt("#t3Blank"), stars: txt("#starChip"), starsBefore };
+    await sleep(1520);
+    return { a, b, sum, imm, after: t3Info(), celeb: modalInfo("celeb") };
+  }
+  async function t3Wrong() {
+    const a = Number(txt("#t3A")), b = Number(txt("#t3B")), sum = a + b;
+    const wrongKey = sum === 18 ? 17 : 18;
+    const before = txt("#prompt");
+    pressKey(wrongKey);
+    const imm = { prompt: txt("#prompt"), shake: q("#t3Card").classList.contains("shake"), prog: txt("#progChip") };
+    await sleep(900);
+    return { before, imm, restored: txt("#prompt"), after: t3Info() };
+  }
+  async function clickTab(t) { click(tabBtn(t)); await sleep(160); return { active: tabBtn(t).classList.contains("active"), prog: txt("#progChip"), prompt: txt("#prompt") }; }
+  async function clickSeg(m) { click(segBtn(m)); await sleep(160); return Object.assign(t3Info(), { leave: modalInfo("leave") }); }
+  async function clickT1Chip(a) { click(t1Chip(a)); await sleep(160); return t1Info(); }
+  async function clickT2Chip(s) { click(t2Chip(s)); await sleep(160); return t2Info(); }
+  async function clickT3Hint() { click(q("#t3HintBtn")); await sleep(160); return t3HintCheck(); }
+
+  /* tab3 hint split flow: hint ON -> wrong comp -> comp -> wrong rem -> rem -> pill -> wrong final -> final */
+  async function t3HintSplitFlow() {
+    const h0 = await clickT3Hint();
+    const { a, b, comp, rem, front, sum } = h0;
+    const wrongComp = comp === 1 ? 2 : 1;
+    pressKey(wrongComp);
+    const wrongCompImm = { prompt: txt("#prompt"), shake: q("#t3Card").classList.contains("shake") };
+    await sleep(900);
+    const wrongCompRestore = txt("#prompt");
+    pressKey(comp);
+    const afterComp = { HL: txt("#t3HL"), HR: txt("#t3HR"), HLcls: q("#t3HL").className, HRcls: q("#t3HR").className, prompt: txt("#prompt"), pillOpacity: Number(win.getComputedStyle(q("#t3PillLine")).opacity) };
+    await sleep(120);
+    const wrongRem = rem === 1 ? 2 : (rem === 2 ? 1 : 2);
+    pressKey(wrongRem);
+    const wrongRemImm = { prompt: txt("#prompt"), shake: q("#t3Card").classList.contains("shake") };
+    await sleep(900);
+    const wrongRemRestore = txt("#prompt");
+    pressKey(rem);
+    const afterRem = {
+      HL: txt("#t3HL"), HR: txt("#t3HR"), prompt: txt("#prompt"), padSmallVis: vis(q("#padSmall")), padBigVis: vis(q("#padBig")),
+      badge: badgeInfo("#t3Card", "#t3Badge", front ? "#t3A" : "#t3B", front ? "#t3HR" : "#t3HL"),
+      pillOpacity: Number(win.getComputedStyle(q("#t3PillLine")).opacity), hatD: (q("#t3Hat").getAttribute("d") || "").length,
+      cardText: txt("#t3Card")
+    };
+    const expectPromptAfter = "10" + gwa(10) + " " + rem + eul(rem) + " 더하면?";
+    const starsBefore = Number((txt("#starChip") || "").replace(/[^0-9]/g, ""));
+    pressKey(sum);
+    const immFinal = { prompt: txt("#prompt"), blank: txt("#t3Blank"), stars: txt("#starChip"), starsBefore };
+    await sleep(1520);
+    const afterFinal = t3Info();
+    return { a, b, comp, rem, front, sum, h0, wrongCompImm, wrongCompRestore, afterComp, wrongRemImm, wrongRemRestore, afterRem, expectPromptAfter, immFinal, afterFinal, celeb: modalInfo("celeb") };
+  }
+  async function t3HintDirectAnswer() {
+    const h0 = await clickT3Hint();
+    const sum = h0.sum;
+    const starsBefore = Number((txt("#starChip") || "").replace(/[^0-9]/g, ""));
+    pressKey(sum);
+    const imm = { prompt: txt("#prompt"), blank: txt("#t3Blank"), stars: txt("#starChip"), starsBefore };
+    await sleep(1520);
+    return { a: h0.a, b: h0.b, sum, h0, imm, after: t3Info(), celeb: modalInfo("celeb") };
+  }
+  async function t3HintOffAgain() {
+    const h1 = await clickT3Hint();
+    const h2 = await clickT3Hint();
+    return { on: h1.info, off: h2.info };
+  }
+  async function closeCeleb() {
+    if (q("#celebOverlay").classList.contains("show")) { click(q("#celebMainBtn")); await sleep(260); }
+    return modalInfo("celeb");
+  }
+  /* move through tab3 practice deck until predicate(kind) true: kind = "front" | "back" | "equal" | "front39" */
+  async function findT3(kind) {
+    for (let guard = 0; guard < 40; guard++) {
+      const a = Number(txt("#t3A")), b = Number(txt("#t3B"));
+      const ok = kind === "front" ? a < b : kind === "back" ? a > b : kind === "equal" ? a === b : (kind === "front39" ? (a < b && a === 3 && b === 9) : false);
+      if (ok) return { found: true, a, b, guard };
+      pressKey(a + b);
+      await sleep(1520);
+      if (q("#celebOverlay").classList.contains("show")) {
+        click(q("#celebMainBtn"));
+        await sleep(260);
+      }
+    }
+    return { found: false, a: txt("#t3A"), b: txt("#t3B") };
+  }
+  async function solveT1Remaining() {
+    const seq = [];
+    for (let guard = 0; guard < 12; guard++) {
+      if (q("#celebOverlay").classList.contains("show")) break;
+      const a = Number(txt("#t1A")), b = Number(txt("#t1B"));
+      const need = 10 - a, rem = b - need, sum = a + b;
+      seq.push([a, b]);
+      pressKey(need); await sleep(500);
+      pressKey(rem); await sleep(500);
+      pressKey(sum); await sleep(1500);
+    }
+    return { seq, unique: new Set(seq.map((x) => x.join("+"))).size, celeb: modalInfo("celeb") };
+  }
+  async function solveT3N(n) {
+    const seq = [];
+    for (let i = 0; i < n; i++) {
+      if (q("#celebOverlay").classList.contains("show")) break;
+      const a = Number(txt("#t3A")), b = Number(txt("#t3B"));
+      seq.push([a, b]);
+      pressKey(a + b); await sleep(1500);
+    }
+    return { seq, prog: txt("#progChip"), celeb: modalInfo("celeb"), errors: errs.slice() };
+  }
+  async function soundToggle() {
+    click(q("#soundBtn")); await sleep(60);
+    return { text: txt("#soundBtn"), off: q("#soundBtn").classList.contains("off"), stored: win.localStorage.getItem("sn_ca13_sound") };
+  }
+  function storage() {
+    return { stars: win.localStorage.getItem("sn_ca13_stars"), sound: win.localStorage.getItem("sn_ca13_sound"), starChip: txt("#starChip"), title: d.title, headerTitle: txt(".title") };
+  }
+  async function portalBackClick() {
+    const a = q(".portal-back-btn");
+    if (!a) return { present: false };
+    const ev = new win.MouseEvent("click", { bubbles: true, cancelable: true });
+    a.dispatchEvent(ev);
+    await sleep(220);
+    return { present: true, prevented: ev.defaultPrevented, leave: modalInfo("leave") };
+  }
+
+  /* ---------- screenshot setups ---------- */
+  async function shotStart(vw, vh) { await loadApp(vw, vh); freeze(); return { t1: t1Info(), prompt: promptInfo() }; }
+  async function shotT1Step3(vw, vh) {
+    await loadApp(vw, vh);
+    const a = Number(txt("#t1A")), b = Number(txt("#t1B"));
+    pressKey(10 - a); await sleep(560);
+    pressKey(b - (10 - a)); await sleep(760);
+    freeze();
+    return { t1: t1Info(), prompt: promptInfo() };
+  }
+  async function shotT3HintFront(vw, vh) {
+    await loadApp(vw, vh);
+    click(tabBtn(3)); await sleep(220);
+    const found = await findT3("front");
+    const h = await clickT3Hint();
+    freeze();
+    return { found, h, prompt: promptInfo() };
+  }
+  async function shotT3HintFrontFilled(vw, vh) {
+    await loadApp(vw, vh);
+    click(tabBtn(3)); await sleep(220);
+    const found = await findT3("front");
+    const h = await clickT3Hint();
+    pressKey(h.comp); await sleep(160);
+    pressKey(h.rem); await sleep(600);
+    freeze();
+    return { found, h, info: t3Info(), prompt: promptInfo() };
+  }
+  async function shotT1Step1(vw, vh) { return shotStart(vw, vh); }
+  async function shotT2(vw, vh) { await loadApp(vw, vh); click(tabBtn(2)); await sleep(260); freeze(); return { t2: t2Info(), prompt: promptInfo() }; }
+  async function ev(body) { return (new win.Function(body))(); }
+
+  return {
+    loadApp, measure, promptInfo, eqGaps, t1Info, t2Info, t3Info, t3HintGeometry, modalInfo,
+    t1Step1Correct, t1Step2Correct, t1Step3Correct, t2Step1Correct, t2Step2Correct, t3Correct, t3Wrong, t3HintCheck,
+    hintToggle, clickT3Hint, clickTab, clickSeg, clickT1Chip, clickT2Chip, pressKey, findT3, closeCeleb,
+    t3HintSplitFlow, t3HintDirectAnswer, t3HintOffAgain,
+    solveT1Remaining, solveT3N, soundToggle, storage, portalBackClick, freeze, ev,
+    shotStart, shotT1Step1, shotT1Step3, shotT2, shotT3HintFront, shotT3HintFrontFilled,
+    errors: () => errs.slice()
+  };
+})();
+</script>
+</body>
+</html>
