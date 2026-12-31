@@ -631,8 +631,8 @@
       background: #F4FBF7; border: 2px solid #CFE7D8; border-radius: 24px;
       padding: 12px 14px;
     }
-    .t1-right-in { gap: 12px; }
-    .t1-step2 { gap: 10px; }
+    .t1-right-in { gap: 10px; padding: 2px 6px; }
+    .t1-step2 { gap: 8px; }
     .t1-grid .cmp-eq { gap: 10px; }
     .t1-grid .num-card.sm { width: 84px; height: 84px; font-size: 47px; border-radius: 20px; }
     .t1-grid .eq-blank { width: 76px; height: 76px; font-size: 41px; border-radius: 20px; }
@@ -672,15 +672,13 @@
     .t2-panel.s2.hint-on { max-width: 800px; padding: 6px 12px 6px; gap: 3px; }
 
     /* ---- v4 #5: 탭4 — 별 비교·토끼 수직선 힌트 확대 ---- */
-    .ch-panel { max-width: 860px; padding: 8px 16px; gap: 5px; }
-    .ch-eq-row { gap: 12px; }
-    .ch-panel .eq-big { font-size: 48px; }
-    .ch-panel .eq-blank.coral { width: 80px; height: 80px; font-size: 42px; border-radius: 22px; }
+    .ch-panel { max-width: 860px; padding: 5px 16px; gap: 3px; }
+    .ch-eq-row { gap: 10px; }
     .ch-hint-msg { font-size: 22px; }
-    .star-hint { gap: 4px; }
+    .star-hint { gap: 3px; }
     .sh-grid { max-width: 620px; gap: 8px; }
-    .sh-link { border-left-width: 3.5px; margin: 2px 0; }
-    .ch-panel .hint-pill.big { min-height: 46px; padding: 9px 24px; font-size: 16px; }
+    .sh-link { border-left-width: 3.5px; margin: 1px 0; }
+    .ch-panel .hint-pill.big { min-height: 44px; padding: 8px 24px; font-size: 16px; }
   }
 
   /* ===== v4 #4: 탭3 부등호 힌트 버튼 — 파란 문제 카드 우상단 고정 (태블릿) ===== */
@@ -2265,13 +2263,13 @@
     var W = Math.max(240, Math.round(chHint.clientWidth || 320));
     /* v4 #5: 태블릿 가로에서는 토끼 수직선을 가로 폭에 맞게 크게 (폰은 기존 크기 유지) */
     var wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
-    var d = Math.min(wide ? 48 : 34, Math.max(24, Math.floor((W - 8) / 11.5)));
+    var d = Math.min(wide ? 44 : 34, Math.max(24, Math.floor((W - 8) / 11.5)));
     var x0 = 4 + d / 2, x9 = W - 4 - d / 2;
     var step = (x9 - x0) / 9;
     var R = Math.round(Math.min(wide ? 68 : 48, Math.max(36, d + 14)));
     var kw = wide ? 1.25 : 1;
     var tk = wide ? 9 : 7;
-    var lineY = R + 8;
+    var lineY = R + (wide ? 2 : 8);
     var cy = lineY + 12 + d / 2;
     var H = Math.round(cy + d / 2 + 4);
     var archH = Math.round(R * 0.44);
