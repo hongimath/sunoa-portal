@@ -16,7 +16,8 @@
 window.QA = (function () {
   const f = document.getElementById("f");
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let d = null, win = null, errs = [], oscLog = [];
+  let d = null, win = null, errs = [], oscLog = [], ZOOM = 1;
+  function setZoom(z) { ZOOM = z || 1; }
 
   function waitLoad(ms) {
     return new Promise((r) => {
@@ -47,6 +48,8 @@ window.QA = (function () {
   }
   async function loadApp(vw, vh) {
     f.style.width = vw + "px"; f.style.height = vh + "px";
+    f.style.transformOrigin = "top left";
+    f.style.transform = ZOOM === 1 ? "" : "scale(" + ZOOM + ")";
     f.src = "./num-compare/?v=qa-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
     await waitLoad();
     await sleep(450);
@@ -456,6 +459,14 @@ window.QA = (function () {
   }
 
   /* ---------- 9) 스크린샷 상태 ---------- */
+  /* 스크린샷 캡처 동안 상태를 고정하기 위해 예약된 setTimeout을 모두 취소할 수 있게 한다 */
+  function patchTimers() {
+    const st = win.setTimeout.bind(win), ct = win.clearTimeout.bind(win);
+    const ids = new Set();
+    win.setTimeout = function (fn, ms) { const id = st(fn, ms); ids.add(id); return id; };
+    win.clearTimeout = function (id) { ids.delete(id); ct(id); };
+    return function freeze() { ids.forEach((id) => { ct(id); }); ids.clear(); };
+  }
   async function shotTab2Prompt(vw, vh) {
     await loadApp(vw || 375, vh || 812);
     const r0 = await prepT2(2, 4);
@@ -463,15 +474,30 @@ window.QA = (function () {
     await openT2Hint(p);
     const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b);
     click(q(beadSel(small))); await sleep(70);
+    const freeze = patchTimers();
     click(q(beadSel(big)));
     await sleep(180);
-    return { a: p.a, b: p.b, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, prog: txt("#progChip"), prompt: txt("#prompt") };
+    freeze();
+    return { a: p.a, b: p.b, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, prog: txt("#progChip"), prompt: txt("#prompt"), frozen: true };
+  }
+  async function shotTab2Run(vw, vh, waitFn) {
+    await loadApp(vw || 375, vh || 812);
+    const r0 = await prepT2(2, 4);
+    const p = r0.p;
+    await openT2Hint(p);
+    const small = Math.min(p.a, p.b), big = Math.max(p.a, p.b);
+    click(q(beadSel(small))); await sleep(70);
+    click(q(beadSel(big)));
+    const t0 = performance.now();
+    await waitFn(Math.abs(big - small));
+    return { a: p.a, b: p.b, at: Math.round(performance.now() - t0), msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length, mids: qa(".t2-bead.mid").length, prog: txt("#progChip") };
   }
   async function shotTab2Mid(vw, vh) {
     // 아치 드로잉 중간 상태 (스크린샷 참고용)
-    const r = await shotTab2Prompt(vw, vh);
-    await sleep(1000 + 650 * 2 + 120);
-    return { ...r, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length };
+    return shotTab2Run(vw, vh, (diff) => new Promise((r) => setTimeout(r, 1000 + 650 * 2 + 170)));
+  }
+  async function shotTab2Done(vw, vh) {
+    return shotTab2Run(vw, vh, (diff) => new Promise((r) => setTimeout(r, 1000 + diff * 650 + 620)));
   }
   async function shotTab4Challenge(vw, vh) {
     await loadApp(vw || 375, vh || 812);
@@ -495,7 +521,7 @@ window.QA = (function () {
     click(q("#chHintBtn")); await sleep(p.b * 650 + 600);
     return { a: p.a, b: p.b, msg: txt("#chHintMsg"), shown: qa("#chRabSvg .ch-arc.show").length };
   }
-  async function shotTab2Done(vw, vh) {
+  async function shotTab2DoneOld(vw, vh) {
     const r = await shotTab2Prompt(vw, vh);
     const diff = Math.abs(r.a - r.b);
     await sleep(1000 + diff * 650 + 750);
@@ -525,7 +551,7 @@ window.QA = (function () {
   }
 
   return {
-    diag, loadApp, measure, modalInfo, beadGeom, rabInfo,
+    diag, setZoom, loadApp, measure, modalInfo, beadGeom, rabInfo,
     timingTab2, cancelTab2, timingTab4, cancelTab4, challengeTests, starPhrase, layoutVP, layoutT4,
     shotTab2Prompt, shotTab2Mid, shotTab2Done, shotTab4Challenge, shotTab4Star, shotTab4Rabbit
   };
