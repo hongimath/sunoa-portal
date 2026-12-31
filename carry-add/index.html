@@ -365,9 +365,70 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     flex-shrink: 0;
   }
-  .hint-pill.big.on { background: #FFF3C9; border-color: var(--yellow-strong); color: #8A5A00; box-shadow: 0 3px 0 rgba(228, 180, 41, 0.4); }
+  .hint-pill.big.on {
+    background: linear-gradient(180deg, #FFD45A, #F5B81C);
+    border-color: #C18A00; color: #5C3A00;
+    box-shadow: inset 0 3px 5px rgba(150, 100, 0, 0.35);
+  }
   .hint-pill.big:active { transform: translateY(2px); box-shadow: none; }
   .hint-pill.big:disabled { opacity: 0.45; cursor: default; box-shadow: none; transform: none; }
+
+  /* ===== 텐프레임 2개 (● 기준수 · ★ 옮길 수, 드래그 + 톡! 이동) ===== */
+  :root { --tf-cell: 22px; --tf-gap: 3px; --tf-pad: 5px; }
+  @media (min-width: 641px) { :root { --tf-cell: 24px; --tf-gap: 3px; --tf-pad: 5px; } }
+  @media (min-width: 641px) and (max-height: 700px) { :root { --tf-cell: 22px; --tf-gap: 3px; --tf-pad: 4px; } }
+  .tf2 {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    flex-shrink: 0;
+  }
+  .t1-card .tf2 { margin-top: 2px; }
+  .tf-frame {
+    display: grid; grid-template-columns: repeat(5, var(--tf-cell)); grid-template-rows: repeat(2, var(--tf-cell));
+    gap: var(--tf-gap); padding: var(--tf-pad); border-radius: 12px;
+    border: 2px solid #8FD3AE; background: #EFFAF5; flex-shrink: 0;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .tf-frame.f2 { border-color: #EFC453; background: #FFF7DD; }
+  .tf-cell {
+    width: var(--tf-cell); height: var(--tf-cell); border-radius: 6px;
+    border: 1.5px solid #CFE7DC; background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    box-sizing: border-box; position: relative;
+  }
+  .tf-frame.f2 .tf-cell { border-color: #F0DCA6; }
+  .tf-cell.slot { border-style: dashed; border-color: #E2C98F; background: #FFFDF4; }
+  .tf-dot {
+    width: calc(var(--tf-cell) * 0.54); height: calc(var(--tf-cell) * 0.54); border-radius: 50%;
+    background: #0F766E; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12); display: block;
+  }
+  .tf-star {
+    display: block; line-height: 1; font-size: calc(var(--tf-cell) * 0.72); color: #F2A100;
+    text-shadow: 0 1px 0 rgba(170, 100, 0, 0.25);
+  }
+  .tf-cell.s1 { background: #FFF7DC; border-color: #F0C869; cursor: pointer; }
+  .tf-cell.s2 { cursor: pointer; }
+  .tf-cell.pop .tf-star { animation: tfStarIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes tfStarIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .tf2.dragging .tf-frame.f1 .tf-cell.slot {
+    border-color: #F2A900; background: #FFF4C8; animation: tfSlotGlow 0.9s ease-in-out infinite;
+  }
+  @keyframes tfSlotGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 169, 0, 0); } 50% { box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.35); } }
+  .tf-frame.f1.full { border-color: #F0A800; background: #FFF4C4; box-shadow: 0 0 0 2px rgba(240, 168, 0, 0.22); }
+  .tf-frame.f1.flash { animation: tfFullFlash 0.9s ease; }
+  @keyframes tfFullFlash {
+    0% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.85), 0 0 0 0 rgba(255, 196, 0, 0); }
+    40% { box-shadow: 0 0 0 5px rgba(255, 196, 0, 0.55), 0 0 18px 6px rgba(255, 190, 0, 0.75); }
+    100% { box-shadow: 0 0 0 2px rgba(240, 168, 0, 0.22); }
+  }
+  .tf-ghost {
+    position: fixed; left: -999px; top: -999px; z-index: 2000; pointer-events: none;
+    width: 34px; height: 34px; margin: 0; display: none; align-items: center; justify-content: center;
+    font-size: 28px; line-height: 1; color: #F2A100;
+    transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 3px 4px rgba(80, 50, 0, 0.3));
+  }
+  .tf-ghost.show { display: flex; }
 
   /* ===== 숫자 키패드 ===== */
   .pad { display: grid; gap: 6px; flex-shrink: 0; width: 100%; margin-top: 8px; }
@@ -613,6 +674,10 @@
           <span class="eq-op">=</span>
           <span class="eq-blank lg" id="t1Final">?</span>
         </div>
+        <div class="tf2" id="t1TF" role="group" aria-label="텐프레임 2개: 앞의 수 ●와 뒤의 수 ★">
+          <div class="tf-frame f1" id="t1TF1"></div>
+          <div class="tf-frame f2" id="t1TF2"></div>
+        </div>
       </div>
     </section>
 
@@ -659,6 +724,10 @@
             <span class="split-box dim" id="t3HL">?</span>
             <span class="split-box dim" id="t3HR">?</span>
           </div>
+        </div>
+        <div class="tf2" id="t3TF" role="group" aria-label="텐프레임 2개: 큰 수 ●와 작은 수 ★" hidden>
+          <div class="tf-frame f1" id="t3TF1"></div>
+          <div class="tf-frame f2" id="t3TF2"></div>
         </div>
         <button class="hint-pill big" id="t3HintBtn" type="button" aria-pressed="false">💡 힌트 보기</button>
       </div>
@@ -781,6 +850,17 @@
       tone(1174.66, 0.07, 0.14, "triangle", 0.12);
       tone(1568, 0.14, 0.24, "sine", 0.1);
     },
+    tok: function () { /* 톡! 별 옮기기 */
+      tone(920, 0, 0.055, "triangle", 0.09, 1320);
+    },
+    tok2: function () { /* 되돌리기 톡 */
+      tone(700, 0, 0.055, "triangle", 0.07, 520);
+    },
+    tfTen: function () { /* 텐프레임 10 완성 차임 */
+      tone(1318.51, 0.03, 0.12, "triangle", 0.1);
+      tone(1567.98, 0.11, 0.14, "triangle", 0.1);
+      tone(2093.0, 0.2, 0.22, "sine", 0.055);
+    },
     level: function () { /* 경쾌한 전환음 */
       tone(659.25, 0, 0.11, "sine", 0.1);
       tone(880.0, 0.09, 0.14, "sine", 0.11);
@@ -820,6 +900,10 @@
 
   // 키패드
   var padSmall = $("#padSmall"), padBig = $("#padBig"), padKeys = $$(".key[data-n]");
+
+  // 텐프레임 2개
+  var t1TFWrap = $("#t1TF"), t1TF1 = $("#t1TF1"), t1TF2 = $("#t1TF2");
+  var t3TFWrap = $("#t3TF"), t3TF1 = $("#t3TF1"), t3TF2 = $("#t3TF2");
 
   // 모달
   var celebOverlay = $("#celebOverlay"), celebRibbon = $("#celebRibbon"), celebTitle = $("#celebTitle"), celebSub = $("#celebSub");
@@ -1011,6 +1095,148 @@
     }
   }
 
+  /* ================= 텐프레임 2개 (● 기준수 고정 · ★ 드래그 + 톡! 이동) ================= */
+  var tfGhost = document.createElement("div");
+  tfGhost.className = "tf-ghost"; tfGhost.setAttribute("aria-hidden", "true"); tfGhost.textContent = "★";
+  document.body.appendChild(tfGhost);
+
+  function makeTF(wrap, f1, f2) {
+    var c1 = [], c2 = [], i;
+    for (i = 0; i < 10; i++) {
+      var e1 = document.createElement("div"); e1.className = "tf-cell slot"; f1.appendChild(e1); c1.push(e1);
+      var e2 = document.createElement("div"); e2.className = "tf-cell"; f2.appendChild(e2); c2.push(e2);
+    }
+    var S = { base: 0, other: 0, moved: 0 };
+    var drag = null;
+
+    function maxMove() { return Math.min(S.other, 10 - S.base); }
+    function isFull() { return S.moved > 0 && S.base + S.moved === 10; }
+
+    function paintCell(el, kind) {
+      if (el.getAttribute("data-kind") === kind) return;
+      var cls = "tf-cell", html = "";
+      if (kind === "dot") { cls += " dot"; html = '<span class="tf-dot"></span>'; }
+      else if (kind === "s1") { cls += " s1"; html = '<span class="tf-star">★</span>'; }
+      else if (kind === "s2") { cls += " s2"; html = '<span class="tf-star">★</span>'; }
+      else if (kind === "slot") cls += " slot";
+      el.className = cls; el.innerHTML = html; el.setAttribute("data-kind", kind);
+    }
+    function popCell(el) {
+      if (!el) return;
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    }
+    function render(popIdx1, popIdx2) {
+      var left = S.other - S.moved;
+      for (var k = 0; k < 10; k++) {
+        paintCell(c1[k], k < S.base ? "dot" : (k < S.base + S.moved ? "s1" : "slot"));
+        paintCell(c2[k], k < left ? "s2" : "");
+      }
+      var full = isFull();
+      f1.classList.toggle("full", full);
+      if (popIdx1 >= 0) popCell(c1[popIdx1]);
+      if (popIdx2 >= 0) popCell(c2[popIdx2]);
+      wrap.setAttribute("data-base", String(S.base));
+      wrap.setAttribute("data-other", String(S.other));
+      wrap.setAttribute("data-moved", String(S.moved));
+      wrap.setAttribute("data-full", full ? "1" : "0");
+    }
+    function flash() {
+      f1.classList.remove("flash"); void f1.offsetWidth; f1.classList.add("flash");
+    }
+    f1.addEventListener("animationend", function (e) {
+      if (e.animationName === "tfFullFlash") f1.classList.remove("flash");
+    });
+
+    function move(dir) {
+      if (dir > 0) {
+        if (S.moved >= maxMove()) return false;
+        S.moved += 1;
+        var idx = S.base + S.moved - 1;
+        render(idx, -1);
+        play("tok");
+        if (isFull()) { flash(); play("tfTen"); }
+        return true;
+      }
+      if (S.moved <= 0) return false;
+      S.moved -= 1;
+      render(-1, S.other - S.moved - 1);
+      play("tok2");
+      return true;
+    }
+    function set(base, other, moved) {
+      S.base = base; S.other = other;
+      S.moved = Math.max(0, Math.min(moved || 0, maxMove()));
+      f1.classList.remove("flash");
+      render(-1, -1);
+    }
+    function setMoved(n) {
+      n = Math.max(0, Math.min(n, maxMove()));
+      if (n === S.moved) return;
+      var wasFull = isFull();
+      S.moved = n;
+      render(n > 0 ? S.base + n - 1 : -1, -1);
+      if (isFull() && !wasFull) { flash(); play("tfTen"); }
+    }
+    function hit(el, x, y, pad) {
+      var r = el.getBoundingClientRect();
+      return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+    }
+    wrap.addEventListener("pointerdown", function (e) {
+      if (drag) return;
+      var el = e.target && e.target.closest ? e.target.closest(".tf-cell") : null;
+      if (!el || !wrap.contains(el)) return;
+      var kind = el.classList.contains("s2") ? "s2" : el.classList.contains("s1") ? "s1" : null;
+      if (!kind) return;
+      if (kind === "s2" && S.moved >= maxMove()) return;
+      if (kind === "s1" && S.moved <= 0) return;
+      drag = { kind: kind, id: e.pointerId, sx: e.clientX, sy: e.clientY, active: false };
+      if (e.cancelable) e.preventDefault();
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      if (drag.id !== undefined && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.active && Math.sqrt(dx * dx + dy * dy) >= 10) {
+        drag.active = true;
+        wrap.classList.add("dragging");
+        tfGhost.classList.add("show");
+      }
+      if (drag.active) {
+        tfGhost.style.left = e.clientX + "px";
+        tfGhost.style.top = e.clientY + "px";
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    function endDrag(e, cancelled) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      wrap.classList.remove("dragging");
+      tfGhost.classList.remove("show");
+      tfGhost.style.left = "-999px"; tfGhost.style.top = "-999px";
+      if (cancelled) return;
+      if (d.active) {
+        var in1 = hit(f1, e.clientX, e.clientY, 8), in2 = hit(f2, e.clientX, e.clientY, 8);
+        if (d.kind === "s2" && in1) move(1);
+        else if (d.kind === "s1" && in2) move(-1);
+      } else {
+        move(d.kind === "s2" ? 1 : -1);
+      }
+    }
+    window.addEventListener("pointerup", function (e) {
+      if (!drag) return;
+      if (drag.id !== undefined && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+      endDrag(e, false);
+    });
+    window.addEventListener("pointercancel", function (e) { if (drag) endDrag(e, true); });
+
+    return {
+      set: set, setMoved: setMoved,
+      state: function () { return { base: S.base, other: S.other, moved: S.moved, full: isFull(), max: maxMove() }; }
+    };
+  }
+  var t1TF = makeTF(t1TFWrap, t1TF1, t1TF2);
+  var t3TF = makeTF(t3TFWrap, t3TF1, t3TF2);
+
   /* ================= 탭1: 뒤의 수 가르기 ================= */
   function t1BuildDeck(a) {
     var bs = [];
@@ -1045,6 +1271,7 @@
     t1Eq.classList.remove("prev");
     t1Badge.classList.remove("show");
     t1PillLine.style.opacity = "0";
+    t1TF.set(q.a, q.b, 0);
     showPadSmall();
     updateT1Chips();
     progChip.textContent = q.a + "학습 " + (t1Idx + 1) + " / " + t1Deck.length;
@@ -1075,6 +1302,7 @@
         t1PillOn = true;
         layoutT1();
         play("ten");
+        t1TF.setMoved(q.need);
         var pr2 = q.b + "에서 " + q.need + josaEul(q.need) + " 주고 몇이 남았어요?";
         later(function () {
           if (st.tab !== 1 || st.mode !== "t1") return;
@@ -1191,7 +1419,7 @@
     showPadSmall();
     updateT2Chips();
     progChip.textContent = "채우기 " + (t2Idx + 1) + " / 10";
-    var pr = q.a + "에게 " + q.need + josaEul(q.need) + " 주면 " + q.b + josaNeun(q.b) + " 몇이 남아요?";
+    var pr = q.a + josaEul(q.a) + " 10으로 채우고 남은 수는 얼마일까요?";
     stepPrompt = pr;
     setPrompt(pr, false);
     layoutT2();
@@ -1295,6 +1523,8 @@
     t3PillLine.style.opacity = "0";
     t3Hat.setAttribute("d", "");
     t3HintSide = "back"; t3SplitStep = 0;
+    t3TFWrap.hidden = true;
+    t3TF.set(0, 0, 0);
   }
   function t3RenderQ() {
     clearTimers();
@@ -1304,6 +1534,7 @@
     t3Blank.textContent = "?"; t3Blank.className = "eq-blank lg";
     t3HintBtn.classList.remove("on");
     t3HintBtn.setAttribute("aria-pressed", "false");
+    t3HintBtn.textContent = "💡 힌트 보기";
     t3HintBtn.hidden = st.mode === "challenge";
     t3ClearHintArt();
     showPadBig();
@@ -1337,8 +1568,11 @@
       t3SplitStep = 0;
       t3HintBtn.classList.add("on");
       t3HintBtn.setAttribute("aria-pressed", "true");
+      t3HintBtn.textContent = "💡 힌트 닫기";
+      t3TF.set(tg.big, tg.small, 0);
+      t3TFWrap.hidden = false;
       padSmall.hidden = false; padBig.hidden = false;
-      stepPrompt = tg.big + josaI(tg.big) + " 10이 되려면 " + tg.small + josaEul(tg.small) + " 어떻게 갈라야 할까요?";
+      stepPrompt = tg.big + josaI(tg.big) + " 10이 되도록 " + tg.small + josaEul(tg.small) + " 가르기 해 보세요.";
       setPrompt(stepPrompt, false);
       play("tap");
       layoutT3();
@@ -1347,6 +1581,7 @@
       t3ClearHintArt();
       t3HintBtn.classList.remove("on");
       t3HintBtn.setAttribute("aria-pressed", "false");
+      t3HintBtn.textContent = "💡 힌트 보기";
       showPadBig();
       stepPrompt = t3BasePrompt;
       setPrompt(t3BasePrompt, false);
@@ -1377,6 +1612,7 @@
         t3SplitStep = 1;
         play("ding");
         flashKey(n, "ok-flash", 420);
+        t3TF.setMoved(tg.comp);
         layoutT3();
       } else {
         t3HintWrong(n);
