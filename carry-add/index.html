@@ -285,6 +285,9 @@
     font-size: var(--num-fs); font-weight: 800; color: #2C2418; line-height: 1;
   }
   .t1-eq.prev { opacity: 0.5; }
+  /* '=' 양옆 시각 여백 균형: 숫자 칸 안쪽 여백만큼 빈칸 상자를 오른쪽으로 */
+  #t1Blank, #t3Blank { margin-left: calc(var(--num-fs) * 0.4); }
+  #t2Blank { margin-left: calc(var(--num-fs-lg) * 0.4); }
   .t1-split, .t3-split { grid-column: 3; grid-row: 2; justify-self: center; display: flex; gap: 8px; margin-top: 24px; }
   .t3-split.front { grid-column: 1; }
 
@@ -329,7 +332,7 @@
   }
   .t2-num, .t2-ten { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--num-fs-lg) * 1.05); font-size: var(--num-fs-lg); font-weight: 800; line-height: 1; }
   .t2-num { color: #2C2418; }
-  .t2-ten { color: #1F7A5A; }
+  .t2-ten { color: #1F7A5A; justify-content: flex-end; }
   #t2Blank, #t2RemBlank { width: calc(var(--num-fs-lg) * 1.05); height: calc(var(--num-fs-lg) * 1.05); border-radius: 20px; }
   .t2-eq-op { font-size: var(--op-fs); font-weight: 800; color: #4A4038; line-height: 1; }
   .t2-arrow { fill: none; stroke: var(--purple); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -921,7 +924,7 @@
       "M" + n1(apexX) + " " + n1(apexY) + " L" + n1(l.cx) + " " + n1(l.t - 3) +
       " M" + n1(apexX) + " " + n1(apexY) + " L" + n1(r.cx) + " " + n1(r.t - 3));
   }
-  function drawPill(lineEl, badgeEl, base, aEl, lEl, sw) {
+  function drawPill(lineEl, badgeEl, base, aEl, lEl, sw, flipRight) {
     var a = relOf(aEl, base), l = relOf(lEl, base);
     if (a.w <= 0 || l.w <= 0) { lineEl.style.opacity = "0"; badgeEl.classList.remove("show"); return; }
     lineEl.setAttribute("x1", n1(a.cx)); lineEl.setAttribute("y1", n1(a.cy));
@@ -930,7 +933,7 @@
     lineEl.style.opacity = "0.8";
     var dx = l.cx - a.cx, dy = l.cy - a.cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
     var px = -dy / len, py = dx / len;
-    if (px > 0) { px = -px; py = -py; }
+    if (flipRight ? px < 0 : px > 0) { px = -px; py = -py; }
     var mx = (a.cx + l.cx) / 2, my = (a.cy + l.cy) / 2;
     var bw = badgeEl.offsetWidth, bh = badgeEl.offsetHeight;
     var off = sw / 2 + (Math.abs(px) * bw + Math.abs(py) * bh) / 2 + 8;
@@ -998,7 +1001,7 @@
       var bigEl = t3HintSide === "front" ? t3B : t3A;
       var compEl = t3HintSide === "front" ? t3HR : t3HL;
       var sw = Math.max(28, Math.round(t3A.offsetHeight * 0.8));
-      drawPill(t3PillLine, t3Badge, base, bigEl, compEl, sw);
+      drawPill(t3PillLine, t3Badge, base, bigEl, compEl, sw, t3HintSide === "front");
     } else {
       t3PillLine.style.opacity = "0";
       t3Badge.classList.remove("show");
