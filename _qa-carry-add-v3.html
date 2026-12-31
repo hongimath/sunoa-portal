@@ -322,7 +322,7 @@ window.QA = (function () {
   }
   async function clickTab(t) { click(tabBtn(t)); await sleep(170); }
   async function clickSeg(m) { click(segBtn(m)); await sleep(170); }
-  async function clickT3Hint() { click(q("#t3HintBtn")); await sleep(170); }
+  async function clickT3Hint() { click(q("#t3HintBtn")); await sleep(170); return t3HintCheck(); }
   function fastOn() { win.eval("window.__oST = window.setTimeout; window.setTimeout = function(fn, ms){ return window.__oST(fn, Math.min(ms || 0, 15)); };"); }
   function fastOff() { win.eval("if (window.__oST) window.setTimeout = window.__oST;"); }
 
