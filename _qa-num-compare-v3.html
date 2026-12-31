@@ -502,8 +502,30 @@ window.QA = (function () {
     return { ...r, msg: txt("#t2NlMsg"), arches: qa(".t2-arch").length, tips: qa(".t2-arch.tip").length, mids: qa(".t2-bead.mid").length };
   }
 
+  async function diag() {
+    await loadApp(375, 812);
+    const out = {};
+    try {
+      out.imgs = qa("img").map((im) => ({ src: im.getAttribute("src"), complete: im.complete, nw: im.naturalWidth }));
+      await sleep(600);
+      out.imgs2 = qa("img").map((im) => ({ src: im.getAttribute("src"), complete: im.complete, nw: im.naturalWidth }));
+      click(tabBtn(2)); await sleep(150);
+      out.ab = t2AB();
+      out.opBtn = !!opBtn("#t2Ops", "<"); out.hintBtn = !!q("#t2HintBtn");
+      const ab = t2AB();
+      click(opBtn("#t2Ops", ab.a < ab.b ? "<" : (ab.a > ab.b ? ">" : "=")));
+      await sleep(1000);
+      out.stage2 = { hidden: q("#t2HintBtn").hidden, disabled: q("#t2HintBtn").disabled, padLocked: q("#pad").classList.contains("locked") };
+      click(q("#t2HintBtn")); await sleep(300);
+      out.hint = { hidden: q("#t2Hint").hidden, beads: qa(".t2-bead").length, msg: txt("#t2NlMsg"), bn: qa(".t2-bead").map((b) => b.getAttribute("data-bn")).join(",") };
+      out.sel = !!q(beadSel(0));
+      out.hidden = q("#t2Hint").hidden;
+    } catch (e) { out.err = String(e) + " | " + (e.stack || ""); }
+    return out;
+  }
+
   return {
-    loadApp, measure, modalInfo, beadGeom, rabInfo,
+    diag, loadApp, measure, modalInfo, beadGeom, rabInfo,
     timingTab2, cancelTab2, timingTab4, cancelTab4, challengeTests, starPhrase, layoutVP, layoutT4,
     shotTab2Prompt, shotTab2Mid, shotTab2Done, shotTab4Challenge, shotTab4Star, shotTab4Rabbit
   };
