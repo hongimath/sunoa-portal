@@ -525,13 +525,30 @@ window.QA = (function () {
   async function shotT1Step1(vw, vh) { return shotStart(vw, vh); }
   async function shotT2(vw, vh) { await loadApp(vw, vh); click(tabBtn(2)); await sleep(260); freeze(); return { t2: t2Info(), prompt: promptInfo() }; }
   async function ev(body) { return (new win.Function(body))(); }
+  function fastOn() { ev("window.__oST = window.setTimeout; window.setTimeout = function(fn, ms){ return window.__oST(fn, Math.min(ms || 0, 15)); }; return 1;"); }
+  function fastOff() { ev("if (window.__oST) window.setTimeout = window.__oST; return 1;"); }
+  async function findT3Fast(kind) {
+    fastOn();
+    let res = { found: false };
+    for (let i = 0; i < 160; i++) {
+      const a = Number(txt("#t3A")), b = Number(txt("#t3B"));
+      const ok = kind === "front" ? a < b : kind === "back" ? a > b : kind === "equal" ? a === b : false;
+      if (ok) { res = { found: true, a, b, i }; break; }
+      pressKey(a + b);
+      await sleep(70);
+      if (q("#celebOverlay").classList.contains("show")) { click(q("#celebMainBtn")); await sleep(70); }
+    }
+    fastOff();
+    await sleep(120);
+    return res;
+  }
 
   return {
     loadApp, measure, promptInfo, eqGaps, t1Info, t2Info, t3Info, t3HintGeometry, modalInfo,
     t1Step1Correct, t1Step2Correct, t1Step3Correct, t2Step1Correct, t2Step2Correct, t3Correct, t3Wrong, t3HintCheck,
     hintToggle, clickT3Hint, clickTab, clickSeg, clickT1Chip, clickT2Chip, pressKey, findT3, closeCeleb,
     t3HintSplitFlow, t3HintDirectAnswer, t3HintOffAgain,
-    solveT1Remaining, solveT3N, soundToggle, storage, portalBackClick, freeze, ev,
+    solveT1Remaining, solveT3N, soundToggle, storage, portalBackClick, freeze, ev, fastOn, fastOff, findT3Fast,
     shotStart, shotT1Step1, shotT1Step3, shotT2, shotT3HintFront, shotT3HintFrontFilled,
     errors: () => errs.slice()
   };
