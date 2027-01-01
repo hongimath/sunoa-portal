@@ -319,14 +319,13 @@
   #t3HintArea {
     --t3hc: 46px; --t3hgap: 6px;
     display: grid; grid-template-columns: var(--t3bw) var(--t3bw); column-gap: var(--t3bg);
-    justify-content: center; align-items: end; justify-items: center; width: 100%;
+    justify-content: center; align-items: center; justify-items: center; width: 100%;
   }
-  #t3HintArea .hgroup {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-    gap: 5px var(--t3hgap); width: max-content; max-width: calc(var(--t3hc) * 4 + var(--t3hgap) * 3);
-  }
+  /* v10: 힌트 동전은 연결선~숫자 상자 사이 가로·세로 정중앙, 줄은 고르게 나눈 대칭 배치(.hrow) */
+  #t3HintArea .hgroup { width: auto; max-width: none; --hcgap: var(--t3hgap); }
   #t3HintArea .hcoin { --hc: var(--t3hc); }
-  .hgroup { display: flex; flex-wrap: wrap; gap: 5px 6px; justify-content: center; align-items: center; min-width: 0; max-width: 100%; }
+  .hgroup { --hcgap: 6px; --hvgap: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hvgap) 0; min-width: 0; max-width: none; }
+  .hgroup .hrow { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 0 var(--hcgap); min-width: 0; }
   .hgroup.wide, .t4-panel .hgroup.wide { grid-column: 1 / -1; }
   .hplus { font-size: 26px; font-weight: 800; color: var(--amber); line-height: 1; }
   .hcoin {
@@ -346,12 +345,9 @@
   .hcoin.dim { background: #FFFDF6; border: 2.5px dashed #B9AC95; color: #B9AC95; box-shadow: none; opacity: 0.55; }
   /* 탭3 빈칸 자리: 답이 비어 보이는 점선 동그라미 (안의 10도 옅게) */
   .hcoin.empty { background: rgba(255, 255, 255, 0.55); border: 2px dashed #94A3B8; color: rgba(148, 163, 184, 0.5); box-shadow: none; font-size: calc(var(--hc) * 0.36); }
-  .hcoin.x {
-    background:
-      linear-gradient(45deg, transparent 43%, rgba(224, 52, 68, 0.9) 43% 57%, transparent 57%),
-      linear-gradient(-45deg, transparent 43%, rgba(224, 52, 68, 0.9) 43% 57%, transparent 57%),
-      #FBF1D8;
-    border: 2.5px dashed #E03444; color: #A3793A; box-shadow: none; opacity: 0.72;
+  /* v10: 탭4 뺄셈 힌트 — 빼는 동전은 X 없이 차분한 연한 음영만 (② 시안 확정) */
+  .hcoin.shade {
+    background: #ECE4D3; border: 3px solid #C9BBA3; color: #A3947E; box-shadow: none;
   }
   .hint-btn {
     border: 2px solid #EBC55A; background: #FFF7D9; color: #8A6300;
@@ -521,9 +517,11 @@
     .t1-bundle { font-size: 15px; padding: 3px 14px; }
     .hint-btn { min-height: 40px; padding: 6px 20px; font-size: 16px; }
     .num-box { padding: 4px 16px; font-size: 64px; min-width: 178px; }
-    .comp-lines { height: 44px; }
-    .t2-panel { gap: 6px; }
-    .t3-panel { gap: 6px; }
+    .comp-lines { height: 40px; }
+    .t2-panel { gap: 5px; }
+    .t3-panel { gap: 5px; }
+    /* v10: 짧은 가로(900×632 등)에서 힌트 동전이 2줄이 되어도 넘침 없이 들어가도록 위아래 여백을 3px로 맞춤 */
+    .hint-area { padding: 3px 0; }
     .t4-panel { gap: 8px; }
     .eq-card { padding: 10px 28px; }
     .eq-n { font-size: 72px; }
@@ -635,7 +633,7 @@
 
     /* 힌트·상자 폰 */
     .hint-area { gap: 4px 4px; padding: 4px 0; }
-    .hgroup { gap: 4px; }
+    .hgroup { --hcgap: 4px; --hvgap: 4px; }
     .hplus { font-size: 22px; }
     .hcoin { --hc: 36px; border-width: 2px; }
     #t3HintArea { --t3hc: 30px; --t3hgap: 4px; grid-template-columns: 110px 110px; column-gap: 30px; }
@@ -1177,73 +1175,187 @@
     }
   }
 
-  /* ================= 수 덱 만들기 ================= */
-  function randAddPair(used, prev, strictA) {
-    for (var tries = 0; tries < 300; tries++) {
-      var a = 10 * (1 + Math.floor(Math.random() * 8)); // 10..80
-      var maxBSteps = Math.floor((90 - a) / 10); // 1..8
-      var b = 10 * (1 + Math.floor(Math.random() * maxBSteps));
-      var key = a + "+" + b;
-      if (used[key]) continue;
-      if (prev && prev.a === a && prev.b === b) continue;
-      if (strictA && prev && prev.a === a) continue;
-      return { op: "+", a: a, b: b, ans: a + b, key: key };
+  /* v10: 힌트 동전을 한 줄 최대 개수에 맞춰 줄 수를 정하고, 줄마다 고르게(대칭) 나눠 가운데 정렬 */
+  function hintGroupAvail(g) {
+    var ha = g.parentElement;
+    if (!ha) return 0;
+    var cs = getComputedStyle(ha);
+    var haW = ha.clientWidth;
+    if (!haW) return 0;
+    if (g.classList.contains("wide")) return haW;
+    var tracks = (cs.gridTemplateColumns || "").split(/\s+/).filter(function (t) { return /px$/.test(t); });
+    if (ha.id === "t3HintArea") {
+      /* 탭3: 좌·우 그룹 중심 사이 거리(상자 폭 + 상자 간격)까지 한 줄을 쓸 수 있음 (두 그룹이 겹치지 않는 한계) */
+      var tw = tracks.length ? parseFloat(tracks[0]) : 0;
+      var cg = parseFloat(cs.columnGap) || 0;
+      return tw ? tw + cg : haW;
     }
-    return null;
+    var idx = Array.prototype.indexOf.call(ha.children, g);
+    if (tracks.length === 3 && idx >= 0) {
+      var w = parseFloat(idx === 0 ? tracks[0] : tracks[2]);
+      if (w > 0) return w;
+    }
+    return haW;
   }
-  function buildAddDeck(n) {
-    var out = [], used = {}, guard = 0;
-    while (out.length < n && guard < 5000) {
-      guard++;
-      var prev = out.length ? out[out.length - 1] : null;
-      var p = randAddPair(used, prev, true) || randAddPair(used, prev, false);
-      if (!p) break;
-      used[p.key] = 1;
-      out.push({ op: "+", a: p.a, b: p.b, ans: p.ans });
+  function balanceHintGroup(g) {
+    var coins = Array.prototype.slice.call(g.querySelectorAll(".hcoin"));
+    var n = coins.length;
+    if (!n) { g.innerHTML = ""; return; }
+    var avail = hintGroupAvail(g);
+    var cw = coins[0].getBoundingClientRect().width;
+    var gap = parseFloat(getComputedStyle(g).getPropertyValue("--hcgap"));
+    if (!(gap >= 0)) gap = 6;
+    var cols = (cw > 0 && avail > 0) ? Math.max(1, Math.floor((avail + gap + 0.01) / (cw + gap))) : n;
+    cols = Math.min(cols, n);
+    var rows = Math.ceil(n / cols);
+    var base = Math.floor(n / rows), extra = n % rows, idx = 0, html = "";
+    for (var r = 0; r < rows; r++) {
+      var cnt = base + (r < extra ? 1 : 0);
+      html += '<span class="hrow">';
+      for (var k = 0; k < cnt; k++) html += coins[idx++].outerHTML;
+      html += "</span>";
     }
-    while (out.length < n) {
-      var a = 10 * (1 + Math.floor(Math.random() * 8));
-      var b = 10 * (1 + Math.floor(Math.random() * Math.floor((90 - a) / 10)));
-      out.push({ op: "+", a: a, b: b, ans: a + b });
+    g.innerHTML = html;
+  }
+  function layoutHintArea(ha) {
+    if (!ha || ha.hidden || getComputedStyle(ha).display === "none") return;
+    var gs = ha.querySelectorAll(".hgroup");
+    for (var i = 0; i < gs.length; i++) {
+      if (getComputedStyle(gs[i]).display === "none") continue;
+      balanceHintGroup(gs[i]);
+    }
+  }
+  function layoutVisibleHint() {
+    [t2HintArea, t3HintArea, t4HintArea].forEach(function (ha) {
+      if (ha && !ha.hidden) layoutHintArea(ha);
+    });
+  }
+  var hintRaf = 0;
+  function relayoutHintsSoon() {
+    if (hintRaf) cancelAnimationFrame(hintRaf);
+    hintRaf = requestAnimationFrame(function () { hintRaf = 0; layoutVisibleHint(); });
+  }
+
+  /* ================= 수 덱 만들기 (v10: 연속 동일 정답 금지 + 정답 균등 분배) ================= */
+  var ADD_ANS = [20, 30, 40, 50, 60, 70, 80, 90];
+  var SUB_ANS = [10, 20, 30, 40, 50, 60, 70, 80];
+  var SPLIT_ANS = [10, 20, 30, 40, 50, 60, 70, 80];
+  /* 한 덱에서 같은 정답은 최대 2번: 모든 정답을 한 번씩 고른 뒤 남는 만큼만 다시 고름 */
+  function spreadAnswers(pool, n) {
+    var out = [], counts = {}, guard = 0;
+    while (out.length < n && guard < 100) {
+      guard++;
+      var cands = [];
+      for (var i = 0; i < pool.length; i++) if ((counts[pool[i]] || 0) < 2) cands.push(pool[i]);
+      if (!cands.length) break;
+      shuffle(cands);
+      for (var k = 0; k < cands.length && out.length < n; k++) {
+        out.push(cands[k]);
+        counts[cands[k]] = (counts[cands[k]] || 0) + 1;
+      }
     }
     return out;
   }
-  function randSubPair(used, prev, strictA) {
-    for (var tries = 0; tries < 300; tries++) {
-      var a = 10 * (2 + Math.floor(Math.random() * 8)); // 20..90
-      var maxBSteps = a / 10 - 1; // 1..8
-      var b = 10 * (1 + Math.floor(Math.random() * maxBSteps));
-      var key = a + "-" + b;
-      if (used[key]) continue;
-      if (prev && prev.op === "-" && prev.a === a && prev.b === b) continue;
-      if (strictA && prev && prev.op === "-" && prev.a === a) continue;
-      return { op: "-", a: a, b: b, ans: a - b, key: key };
+  /* 연속으로 같은 정답이 오지 않게 섞기 (여러 번 시도 후에도 붙으면 자리를 바꿈) */
+  function arrangeNoSameAns(items, ansOf) {
+    var i, j, tmp;
+    for (var t = 0; t < 80; t++) {
+      shuffle(items);
+      var ok = true;
+      for (i = 1; i < items.length; i++) {
+        if (ansOf(items[i]) === ansOf(items[i - 1])) { ok = false; break; }
+      }
+      if (ok) return items;
     }
-    return null;
+    for (i = 1; i < items.length; i++) {
+      if (ansOf(items[i]) === ansOf(items[i - 1])) {
+        for (j = i + 1; j < items.length; j++) {
+          var diffPrev = ansOf(items[j]) !== ansOf(items[i - 1]);
+          var safeNext = (i + 1 >= items.length) || ansOf(items[j]) !== ansOf(items[i + 1]);
+          if (diffPrev && safeNext) { tmp = items[i]; items[i] = items[j]; items[j] = tmp; break; }
+        }
+      }
+    }
+    return items;
+  }
+  function addPairsFor(ans) {
+    var out = [];
+    for (var a = 10; a <= 80; a += 10) {
+      var b = ans - a;
+      if (b >= 10 && b <= 80) out.push({ op: "+", a: a, b: b, ans: ans, key: a + "+" + b });
+    }
+    return out;
+  }
+  function subPairsFor(ans) {
+    var out = [];
+    for (var a = 20; a <= 90; a += 10) {
+      var b = a - ans;
+      if (b >= 10 && b <= a - 10) out.push({ op: "-", a: a, b: b, ans: ans, key: a + "-" + b });
+    }
+    return out;
+  }
+  function splitPairsFor(ans) {
+    var out = [];
+    for (var whole = 20; whole <= 90; whole += 10) {
+      var known = whole - ans;
+      if (known >= 10 && known <= whole - 10) out.push({ whole: whole, known: known, ans: ans, key: whole + "=" + known });
+    }
+    return out;
+  }
+  function pickPair(list, used, prev, kind) {
+    var cands = list.filter(function (p) { return !used[p.key]; });
+    if (!cands.length) cands = list.slice();
+    var fresh = cands.filter(function (p) {
+      if (!prev) return true;
+      if (kind === "split") return p.whole !== prev.whole;
+      return !(prev.op === p.op && prev.a === p.a);
+    });
+    var pool = fresh.length ? fresh : cands;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function buildAddDeck(n) {
+    var ansSeq = arrangeNoSameAns(spreadAnswers(ADD_ANS, n), function (x) { return x; });
+    var out = [], used = {};
+    for (var i = 0; i < ansSeq.length; i++) {
+      var prev = out.length ? out[out.length - 1] : null;
+      var p = pickPair(addPairsFor(ansSeq[i]), used, prev, "add");
+      used[p.key] = 1;
+      out.push({ op: "+", a: p.a, b: p.b, ans: p.ans });
+    }
+    return out;
   }
   function buildSubDeck(n) {
-    var out = [], used = {}, guard = 0;
-    while (out.length < n && guard < 5000) {
-      guard++;
+    var ansSeq = arrangeNoSameAns(spreadAnswers(SUB_ANS, n), function (x) { return x; });
+    var out = [], used = {};
+    for (var i = 0; i < ansSeq.length; i++) {
       var prev = out.length ? out[out.length - 1] : null;
-      var p = randSubPair(used, prev, true) || randSubPair(used, prev, false);
-      if (!p) break;
+      var p = pickPair(subPairsFor(ansSeq[i]), used, prev, "sub");
       used[p.key] = 1;
       out.push({ op: "-", a: p.a, b: p.b, ans: p.ans });
-    }
-    while (out.length < n) {
-      var a = 10 * (2 + Math.floor(Math.random() * 8));
-      var b = 10 * (1 + Math.floor(Math.random() * (a / 10 - 1)));
-      out.push({ op: "-", a: a, b: b, ans: a - b });
     }
     return out;
   }
   function buildMixDeck() {
-    var adds = buildAddDeck(5), subs = buildSubDeck(5);
-    return shuffle(adds.concat(subs));
+    /* 5 덧셈(20~90) + 5 뺄셈(10~80): 10~90 아홉 정답이 골고루, 한 정답만 두 번 (최대 2회) */
+    var mids = [20, 30, 40, 50, 60, 70, 80];
+    shuffle(mids);
+    var addAns = [90].concat(mids.slice(0, 4));
+    var subAns = [10].concat(mids.slice(4)).concat([mids[Math.floor(Math.random() * mids.length)]]);
+    var seq = [];
+    for (var i = 0; i < addAns.length; i++) seq.push({ op: "+", ans: addAns[i] });
+    for (var j = 0; j < subAns.length; j++) seq.push({ op: "-", ans: subAns[j] });
+    arrangeNoSameAns(seq, function (x) { return x.ans; });
+    var out = [], used = {};
+    for (var k = 0; k < seq.length; k++) {
+      var prev = out.length ? out[out.length - 1] : null;
+      var isAdd = seq[k].op === "+";
+      var p = pickPair(isAdd ? addPairsFor(seq[k].ans) : subPairsFor(seq[k].ans), used, prev, isAdd ? "add" : "sub");
+      used[p.key] = 1;
+      out.push({ op: p.op, a: p.a, b: p.b, ans: p.ans });
+    }
+    return out;
   }
   function buildSplitDeck(n) {
-    var out = [], used = {}, guard = 0;
     var sides = [];
     for (var i = 0; i < n; i++) sides.push(i % 2 === 0 ? "L" : "R");
     shuffle(sides);
@@ -1253,21 +1365,13 @@
       if (!bad) break;
       shuffle(sides);
     }
-    while (out.length < n && guard < 5000) {
-      guard++;
+    var ansSeq = arrangeNoSameAns(spreadAnswers(SPLIT_ANS, n), function (x) { return x; });
+    var out = [], used = {};
+    for (var m = 0; m < ansSeq.length; m++) {
       var prev = out.length ? out[out.length - 1] : null;
-      var whole = 10 * (2 + Math.floor(Math.random() * 8)); // 20..90
-      var known = 10 * (1 + Math.floor(Math.random() * (whole / 10 - 1))); // 10..whole-10
-      var key = whole + "=" + known;
-      if (used[key]) continue;
-      if (prev && prev.whole === whole) continue;
-      used[key] = 1;
-      out.push({ whole: whole, known: known, ans: whole - known, side: sides[out.length] });
-    }
-    while (out.length < n) {
-      var w = 10 * (2 + Math.floor(Math.random() * 8));
-      var kn = 10 * (1 + Math.floor(Math.random() * (w / 10 - 1)));
-      out.push({ whole: w, known: kn, ans: w - kn, side: sides[out.length] });
+      var p = pickPair(splitPairsFor(ansSeq[m]), used, prev, "split");
+      used[p.key] = 1;
+      out.push({ whole: p.whole, known: p.known, ans: p.ans, side: sides[out.length] });
     }
     return out;
   }
@@ -1547,6 +1651,7 @@
     t2HintBtn.textContent = t2.hint ? HINT_ON : HINT_OFF;
     if (t2.hint) fillHintAdd(t2HintA, t2HintB, t2.cur.a, t2.cur.b);
     t2HintArea.hidden = !t2.hint;
+    if (t2.hint) layoutHintArea(t2HintArea);
     play("tap");
   });
 
@@ -1629,6 +1734,7 @@
     t3HintBtn.textContent = t3.hint ? HINT_ON : HINT_OFF;
     if (t3.hint) fillT3Hint(t3.cur);
     t3HintArea.hidden = !t3.hint;
+    if (t3.hint) layoutHintArea(t3HintArea);
     play("tap");
   });
 
@@ -1731,10 +1837,11 @@
         t4HintPlus.hidden = true;
         t4HintB.hidden = true;
         t4HintA.classList.add("wide");
-        fillHintSplit(t4HintA, t4.cur.a, t4.cur.b / 10, "a", "x", true);
+        fillHintSplit(t4HintA, t4.cur.a, t4.cur.b / 10, "a", "shade", true);
       }
     }
     t4HintArea.hidden = !t4.hint;
+    if (t4.hint) layoutHintArea(t4HintArea);
     play("tap");
   });
 
@@ -1937,14 +2044,14 @@
   });
 
   /* ================= 초기화 ================= */
-  window.addEventListener("resize", function () { if (st.tab === 1) t1AlignCapSoon(); });
-  window.addEventListener("orientationchange", function () { if (st.tab === 1) t1AlignCapSoon(); });
+  window.addEventListener("resize", function () { if (st.tab === 1) t1AlignCapSoon(); relayoutHintsSoon(); });
+  window.addEventListener("orientationchange", function () { if (st.tab === 1) t1AlignCapSoon(); relayoutHintsSoon(); });
   if (window.ResizeObserver) {
     try { new ResizeObserver(function () { if (st.tab === 1) t1AlignCapSoon(); }).observe(t1Rods); } catch (e) {}
     try { new ResizeObserver(function () { if (st.tab === 1) t1AlignCapSoon(); }).observe(t1Cap); } catch (e) {}
   }
   if (document.fonts && document.fonts.ready) {
-    try { document.fonts.ready.then(function () { if (st.tab === 1) t1AlignCapSoon(); }); } catch (e) {}
+    try { document.fonts.ready.then(function () { if (st.tab === 1) t1AlignCapSoon(); relayoutHintsSoon(); }); } catch (e) {}
   }
   renderStars();
   updateSoundUI();
