@@ -920,6 +920,33 @@
   .copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
   .copy-toast.err { background: rgba(184, 60, 60, 0.96); }
 
+  /* 클립보드 복사가 막힌 화면(일부 인앱 WebView)에서 길게 눌러 복사할 수 있는 문구 시트 */
+  .copy-sheet-back {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(34, 24, 16, 0.48);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .copy-sheet-back.open { display: flex; }
+  .copy-sheet {
+    width: 100%; max-width: 440px;
+    background: #FFFFFF; border-radius: 22px; padding: 18px 18px 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
+  .copy-sheet-title { margin: 0; font-size: 18px; }
+  .copy-sheet-desc { margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+  .copy-sheet-text {
+    width: 100%; box-sizing: border-box; resize: none;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; background: #FFFDF9; color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; line-height: 1.45;
+    -webkit-user-select: text; user-select: text;
+  }
+  .copy-sheet-close {
+    margin-top: 12px; width: 100%; min-height: 44px; border-radius: 12px;
+    border: 0; background: var(--ink); color: #FFFFFF; font-weight: 700; font-size: 14px;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer;
+  }
+
   @media (max-width: 560px) {
     .wrap { padding: 0 11px; }
     .featured-card { padding: 12px; }
@@ -1950,12 +1977,31 @@
 </script>
 
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
+<div class="copy-sheet-back" id="copySheetBack" role="dialog" aria-modal="true" aria-labelledby="copySheetTitle">
+  <div class="copy-sheet">
+    <h3 class="copy-sheet-title" id="copySheetTitle">복사할 문구</h3>
+    <p class="copy-sheet-desc">아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+    <textarea class="copy-sheet-text" id="copySheetText" rows="4" readonly></textarea>
+    <button class="copy-sheet-close" id="copySheetClose" type="button">닫기</button>
+  </div>
+</div>
 <script>
 /* ===== 숙제 링크(🔗) 복사 — 안내 문구 + ?solo=1 절대 URL (v35) ===== */
 (function () {
   var SITE_BASE = "https://hongimath.github.io/sunoa-portal/";
   var toastEl = document.getElementById("copyToast");
   var toastTimer = null;
+  var sheetBack = document.getElementById("copySheetBack");
+  var sheetText = document.getElementById("copySheetText");
+  var sheetClose = document.getElementById("copySheetClose");
+  function openCopySheet(text) {
+    if (!sheetBack || !sheetText) return;
+    sheetText.value = text;
+    sheetBack.classList.add("open");
+    setTimeout(function () { try { sheetText.focus(); sheetText.select(); } catch (e) {} }, 60);
+  }
+  if (sheetClose) sheetClose.addEventListener("click", function () { sheetBack.classList.remove("open"); });
+  if (sheetBack) sheetBack.addEventListener("click", function (e) { if (e.target === sheetBack) sheetBack.classList.remove("open"); });
   function soloUrl(site) {
     var s = String(site || "");
     while (s.slice(0, 2) === "./") s = s.slice(2);
@@ -2033,7 +2079,10 @@
     doCopy(text).then(function (ok) {
       markBtn(btn, ok);
       if (ok) showToast("✅ 복사됐어요! 카톡에 붙여넣어 보내세요", false);
-      else showToast("복사가 안 됐어요. 길게 눌러 직접 복사해 주세요", true);
+      else {
+        showToast("복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요", true);
+        openCopySheet(text);
+      }
     });
   });
 })();
