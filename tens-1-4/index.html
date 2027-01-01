@@ -1332,7 +1332,7 @@
     for (var k = 0; k < t1.opened.length; k++) if (t1.opened[k]) cnt++;
     t1CountTo(cnt);
     play("coin", cnt);
-    if (cnt === t1.opened.length) later(t1Complete, 420);
+    if (cnt === t1.opened.length) later(t1Complete, 900);
   }
 
   function t1Complete() {
@@ -1341,9 +1341,11 @@
     t1.done = true;
     t1Render();
     play("pop");
-    playVoice("all-" + val, t1BothSpeech(idx).join(" "));
+    later(function () {
+      if (t1.done && st.tab === 1 && t1.idx === idx) playVoice("all-" + val, t1BothSpeech(idx).join(" "));
+    }, 350);
     if (val === 100) {
-      later(function () { if (st.tab === 1 && t1.idx === 9) openCeleb("t1_100"); }, 1200);
+      later(function () { if (st.tab === 1 && t1.idx === 9) openCeleb("t1_100"); }, 2800);
     }
   }
 
