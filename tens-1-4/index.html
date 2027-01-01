@@ -53,6 +53,8 @@
     --rod-h: clamp(14px, 2.4dvh, 22px);
     --coin: clamp(30px, 4.6dvh, 42px);
     --key-h: clamp(42px, 6.6dvh, 52px);
+    --t3bw: clamp(140px, 18vw, 220px);
+    --t3bg: clamp(34px, 11vw, 140px);
   }
 
   html { background: var(--bg); }
@@ -306,7 +308,17 @@
     align-items: center; justify-items: center; gap: 4px 6px;
     width: 100%; padding: 4px 0; min-width: 0;
   }
-  #t3HintArea { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+  /* 탭3 힌트: 좌·우 동전 그룹을 아래 숫자 상자(같은 폭·같은 간격)와 정확히 위아래 정렬 */
+  #t3HintArea {
+    --t3hc: 46px; --t3hgap: 6px;
+    display: grid; grid-template-columns: var(--t3bw) var(--t3bw); column-gap: var(--t3bg);
+    justify-content: center; align-items: end; justify-items: center; width: 100%;
+  }
+  #t3HintArea .hgroup {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 5px var(--t3hgap); width: max-content; max-width: calc(var(--t3hc) * 4 + var(--t3hgap) * 3);
+  }
+  #t3HintArea .hcoin { --hc: var(--t3hc); }
   .hgroup { display: flex; flex-wrap: wrap; gap: 5px 6px; justify-content: center; align-items: center; min-width: 0; max-width: 100%; }
   .hgroup.wide, .t4-panel .hgroup.wide { grid-column: 1 / -1; }
   .hplus { font-size: 26px; font-weight: 800; color: var(--amber); line-height: 1; }
@@ -325,6 +337,8 @@
     border: 2.5px solid #1F62B0; color: #0E3A6E; box-shadow: 0 2px 0 #1F62B0;
   }
   .hcoin.dim { background: #FFFDF6; border: 2.5px dashed #B9AC95; color: #B9AC95; box-shadow: none; opacity: 0.55; }
+  /* 탭3 빈칸 자리: 답이 비어 보이는 점선 동그라미 (안의 10도 옅게) */
+  .hcoin.empty { background: rgba(255, 255, 255, 0.55); border: 2px dashed #94A3B8; color: rgba(148, 163, 184, 0.5); box-shadow: none; font-size: calc(var(--hc) * 0.36); }
   .hcoin.x {
     background:
       linear-gradient(45deg, transparent 43%, rgba(224, 52, 68, 0.9) 43% 57%, transparent 57%),
@@ -498,6 +512,7 @@
     .eq-ans { height: 76px; min-width: 92px; font-size: 54px; }
     .t2-panel.hint-on .comp-top .num-box { font-size: 44px; min-width: 124px; padding: 2px 12px; }
     .t3-panel.hint-on .t3-whole { font-size: 44px; min-width: 124px; padding: 2px 12px; }
+    #t3HintArea { grid-template-columns: 178px 178px; }
     .t4-panel.hint-on .eq-n { font-size: 44px; }
     .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: 36px; }
     .t4-panel.hint-on .eq-ans { height: 62px; min-width: 78px; font-size: 42px; }
@@ -570,6 +585,7 @@
     .hgroup { gap: 4px; }
     .hplus { font-size: 22px; }
     .hcoin { --hc: 36px; border-width: 2px; }
+    #t3HintArea { --t3hc: 30px; --t3hgap: 4px; grid-template-columns: 110px 110px; column-gap: 30px; }
     .hint-btn { font-size: 15px; padding: 7px 16px; min-height: 44px; }
     .num-box { min-width: 110px; font-size: 42px; padding: 5px 12px; border-radius: 18px; }
     .comp-lines { height: 40px; width: 80%; }
@@ -695,7 +711,8 @@
             <path d="M200 3 L292 53" />
           </svg>
           <div class="hint-area" id="t3HintArea" hidden>
-            <div class="hgroup wide" id="t3HintRods"></div>
+            <div class="hgroup" id="t3HintL"></div>
+            <div class="hgroup" id="t3HintR"></div>
           </div>
           <div class="comp-bottom">
             <div class="num-box side blank" id="t3Left">?</div>
@@ -856,86 +873,105 @@
   };
   function play(name, arg) { if (SFX[name]) { try { SFX[name](arg); } catch (e) {} } }
 
-  /* ================= 음성 (Web Speech API · 또박또박 느리게) ================= */
-  var SPEECH_TIMERS = [];
-  function synth() { try { return window.speechSynthesis || null; } catch (e) { return null; } }
-  function stopSpeech() {
-    SPEECH_TIMERS.forEach(function (id) { clearTimeout(id); });
-    SPEECH_TIMERS = [];
-    var s = synth();
-    if (s) { try { s.cancel(); } catch (e) {} }
+  /* ================= 음성 (진짜 밝은 한국어 여성 mp3 · 단일 재사용 플레이어) ================= */
+  var VOICE_BASE = "audio/";
+  var VOICE_VER = "?v=3";
+  var voiceEl = null, voiceUnlocked = false, voicePending = null, voiceLastText = "";
+  function voicePlayer() {
+    if (!voiceEl) {
+      try {
+        voiceEl = new Audio();
+        voiceEl.preload = "auto";
+        try { voiceEl.setAttribute("playsinline", ""); voiceEl.playsInline = true; } catch (e0) {}
+        voiceEl.addEventListener("error", function () {
+          /* mp3를 불러오지 못했을 때만 조용히 기기 음성으로 대신 읽음 */
+          if (voiceLastText) speakFallback(voiceLastText);
+        });
+      } catch (e) { voiceEl = null; }
+    }
+    return voiceEl;
   }
-  /* 밝고 경쾌한 여성 한국어 보이스 우선 (저음 남성 보이스는 후순위) */
-  var VOICE_GOOD = ["yuna", "sunhi", "sora", "heami", "seoyeon", "jiyeon", "google 한국의", "female", "여성"];
-  var VOICE_BAD = ["injun", "bongjin", "gookmin", "hyunsu", "male", "남성"];
-  var koVoiceCache = [];
-  function refreshVoices() {
-    var s = synth(); if (!s) return;
+  function silentWavUrl() {
     try {
-      var vs = s.getVoices ? (s.getVoices() || []) : [];
-      koVoiceCache = [];
-      for (var i = 0; i < vs.length; i++) {
-        if (/^ko/i.test(String(vs[i].lang || ""))) koVoiceCache.push(vs[i]);
+      var n = 400, buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+      function ws(o, s) { for (var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+      ws(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); ws(8, "WAVEfmt "); dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true);
+      dv.setUint32(28, 16000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      ws(36, "data"); dv.setUint32(40, n * 2, true);
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    } catch (e) { return ""; }
+  }
+  /* 첫 탭(사용자 제스처)에서 오디오 잠금 해제: 안드로이드/iOS 웹뷰 자동재생 차단 방지 */
+  function unlockVoice() {
+    if (voiceUnlocked) return;
+    var p = voicePlayer(); if (!p) return;
+    voiceUnlocked = true;
+    try {
+      var u = silentWavUrl();
+      if (u) {
+        p.src = u;
+        var pr = p.play();
+        if (pr && pr.then) pr.then(function () {}, function () {});
       }
     } catch (e) {}
   }
-  function pickVoice(s) {
-    var vs = koVoiceCache.slice();
-    if (!vs.length && s && s.getVoices) {
-      try {
-        var all = s.getVoices() || [];
-        for (var k = 0; k < all.length; k++) {
-          if (/^ko/i.test(String(all[k].lang || ""))) vs.push(all[k]);
-        }
-      } catch (e) {}
+  function stopVoice() {
+    voicePending = null;
+    voiceLastText = "";
+    var p = voiceEl || null;
+    if (p) {
+      try { p.pause(); } catch (e) {}
+      try { p.currentTime = 0; } catch (e2) {}
     }
-    if (!vs.length) return null;
-    var best = null, bestScore = -1e9;
-    for (var i = 0; i < vs.length; i++) {
-      var low = (String(vs[i].name || "") + " " + String(vs[i].voiceURI || "")).toLowerCase();
-      var sc = 0;
-      for (var g = 0; g < VOICE_GOOD.length; g++) if (low.indexOf(VOICE_GOOD[g]) >= 0) sc += 10;
-      for (var b = 0; b < VOICE_BAD.length; b++) if (low.indexOf(VOICE_BAD[b]) >= 0) sc -= 100;
-      if (sc > bestScore) { bestScore = sc; best = vs[i]; }
-    }
-    return best;
+    try { var s = window.speechSynthesis; if (s && s.cancel) s.cancel(); } catch (e3) {}
   }
-  (function initVoices() {
-    var s = synth(); if (!s) return;
-    refreshVoices();
-    try {
-      if (s.addEventListener) s.addEventListener("voiceschanged", refreshVoices);
-      else s.onvoiceschanged = refreshVoices;
-    } catch (e) {}
-  })();
-  function speakNow(text) {
-    if (!soundOn) return;
-    var s = synth();
+  /* mp3 로드·재생 실패 시에만 쓰는 조용한 최후 폴백 (기본은 100% mp3) */
+  function speakFallback(text) {
+    if (!soundOn || !text) return;
+    var s = null;
+    try { s = window.speechSynthesis || null; } catch (e) {}
     if (!s || typeof window.SpeechSynthesisUtterance !== "function") return;
     try {
       var u = new window.SpeechSynthesisUtterance(text);
-      u.lang = "ko-KR";
-      u.rate = 0.96;
-      u.pitch = 1.2;
-      var v = pickVoice(s);
-      if (v) u.voice = v;
+      u.lang = "ko-KR"; u.rate = 0.96; u.pitch = 1.2;
+      var vs = s.getVoices ? (s.getVoices() || []) : [], pick = null;
+      for (var i = 0; i < vs.length; i++) { if (/^ko/i.test(String(vs[i].lang || ""))) { pick = vs[i]; break; } }
+      if (pick) u.voice = pick;
       s.speak(u);
-    } catch (e) {}
+    } catch (e4) {}
   }
-  function speakSeq(list) {
-    stopSpeech();
+  function playVoice(name, fallbackText) {
     if (!soundOn) return;
-    for (var i = 0; i < list.length; i++) {
-      if (i === 0) { speakNow(list[i]); continue; }
-      (function (txt, delay) {
-        var id = setTimeout(function () {
-          var k = SPEECH_TIMERS.indexOf(id); if (k >= 0) SPEECH_TIMERS.splice(k, 1);
-          if (soundOn) speakNow(txt);
-        }, delay);
-        SPEECH_TIMERS.push(id);
-      })(list[i], i * 1000);
+    var p = voicePlayer();
+    if (!p) { speakFallback(fallbackText || ""); return; }
+    stopVoice();
+    voiceLastText = fallbackText || "";
+    try {
+      p.src = VOICE_BASE + name + ".mp3" + VOICE_VER;
+      try { p.currentTime = 0; } catch (e1) {}
+      var pr = p.play();
+      if (pr && pr.catch) {
+        pr.catch(function () {
+          /* 자동재생이 막힌 경우 다음 탭에서 바로 이어서 재생 */
+          if (soundOn && voiceLastText) voicePending = { name: name, text: fallbackText || "" };
+        });
+      }
+    } catch (e2) { speakFallback(voiceLastText); }
+  }
+  function onFirstGesture() {
+    unlockVoice();
+    if (voicePending && soundOn) {
+      var q = voicePending; voicePending = null;
+      playVoice(q.name, q.text);
     }
   }
+  try {
+    document.addEventListener("pointerdown", onFirstGesture, true);
+    document.addEventListener("touchstart", onFirstGesture, true);
+    document.addEventListener("mousedown", onFirstGesture, true);
+    document.addEventListener("keydown", onFirstGesture, true);
+  } catch (e5) {}
 
   /* ================= 타이머 ================= */
   var timers = [];
@@ -975,7 +1011,7 @@
 
   // 탭3
   var panel3 = $("#panel3"), t3Whole = $("#t3Whole"), t3Left = $("#t3Left"), t3Right = $("#t3Right");
-  var t3HintBtn = $("#t3HintBtn"), t3HintArea = $("#t3HintArea"), t3HintRods = $("#t3HintRods");
+  var t3HintBtn = $("#t3HintBtn"), t3HintArea = $("#t3HintArea"), t3HintL = $("#t3HintL"), t3HintR = $("#t3HintR");
 
   // 탭4
   var panel4 = $("#panel4"), t4A = $("#t4A"), t4Op = $("#t4Op"), t4B = $("#t4B"), t4Ans = $("#t4Ans");
@@ -1068,6 +1104,22 @@
       h += coinHTML(dim ? dimClass : cls);
     }
     g.innerHTML = h;
+  }
+  function coinRow(n, cls) {
+    var h = "";
+    for (var i = 0; i < n; i++) h += coinHTML(cls);
+    return h;
+  }
+  /* 탭3 힌트: known(아는 수)의 좌/우 = 선명한 금색 10 동전, ?(빈칸)의 좌/우 = 비어 보이는 점선 원 */
+  function fillT3Hint(cur) {
+    var knownCoins = cur.known / 10, blankCoins = (cur.whole - cur.known) / 10;
+    if (cur.side === "L") { // [ ? ] [ known ]
+      t3HintL.innerHTML = coinRow(blankCoins, "empty");
+      t3HintR.innerHTML = coinRow(knownCoins, "a");
+    } else { // [ known ] [ ? ]
+      t3HintL.innerHTML = coinRow(knownCoins, "a");
+      t3HintR.innerHTML = coinRow(blankCoins, "empty");
+    }
   }
 
   /* ================= 수 덱 만들기 ================= */
@@ -1289,7 +1341,7 @@
     t1.done = true;
     t1Render();
     play("pop");
-    speakSeq(t1BothSpeech(idx));
+    playVoice("all-" + val, t1BothSpeech(idx).join(" "));
     if (val === 100) {
       later(function () { if (st.tab === 1 && t1.idx === 9) openCeleb("t1_100"); }, 1200);
     }
@@ -1297,7 +1349,7 @@
 
   function t1SetIdx(idx) {
     clearTimers();
-    stopSpeech();
+    stopVoice();
     closeCeleb();
     closeLeave();
     leaveAction = null;
@@ -1315,17 +1367,17 @@
   t1Native.addEventListener("click", function () {
     if (st.tab !== 1 || !t1.done) return;
     play("tap");
-    speakSeq([t1NativeSpeech(t1.idx)]);
+    playVoice("nat-" + T1_VALS[t1.idx], t1NativeSpeech(t1.idx));
   });
   t1Sino.addEventListener("click", function () {
     if (st.tab !== 1 || !t1.done) return;
     play("tap");
-    speakSeq([t1SinoSpeech(t1.idx)]);
+    playVoice("sino-" + T1_VALS[t1.idx], t1SinoSpeech(t1.idx));
   });
   t1Listen.addEventListener("click", function () {
     if (st.tab !== 1 || !t1.done) return;
     play("tap");
-    speakSeq(t1BothSpeech(t1.idx));
+    playVoice("all-" + T1_VALS[t1.idx], t1BothSpeech(t1.idx).join(" "));
   });
   t1Next.addEventListener("click", function () {
     if (st.tab !== 1 || !t1.done) return;
@@ -1354,7 +1406,7 @@
     t2HintBtn.textContent = HINT_OFF;
   }
   function t2Start() {
-    clearTimers(); stopSpeech(); closeCeleb(); closeLeave(); leaveAction = null;
+    clearTimers(); stopVoice(); closeCeleb(); closeLeave(); leaveAction = null;
     t2.deck = buildAddDeck(10);
     t2.idx = 0;
     t2Render();
@@ -1421,7 +1473,7 @@
     t3HintBtn.textContent = HINT_OFF;
   }
   function t3Start() {
-    clearTimers(); stopSpeech(); closeCeleb(); closeLeave(); leaveAction = null;
+    clearTimers(); stopVoice(); closeCeleb(); closeLeave(); leaveAction = null;
     t3.deck = buildSplitDeck(10);
     t3.idx = 0;
     t3Render();
@@ -1488,7 +1540,7 @@
     t3HintBtn.classList.toggle("on", t3.hint);
     t3HintBtn.setAttribute("aria-pressed", t3.hint ? "true" : "false");
     t3HintBtn.textContent = t3.hint ? HINT_ON : HINT_OFF;
-    if (t3.hint) fillHintSplit(t3HintRods, t3.cur.whole, t3.cur.known / 10, "a", "dim", false);
+    if (t3.hint) fillT3Hint(t3.cur);
     t3HintArea.hidden = !t3.hint;
     play("tap");
   });
@@ -1515,7 +1567,7 @@
     return buildMixDeck();
   }
   function t4Start(mode) {
-    clearTimers(); stopSpeech(); closeCeleb(); closeLeave(); leaveAction = null;
+    clearTimers(); stopVoice(); closeCeleb(); closeLeave(); leaveAction = null;
     t4.mode = mode;
     t4.deck = buildT4Deck(mode);
     t4.idx = 0;
@@ -1602,7 +1654,7 @@
   /* ================= 탭·모드 전환 ================= */
   function applyTab(tab, keepT1) {
     clearTimers();
-    stopSpeech();
+    stopVoice();
     closeCeleb();
     closeLeave();
     leaveAction = null;
@@ -1793,7 +1845,7 @@
     soundOn = !soundOn;
     try { localStorage.setItem(STORE_SOUND, soundOn ? "1" : "0"); } catch (e) {}
     updateSoundUI();
-    if (!soundOn) stopSpeech();
+    if (!soundOn) stopVoice();
     else play("tap");
   });
 
