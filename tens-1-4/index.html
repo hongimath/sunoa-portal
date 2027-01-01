@@ -643,7 +643,7 @@
   <main class="main-card" id="mainCard" data-tab="1">
     <div class="card-head">
       <span class="prog-chip" id="progChip">1 / 10</span>
-      <div class="prompt" id="prompt" aria-live="polite">십모형을 톡! 눌러 동그란 10을 만들어 보세요!</div>
+      <div class="prompt" id="prompt" aria-live="polite">십모형을 톡! 눌러 10으로 묶어 보세요!</div>
       <div class="seg" id="modeSeg" role="tablist" aria-label="덧셈·뺄셈 모드" hidden>
         <button class="seg-btn on" type="button" data-mode="add" role="tab" aria-selected="true">덧셈</button>
         <button class="seg-btn" type="button" data-mode="sub" role="tab" aria-selected="false">뺄셈</button>
@@ -656,7 +656,7 @@
     <section class="board" id="board1">
       <div class="panel green t1-panel" id="panel1">
         <div class="t1-left">
-          <div class="t1-cap" id="t1Cap">십모형 막대 1개 → 옆을 톡! 누르면 10</div>
+          <div class="t1-cap" id="t1Cap">십모형 막대 1개 → 옆을 톡! 누르면 10 묶음</div>
           <div class="t1-rods" id="t1Rods" data-many="0" data-n="1"></div>
           <div class="t1-bundle">10개씩 묶음 ( <b id="t1Count">0</b> )개</div>
         </div>
@@ -1025,7 +1025,7 @@
   var leaveQuitBtn = $("#leaveConfirmQuitBtn"), leaveStayBtn = $("#leaveConfirmStayBtn");
 
   /* ================= 문구 ================= */
-  var T1_PROMPT = "십모형을 톡! 눌러 동그란 10을 만들어 보세요!";
+  var T1_PROMPT = "십모형을 톡! 눌러 10으로 묶어 보세요!";
   var T2_PROMPT = "‘10’ 묶음 수를 떠올리며 몇십 모으기를 해 보세요!";
   var T3_PROMPT = "‘10’ 묶음 수를 떠올리며 몇십 가르기를 해 보세요!";
   var T4_PROMPT = "몇십 가로 계산! 알맞은 수를 눌러 보세요!";
@@ -1271,7 +1271,7 @@
     t1.countShown = cnt;
     t1Count.textContent = String(cnt);
     progChip.textContent = (idx + 1) + " / 10";
-    t1Cap.textContent = "십모형 막대 " + n + "개 → 옆을 톡! 누르면 10";
+    t1Cap.textContent = "십모형 막대 " + n + "개 → 옆을 톡! 누르면 10 묶음";
     t1Right.classList.toggle("done", t1.done);
     t1Num.textContent = t1.done ? String(val) : "?";
     t1NativeLbl.textContent = idx === 9 ? "묶음 읽기" : "고유어";
