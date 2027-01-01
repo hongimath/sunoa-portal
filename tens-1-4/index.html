@@ -27,6 +27,9 @@
     --green-dark: #0B7A57;
     --green-soft: #E8F7F1;
     --green-line: #9FDCC5;
+    --ok-line: #2EAD7E;
+    --ok-soft: #ECFAF4;
+    --ok-ink: #1E805C;
     --panel-green: #EDF9F3;
     --panel-green-line: #A8DEC9;
     --pink: #F0567B;
@@ -141,19 +144,21 @@
     gap: 8px;
     min-height: 0; min-width: 0;
   }
-  .card-head { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; min-height: 30px; }
+  /* v8: 좌우 1fr 대칭 그리드로 프롬프트를 카드 정중앙에 고정 (칩은 왼쪽, 모드 필은 오른쪽) */
+  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; flex-shrink: 0; min-width: 0; min-height: 30px; }
   .prog-chip {
     background: var(--green-soft); border: 1.5px solid var(--green-line); color: #0E7A5A;
     font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    justify-self: start;
   }
   .prompt {
-    flex: 1 1 auto; min-width: 0; text-align: center;
+    min-width: 0; text-align: center; justify-self: center;
     font-size: clamp(13px, 1.55vw, 16.5px); font-weight: 700; color: var(--ink);
     line-height: 1.3; word-break: keep-all;
   }
-  .prompt.ok { color: #0E7A5A; }
+  .prompt.ok { color: var(--ok-ink); }
   .prompt.bad { color: #C43A4A; }
-  .seg { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+  .seg { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: 0; justify-self: end; }
   .seg-btn {
     border: 1.5px solid var(--line); background: #fff; color: var(--muted);
     border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 13px; font-weight: 800;
@@ -179,7 +184,7 @@
   /* ===== 탭1: 십모형 · 수 읽기 ===== */
   .t1-panel { flex-direction: row; gap: 12px; }
   .t1-left { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .t1-cap { font-size: clamp(11.5px, 1.5vw, 14px); font-weight: 800; color: #157A5A; text-align: center; }
+  .t1-cap { font-size: clamp(11.5px, 1.5vw, 14px); font-weight: 800; color: #157A5A; text-align: center; width: 100%; margin: 0 auto; }
   .t1-rods { flex: 0 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 6px; align-content: center; align-items: center; }
   .t1-rods[data-many="1"] { gap: 4px; }
   .rod-row { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
@@ -208,6 +213,8 @@
     border: 1.5px solid #F3A5B8; background: #fff; border-radius: 999px; padding: 1px 6px;
     white-space: nowrap; flex-shrink: 0; animation: tokPulse 1.1s ease-in-out infinite;
   }
+  /* v8: 왼쪽에 같은 크기의 보이지 않는 '톡!' 자리(ghost)를 두어 막대+동그란 10 그룹이 보드 정중앙에 오게 함 */
+  .tok-ghost { visibility: hidden; animation: none; }
   .rod-row.open .tok { visibility: hidden; animation: none; }
   .t1-bundle {
     background: #fff; border: 2px solid var(--green-line); color: #16795C; font-weight: 800;
@@ -282,7 +289,7 @@
     user-select: none; -webkit-user-select: none;
   }
   .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #E4D6C0; }
-  .key.correct { background: var(--green-soft); border-color: var(--green); box-shadow: 0 4px 0 #9BD8C1; color: var(--green-dark); }
+  .key.correct { background: var(--ok-soft); border-color: var(--ok-line); box-shadow: 0 4px 0 #A9E3CD; color: var(--ok-ink); }
   .key.wrong { background: #FDECEC; border-color: #E88C8C; box-shadow: 0 4px 0 #E88C8C; color: #C24B4B; }
 
   /* ===== 탭2·3·4 공통: 수 상자·10 동전 힌트 ===== */
@@ -295,7 +302,7 @@
     font-size: clamp(44px, 6.4vw, 66px); font-weight: 800; text-align: center; color: var(--ink); line-height: 1.12;
   }
   .num-box.ans { border: 4px solid var(--pink); color: var(--pink); }
-  .num-box.ans.correct { border-color: var(--green); color: var(--green-dark); }
+  .num-box.ans.correct { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-ink); }
   .num-box.shake { animation: shakeX 0.36s ease; }
   .num-box.pop, .eq-ans.pop { animation: numPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .comp-lines { width: min(600px, 84%); height: clamp(36px, 6.6dvh, 68px); flex-shrink: 0; display: block; }
@@ -357,15 +364,15 @@
 
   /* ===== 탭2: 몇십 모으기 ===== */
   .t2-panel { align-items: center; justify-content: center; gap: 8px; }
-  .t2-panel.hint-on .comp-top .num-box { padding: 3px 14px; font-size: clamp(30px, 4.4vw, 46px); border-radius: 18px; min-width: clamp(86px, 11vw, 132px); }
+  .t2-panel.hint-on .comp-top .num-box { padding: 4px 16px; font-size: clamp(38px, 5.6vw, 60px); border-radius: 20px; min-width: clamp(104px, 15vw, 184px); }
 
   /* ===== 탭3: 몇십 가르기 ===== */
   .t3-panel { align-items: center; justify-content: center; gap: 8px; }
   .t3-whole { border: 3px solid var(--blue-line); color: var(--blue-dark); min-width: clamp(140px, 18vw, 220px); }
   .num-box.side { border: 3px solid var(--blue-line); }
   .num-box.side.blank { border: 4px solid var(--pink); color: var(--pink); }
-  .num-box.side.correct { border-color: var(--green); color: var(--green-dark); }
-  .t3-panel.hint-on .t3-whole { padding: 3px 14px; font-size: clamp(30px, 4.4vw, 46px); border-radius: 18px; min-width: clamp(86px, 11vw, 132px); }
+  .num-box.side.correct { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-ink); }
+  .t3-panel.hint-on .t3-whole { padding: 4px 16px; font-size: clamp(38px, 5.6vw, 60px); border-radius: 20px; min-width: clamp(104px, 15vw, 184px); }
 
   /* ===== 탭4: 덧셈 · 뺄셈 ===== */
   .t4-panel { align-items: center; justify-content: center; gap: 10px; }
@@ -374,21 +381,21 @@
     display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.2vw, 24px);
     box-shadow: 0 4px 0 rgba(200, 150, 40, 0.15); max-width: 100%;
   }
-  .eq-n { font-size: clamp(42px, 6.4vw, 66px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-  .eq-op, .eq-eq { font-size: clamp(34px, 5.2vw, 52px); font-weight: 800; color: var(--amber); line-height: 1; }
+  .eq-n { font-size: clamp(50px, 7.6vw, 78px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .eq-op, .eq-eq { font-size: clamp(40px, 6.2vw, 62px); font-weight: 800; color: var(--amber); line-height: 1; }
   .eq-op.minus { color: #C2410C; }
   .eq-ans {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: clamp(80px, 9vw, 108px); height: clamp(66px, 9dvh, 86px);
-    border: 4px solid var(--pink); border-radius: 18px; color: var(--pink);
-    font-size: clamp(38px, 5.6vw, 58px); font-weight: 800; line-height: 1; padding: 0 10px;
+    min-width: clamp(96px, 10.8vw, 130px); height: clamp(78px, 10.8dvh, 104px);
+    border: 4px solid var(--pink); border-radius: 20px; color: var(--pink);
+    font-size: clamp(45px, 6.7vw, 70px); font-weight: 800; line-height: 1; padding: 0 12px;
   }
-  .eq-ans.correct { border-color: var(--green); color: var(--green-dark); }
+  .eq-ans.correct { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-ink); }
   .eq-ans.shake { animation: shakeX 0.36s ease; }
   .t4-panel.hint-on .eq-card { padding: 6px 20px; }
-  .t4-panel.hint-on .eq-n { font-size: clamp(34px, 4.8vw, 48px); }
-  .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: clamp(28px, 3.8vw, 40px); }
-  .t4-panel.hint-on .eq-ans { min-width: clamp(60px, 7vw, 82px); height: clamp(52px, 7dvh, 66px); font-size: clamp(30px, 4.2vw, 44px); border-radius: 14px; }
+  .t4-panel.hint-on .eq-n { font-size: clamp(40px, 5.8vw, 58px); }
+  .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: clamp(34px, 4.6vw, 48px); }
+  .t4-panel.hint-on .eq-ans { min-width: clamp(72px, 8.4vw, 98px); height: clamp(62px, 8.4dvh, 79px); font-size: clamp(36px, 5vw, 53px); border-radius: 16px; }
 
   /* ===== 하단 중앙 로고 워터마크 ===== */
   .sunoa-wm {
@@ -491,6 +498,18 @@
   /* 짧은 가로(전자칠판 1024×640) + 태블릿 가로(1024×768): 막대 많을 때 2열 */
   @media (min-width: 641px) and (max-height: 820px) {
     .t1-rods[data-many="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+    .t1-rods[data-many="1"] .tok-ghost { display: none; }
+  }
+  /* v8: 폭 641~959에서는 4번 탭 모드 필이 넓어 대칭 3열이 안 맞으므로 칩+모드 필 한 줄 + 프롬프트 다음 줄 정중앙 */
+  @media (min-width: 641px) and (max-width: 959px) {
+    .main-card[data-tab="4"] .card-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: "chip seg" "prompt prompt";
+      row-gap: 4px;
+    }
+    .main-card[data-tab="4"] .prog-chip { grid-area: chip; }
+    .main-card[data-tab="4"] .seg { grid-area: seg; }
+    .main-card[data-tab="4"] .prompt { grid-area: prompt; justify-self: stretch; }
   }
   @media (min-width: 641px) and (max-height: 700px) {
     .app { padding: 6px 14px 2px; gap: 5px; }
@@ -506,16 +525,16 @@
     .t2-panel { gap: 6px; }
     .t3-panel { gap: 6px; }
     .t4-panel { gap: 8px; }
-    .eq-card { padding: 8px 24px; }
-    .eq-n { font-size: 60px; }
-    .eq-op, .eq-eq { font-size: 48px; }
-    .eq-ans { height: 76px; min-width: 92px; font-size: 54px; }
-    .t2-panel.hint-on .comp-top .num-box { font-size: 44px; min-width: 124px; padding: 2px 12px; }
-    .t3-panel.hint-on .t3-whole { font-size: 44px; min-width: 124px; padding: 2px 12px; }
+    .eq-card { padding: 10px 28px; }
+    .eq-n { font-size: 72px; }
+    .eq-op, .eq-eq { font-size: 57px; }
+    .eq-ans { height: 92px; min-width: 110px; font-size: 65px; }
+    .t2-panel.hint-on .comp-top .num-box { font-size: 54px; min-width: 152px; padding: 3px 14px; }
+    .t3-panel.hint-on .t3-whole { font-size: 54px; min-width: 152px; padding: 3px 14px; }
     #t3HintArea { grid-template-columns: 178px 178px; }
-    .t4-panel.hint-on .eq-n { font-size: 44px; }
-    .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: 36px; }
-    .t4-panel.hint-on .eq-ans { height: 62px; min-width: 78px; font-size: 42px; }
+    .t4-panel.hint-on .eq-n { font-size: 53px; }
+    .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: 43px; }
+    .t4-panel.hint-on .eq-ans { height: 74px; min-width: 94px; font-size: 50px; }
     .qkey { min-height: 40px; padding: 3px 2px; }
   }
 
@@ -536,11 +555,15 @@
     .tabs { gap: 5px; }
     .tab { font-size: 11px; padding: 5px 2px; border-radius: 11px; white-space: normal; word-break: keep-all; letter-spacing: -0.02em; min-height: 44px; }
     .main-card { padding: 8px 6px 8px; border-radius: 22px; gap: 6px; }
-    .card-head { flex-wrap: wrap; gap: 4px 6px; min-height: 26px; }
-    .prog-chip { font-size: 11.5px; padding: 3px 9px; }
-    .prompt { font-size: 13px; flex: 1 1 0; }
-    .main-card[data-tab="4"] .prompt { order: 3; flex: 1 1 100%; }
-    .seg { gap: 4px; margin-left: auto; }
+    /* v8: 폰에서는 칩(+4번 탭 모드 필) 한 줄 + 프롬프트 다음 줄 전체 폭 정중앙 */
+    .card-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: "chip seg" "prompt prompt";
+      row-gap: 4px; column-gap: 6px; min-height: 26px;
+    }
+    .prog-chip { grid-area: chip; justify-self: start; font-size: 11.5px; padding: 3px 9px; }
+    .prompt { grid-area: prompt; justify-self: stretch; font-size: 13px; }
+    .seg { grid-area: seg; gap: 4px; margin-left: 0; }
     .seg-btn { font-size: 11px; padding: 4px 7px; min-height: 28px; }
     .panel { padding: 8px 8px; border-radius: 18px; }
 
@@ -550,6 +573,7 @@
     .t1-cap { font-size: 11.5px; }
     .t1-rods { gap: 5px; }
     .t1-rods[data-many="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+    .t1-rods[data-many="1"] .tok-ghost { display: none; }
     .rod-row { gap: 5px; }
     .rod { max-width: 240px; gap: 1.5px; padding: 2px 0; }
     .rod-cell { border-radius: 3px; }
@@ -591,17 +615,19 @@
     .comp-lines { height: 40px; width: 80%; }
     .comp-top { gap: 30px; }
     .comp-bottom { gap: 30px; }
-    .t2-panel.hint-on .comp-top .num-box { font-size: 30px; padding: 2px 10px; min-width: 82px; border-radius: 14px; }
+    /* v8: 힌트 ON이어도 숫자 상자는 기본(OFF) 크기 그대로 (여백 충분) */
+    .t2-panel.hint-on .comp-top .num-box { font-size: 42px; padding: 5px 12px; min-width: 110px; border-radius: 18px; }
     .t3-whole { min-width: 120px; }
-    .t3-panel.hint-on .t3-whole { font-size: 30px; padding: 2px 12px; min-width: 82px; border-radius: 14px; }
-    .eq-card { padding: 8px 12px; gap: 7px; border-radius: 18px; }
-    .eq-n { font-size: 42px; }
-    .eq-op, .eq-eq { font-size: 34px; }
-    .eq-ans { min-width: 76px; height: 62px; font-size: 40px; border-radius: 15px; }
+    .t3-panel.hint-on .t3-whole { font-size: 42px; padding: 5px 12px; min-width: 110px; border-radius: 18px; }
+    /* v8: 탭4 가로 식 박스 확대 (약 1.18~1.22배) */
+    .eq-card { padding: 8px 10px; gap: 6px; border-radius: 18px; }
+    .eq-n { font-size: clamp(44px, 13.2vw, 50px); }
+    .eq-op, .eq-eq { font-size: clamp(36px, 10.6vw, 40px); }
+    .eq-ans { min-width: clamp(80px, 23.4vw, 88px); height: clamp(66px, 19.7vw, 74px); font-size: clamp(42px, 12.5vw, 47px); border-radius: 16px; padding: 0 8px; }
     .t4-panel.hint-on .eq-card { padding: 5px 10px; }
-    .t4-panel.hint-on .eq-n { font-size: 32px; }
-    .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: 26px; }
-    .t4-panel.hint-on .eq-ans { min-width: 56px; height: 48px; font-size: 30px; border-radius: 12px; }
+    .t4-panel.hint-on .eq-n { font-size: clamp(35px, 10.6vw, 40px); }
+    .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: clamp(26px, 8vw, 30px); }
+    .t4-panel.hint-on .eq-ans { min-width: clamp(62px, 18.6vw, 70px); height: clamp(52px, 16vw, 60px); font-size: clamp(34px, 10.1vw, 38px); border-radius: 13px; }
     .celeb-card { padding: 22px 18px 18px; }
     .celeb-trophy { font-size: 60px; }
     .celeb-title { font-size: 23px; }
@@ -1240,6 +1266,7 @@
       var cells = "";
       for (var c = 0; c < 10; c++) cells += '<i class="rod-cell"></i>';
       html += '<div class="rod-row" data-i="' + r + '" style="--rc:' + T1_COLORS[r] + '">'
+        + '<span class="tok tok-ghost" aria-hidden="true">톡!</span>'
         + '<button class="rod" type="button" data-i="' + r + '" aria-label="십모형 막대 ' + (r + 1) + '번째, 톡 눌러 10 만들기">' + cells + "</button>"
         + '<button class="coin-slot" type="button" data-i="' + r + '" aria-label="' + (r + 1) + '번째 동그란 10 만들기">?</button>'
         + '<span class="tok" aria-hidden="true">톡!</span>'
