@@ -189,6 +189,8 @@
   }
   .prompt.ok { color: var(--ok-ink); }
   .prompt.bad { color: #C43A4A; }
+  .prompt .p-coral { color: var(--coral-ink); }
+  .prompt .p-ten { color: var(--tens-ink); }
   .seg { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: 0; justify-self: end; }
   .seg-btn {
     border: 1.5px solid var(--line); background: #fff; color: var(--muted);
@@ -684,8 +686,8 @@
     .t3-panel { gap: 8px; }
     .t3-hint { column-gap: 6px; }
     .hplus { font-size: 22px; }
-    .hgroup { --hcgap: 4px; --hvgap: 4px; }
-    .hcoin { --hc: 26px; border-width: 2px; }
+    .hgroup { --hcgap: 3px; --hvgap: 4px; }
+    .hcoin { --hc: 25px; border-width: 2px; }
     .hint-btn { font-size: 14.5px; padding: 7px 16px; min-height: 44px; }
 
     /* 탭4 폰 */
@@ -1050,6 +1052,10 @@
   }
   function setPrompt(text, cls) {
     promptEl.textContent = text;
+    promptEl.className = "prompt" + (cls ? " " + cls : "");
+  }
+  function setPromptHTML(html, cls) {
+    promptEl.innerHTML = html;
     promptEl.className = "prompt" + (cls ? " " + cls : "");
   }
   function restartClass(el, cls, ms) {
@@ -1750,7 +1756,7 @@
       nlTicks.classList.remove("tappable");
       setGuide(3, true);
       var left = cur.tens * 10, right = (cur.tens + 1) * 10;
-      setPrompt("딩동댕! " + cur.n + subj(cur.n) + " " + left + "과 " + right + " 사이에 있어요!", "ok");
+      setPromptHTML("딩동댕! <b class=\"p-coral\">" + cur.n + "</b>" + subj(cur.n) + " <b class=\"p-ten\">" + left + "</b>과 <b class=\"p-ten\">" + right + "</b> 사이에 있어요!", "ok");
       play("ding");
       addStar();
       later(function () {
