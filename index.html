@@ -852,6 +852,86 @@
   }
 
   .act-link.bal .act-num { background: #8A3BA8; color: #FFFFFF; }
+
+  /* ===== 숙제 링크(🔗) 복사 버튼 (v35) ===== */
+  .act-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .act-row .act-link { flex: 1 1 auto; min-width: 0; }
+  .share-btn {
+    flex: 0 0 auto;
+    width: 46px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    border-radius: 16px;
+    border: 1.5px solid #E2D6C6;
+    background: #FFFFFF;
+    color: #5F554B;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .share-btn:active { transform: scale(0.95); }
+  .share-btn .share-ico { font-size: 18px; line-height: 1.1; }
+  .share-btn .share-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .share-btn.copied {
+    background: var(--mint-soft);
+    border-color: #8FD3B8;
+    color: #1F7A5A;
+  }
+  .share-btn:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+  .copy-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    max-width: calc(100vw - 32px);
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: rgba(42, 36, 30, 0.94);
+    color: #FFFFFF;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .copy-toast.err { background: rgba(184, 60, 60, 0.96); }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 0 11px; }
+    .featured-card { padding: 12px; }
+    .act-link { padding: 10px 10px; gap: 9px; }
+    .act-row, .act-row-split { gap: 6px; }
+    .share-btn { width: 40px; border-radius: 14px; }
+    .share-btn .share-ico { font-size: 17px; }
+    .share-btn .share-lbl { font-size: 11px; }
+    .song-btn { padding: 0 8px; }
+    .story-btn { padding: 0 7px; font-size: 11.5px; }
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -923,14 +1003,20 @@
           </div>
 
           <div class="act-list">
-            <a class="act-link paw" href="paw-5/">
-              <span class="act-num">1</span>
-              <span class="act-meta">
-                <div class="act-name">1~5까지의 수 익히기</div>
-                <div class="act-sub">수와 양 익히기(음성) · 수 맞히기 · 5 만들기 게임</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link paw" href="paw-5/">
+                <span class="act-num">1</span>
+                <span class="act-meta">
+                  <div class="act-name">1~5까지의 수 익히기</div>
+                  <div class="act-sub">수와 양 익히기(음성) · 수 맞히기 · 5 만들기 게임</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-1호" data-site="paw-5/" aria-label="1~5까지의 수 익히기 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
             <div class="act-row-split">
               <a class="act-link dot" href="dot-5/">
@@ -941,6 +1027,10 @@
                 </span>
                 <span class="act-go">열기 ▶</span>
               </a>
+              <button class="share-btn" type="button" data-book="1-1호" data-site="dot-5/" aria-label="5보수 익히기 (점 활동) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
               <button class="song-btn" type="button" id="make5SongBtn" aria-label="5 만들기 송 수학송 재생">
                 <span class="song-ico">🎵</span>
                 <span class="song-lbl">수학송</span>
@@ -954,14 +1044,20 @@
               <button class="song-close" type="button" id="make5Close" aria-label="닫기">×</button>
             </div>
 
-            <a class="act-link bal" href="balance/">
-              <span class="act-num">3</span>
-              <span class="act-meta">
-                <div class="act-name">같게 만들기 (저울산)</div>
-                <div class="act-sub">인형 덜어내기 · 몇 명을 뺄까? · 저울산과 방정식</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link bal" href="balance/">
+                <span class="act-num">3</span>
+                <span class="act-meta">
+                  <div class="act-name">같게 만들기 (저울산)</div>
+                  <div class="act-sub">인형 덜어내기 · 몇 명을 뺄까? · 저울산과 방정식</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-1호" data-site="balance/" aria-label="같게 만들기 (저울산) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
             <div class="act-row-split">
               <a class="act-link sixten" href="six-to-ten/">
@@ -972,6 +1068,10 @@
                 </span>
                 <span class="act-go">열기 ▶</span>
               </a>
+              <button class="share-btn" type="button" data-book="1-1호" data-site="six-to-ten/" aria-label="6~10까지의 수 익히기 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
               <button class="song-btn" type="button" id="s678SongBtn" aria-label="육칠팔구십 송 수학송 재생">
                 <span class="song-ico">🎵</span>
                 <span class="song-lbl">수학송</span>
@@ -985,14 +1085,20 @@
               <button class="song-close" type="button" id="s678Close" aria-label="닫기">×</button>
             </div>
 
-            <a class="act-link sixtenbal" href="six-to-ten-balance/">
-              <span class="act-num">5</span>
-              <span class="act-meta">
-                <div class="act-name">같게 만들기 (6~10의 저울산)</div>
-                <div class="act-sub">저울의 균형 맞추기 · 방정식 완성하기 · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link sixtenbal" href="six-to-ten-balance/">
+                <span class="act-num">5</span>
+                <span class="act-meta">
+                  <div class="act-name">같게 만들기 (6~10의 저울산)</div>
+                  <div class="act-sub">저울의 균형 맞추기 · 방정식 완성하기 · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-1호" data-site="six-to-ten-balance/" aria-label="같게 만들기 (6~10의 저울산) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
 
           </div>
@@ -1024,6 +1130,10 @@
                 </span>
                 <span class="act-go">열기 ▶</span>
               </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="doubles-5/" aria-label="같은 수(1~5)의 합 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
               <button class="song-btn" type="button" id="dongsuSongBtn" aria-label="동수 모으기 챈트 수학송 재생">
                 <span class="song-ico">🎵</span>
                 <span class="song-lbl">수학송</span>
@@ -1037,32 +1147,50 @@
               <button class="song-close" type="button" id="dongsuClose" aria-label="닫기">×</button>
             </div>
 
-            <a class="act-link half" href="half-split/">
-              <span class="act-num">2</span>
-              <span class="act-meta">
-                <div class="act-name">짝수 반 가르기</div>
-                <div class="act-sub">사과 나누기 · 같은 수 가르기 · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link half" href="half-split/">
+                <span class="act-num">2</span>
+                <span class="act-meta">
+                  <div class="act-name">짝수 반 가르기</div>
+                  <div class="act-sub">사과 나누기 · 같은 수 가르기 · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="half-split/" aria-label="짝수 반 가르기 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
-            <a class="act-link numorder" href="./num-order/">
-              <span class="act-num">3</span>
-              <span class="act-meta">
-                <div class="act-name">1~20 수 카드 배열</div>
-                <div class="act-sub">오름차순 → · 내림차순 ← · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link numorder" href="./num-order/">
+                <span class="act-num">3</span>
+                <span class="act-meta">
+                  <div class="act-name">1~20 수 카드 배열</div>
+                  <div class="act-sub">오름차순 → · 내림차순 ← · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="./num-order/" aria-label="1~20 수 카드 배열 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
-            <a class="act-link tenplus" href="ten-plus/">
-              <span class="act-num">4</span>
-              <span class="act-meta">
-                <div class="act-name">10 + 몇 · 십몇 만들기</div>
-                <div class="act-sub">동전 묶기 · 십몇 학습 · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link tenplus" href="ten-plus/">
+                <span class="act-num">4</span>
+                <span class="act-meta">
+                  <div class="act-name">10 + 몇 · 십몇 만들기</div>
+                  <div class="act-sub">동전 묶기 · 십몇 학습 · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="ten-plus/" aria-label="10 + 몇 · 십몇 만들기 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
             <div class="act-row-split">
               <a class="act-link jump" href="jump-123/">
@@ -1073,6 +1201,10 @@
                 </span>
                 <span class="act-go">열기 ▶</span>
               </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="jump-123/" aria-label="큰 수 작은 수 (±123) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
               <button class="song-btn" type="button" id="bs123SongBtn" aria-label="123 큰 수 작은 수 송 수학송 재생">
                 <span class="song-ico">🎵</span>
                 <span class="song-lbl">수학송</span>
@@ -1086,14 +1218,20 @@
               <button class="song-close" type="button" id="bs123Close" aria-label="닫기">×</button>
             </div>
 
-            <a class="act-link dbl610" href="doubles-6-to-10/">
-              <span class="act-num">6</span>
-              <span class="act-meta">
-                <div class="act-name">같은 수(6~10)의 합</div>
-                <div class="act-sub">5가르기 익히기 · 주사위 · 수 모으기 · 똑같이 가르기 · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link dbl610" href="doubles-6-to-10/">
+                <span class="act-num">6</span>
+                <span class="act-meta">
+                  <div class="act-name">같은 수(6~10)의 합</div>
+                  <div class="act-sub">5가르기 익히기 · 주사위 · 수 모으기 · 똑같이 가르기 · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-2호" data-site="doubles-6-to-10/" aria-label="같은 수(6~10)의 합 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1123,38 +1261,60 @@
                 </span>
                 <span class="act-go">열기 ▶</span>
               </a>
+              <button class="share-btn" type="button" data-book="1-3호" data-site="./make-ten-1-3/?v=3" aria-label="10 만들기 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
               <a class="story-btn" href="https://youtube.com/shorts/ZL7L8nLec_s" target="_blank" rel="noopener noreferrer" aria-label="10보수 스토리 영상 유튜브로 보기 (새 창)">
                 <span class="story-ico" aria-hidden="true">🎬</span>
                 <span class="story-lbl">스토리 영상</span>
               </a>
             </div>
 
-            <a class="act-link threesum" href="./three-sum/?v=3">
-              <span class="act-num">2</span>
-              <span class="act-meta">
-                <div class="act-name">세 수의 합</div>
-                <div class="act-sub">십몇 만들기 · 등호 · 양팔 저울 · 받아올림 식</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link threesum" href="./three-sum/?v=3">
+                <span class="act-num">2</span>
+                <span class="act-meta">
+                  <div class="act-name">세 수의 합</div>
+                  <div class="act-sub">십몇 만들기 · 등호 · 양팔 저울 · 받아올림 식</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-3호" data-site="./three-sum/?v=3" aria-label="세 수의 합 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
-            <a class="act-link numcmp" href="./num-compare/?v=6">
-              <span class="act-num">3</span>
-              <span class="act-meta">
-                <div class="act-name">수의 비교 · 두 수의 차</div>
-                <div class="act-sub">1:1 대응 비교 · 두 수의 차 · 뺄셈식 만들기 · 9 이하의 뺄셈</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link numcmp" href="./num-compare/?v=6">
+                <span class="act-num">3</span>
+                <span class="act-meta">
+                  <div class="act-name">수의 비교 · 두 수의 차</div>
+                  <div class="act-sub">1:1 대응 비교 · 두 수의 차 · 뺄셈식 만들기 · 9 이하의 뺄셈</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-3호" data-site="./num-compare/?v=6" aria-label="수의 비교 · 두 수의 차 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
 
-            <a class="act-link carry" href="./carry-add/?v=5">
-              <span class="act-num">4</span>
-              <span class="act-meta">
-                <div class="act-name">받아올림 덧셈 (한 자리 수)</div>
-                <div class="act-sub">뒤의 수 가르기 · 10으로 채우기 · 앞의 수 가르기 · 도전! 10문제</div>
-              </span>
-              <span class="act-go">열기 ▶</span>
-            </a>
+            <div class="act-row">
+              <a class="act-link carry" href="./carry-add/?v=5">
+                <span class="act-num">4</span>
+                <span class="act-meta">
+                  <div class="act-name">받아올림 덧셈 (한 자리 수)</div>
+                  <div class="act-sub">뒤의 수 가르기 · 10으로 채우기 · 앞의 수 가르기 · 도전! 10문제</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-3호" data-site="./carry-add/?v=5" aria-label="받아올림 덧셈 (한 자리 수) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1168,14 +1328,20 @@
       </div>
 
       <div class="common-tool-card">
-        <a class="act-link coinmodel" href="coin-bundle/">
-          <span class="act-num coin-ico" aria-hidden="true">🪙</span>
-          <span class="act-meta">
-            <div class="act-name">동전 수 모형 (1~100)</div>
-            <div class="act-sub">10묶음·낱개 1 · +10/-10 · +1/-1 · 자동 받아올림·받아내림</div>
-          </span>
-          <span class="act-go">열기 ▶</span>
-        </a>
+        <div class="act-row">
+          <a class="act-link coinmodel" href="coin-bundle/">
+            <span class="act-num coin-ico" aria-hidden="true">🪙</span>
+            <span class="act-meta">
+              <div class="act-name">동전 수 모형 (1~100)</div>
+              <div class="act-sub">10묶음·낱개 1 · +10/-10 · +1/-1 · 자동 받아올림·받아내림</div>
+            </span>
+            <span class="act-go">열기 ▶</span>
+          </a>
+          <button class="share-btn" type="button" data-book="공통 수 교구" data-site="coin-bundle/" aria-label="동전 수 모형 (1~100) 숙제 링크 복사" title="숙제 링크 복사">
+            <span class="share-ico" aria-hidden="true">🔗</span>
+            <span class="share-lbl">복사</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1312,31 +1478,36 @@
               cls: "paw", num: "1",
               name: "1~5까지의 수 익히기",
               sub: "수와 양 익히기(음성) · 수 맞히기 · 5 만들기 게임",
-              url: "paw-5/"
+              url: "paw-5/",
+              site: "paw-5/"
             },
             {
               cls: "dot", num: "2",
               name: "5보수 익히기 (점 활동)",
               sub: "점으로 표현 · 점 5 만들기 게임 · 빈칸 채우기(점 식 확인)",
-              url: "dot-5/"
+              url: "dot-5/",
+              site: "dot-5/"
             },
             {
               cls: "bal", num: "3",
               name: "같게 만들기 (저울산)",
               sub: "인형 덜어내기 · 몇 명을 뺄까? · 저울산과 방정식",
-              url: "balance/"
+              url: "balance/",
+              site: "balance/"
             },
             {
               cls: "sixten", num: "4",
               name: "6~10까지의 수 익히기",
               sub: "5기준 수 익히기 · 수 모으기 · 빈칸 채우기",
-              url: "six-to-ten/"
+              url: "six-to-ten/",
+              site: "six-to-ten/"
             },
             {
               cls: "sixtenbal", num: "5",
               name: "같게 만들기 (6~10의 저울산)",
               sub: "저울의 균형 맞추기 · 방정식 완성하기 · 도전! 10문제",
-              url: "six-to-ten-balance/"
+              url: "six-to-ten-balance/",
+              site: "six-to-ten-balance/"
             }
           ]
         });
@@ -1351,37 +1522,43 @@
               cls: "dbl5", num: "1",
               name: "같은 수(1~5)의 합",
               sub: "점으로 익히기(음성) · 수 모으기 · 도전! 10문제",
-              url: "doubles-5/"
+              url: "doubles-5/",
+              site: "doubles-5/"
             },
             {
               cls: "half", num: "2",
               name: "짝수 반 가르기",
               sub: "사과 나누기 · 같은 수 가르기 · 도전! 10문제",
-              url: "half-split/"
+              url: "half-split/",
+              site: "half-split/"
             },
             {
               cls: "numorder", num: "3",
               name: "1~20 수 카드 배열",
               sub: "오름차순 → · 내림차순 ← · 도전! 10문제",
-              url: "num-order/"
+              url: "num-order/",
+              site: "./num-order/"
             },
             {
               cls: "tenplus", num: "4",
               name: "10 + 몇 · 십몇 만들기",
               sub: "동전 묶기 · 십몇 학습 · 도전! 10문제",
-              url: "ten-plus/"
+              url: "ten-plus/",
+              site: "ten-plus/"
             },
             {
               cls: "jump", num: "5",
               name: "큰 수 작은 수 (±123)",
               sub: "익히기 · 큰 수·작은 수 · 식 맞히기 · 도전! 10문제",
-              url: "jump-123/"
+              url: "jump-123/",
+              site: "jump-123/"
             },
             {
               cls: "dbl610", num: "6",
               name: "같은 수(6~10)의 합",
               sub: "5가르기 익히기 · 주사위 · 수 모으기 · 똑같이 가르기 · 도전! 10문제",
-              url: "doubles-6-to-10/"
+              url: "doubles-6-to-10/",
+              site: "doubles-6-to-10/"
             }
           ]
         });
@@ -1396,25 +1573,29 @@
               cls: "tenmake", num: "1",
               name: "10 만들기",
               sub: "텐프레임 수 읽기 · ★ 채워 10 만들기 · 짝꿍 모으기·식",
-              url: "./make-ten-1-3/?v=3"
+              url: "./make-ten-1-3/?v=3",
+              site: "./make-ten-1-3/?v=3"
             },
             {
               cls: "threesum", num: "2",
               name: "세 수의 합",
               sub: "십몇 만들기 · 등호 · 양팔 저울 · 받아올림 식",
-              url: "./three-sum/?v=3"
+              url: "./three-sum/?v=3",
+              site: "./three-sum/?v=3"
             },
             {
               cls: "numcmp", num: "3",
               name: "수의 비교 · 두 수의 차",
               sub: "1:1 대응 비교 · 두 수의 차 · 뺄셈식 만들기 · 9 이하의 뺄셈",
-              url: "./num-compare/?v=6"
+              url: "./num-compare/?v=6",
+              site: "./num-compare/?v=6"
             },
             {
               cls: "carry", num: "4",
               name: "받아올림 덧셈 (한 자리 수)",
               sub: "뒤의 수 가르기 · 10으로 채우기 · 앞의 수 가르기 · 도전! 10문제",
-              url: "./carry-add/?v=5"
+              url: "./carry-add/?v=5",
+              site: "./carry-add/?v=5"
             }
           ],
           video: {
@@ -1484,14 +1665,20 @@
 
     if (b.live) {
       modalActions.innerHTML = b.activities.map(a => `
-        <a class="act-link ${a.cls}" href="${a.url}">
-          <span class="act-num">${a.num}</span>
-          <span class="act-meta">
-            <div class="act-name">${a.name}</div>
-            <div class="act-sub">${a.sub}</div>
-          </span>
-          <span class="act-go">열기 ▶</span>
-        </a>
+        <div class="act-row">
+          <a class="act-link ${a.cls}" href="${a.url}">
+            <span class="act-num">${a.num}</span>
+            <span class="act-meta">
+              <div class="act-name">${a.name}</div>
+              <div class="act-sub">${a.sub}</div>
+            </span>
+            <span class="act-go">열기 ▶</span>
+          </a>
+          <button class="share-btn" type="button" data-book="${b.code}호" data-site="${a.site}" aria-label="${a.name} 숙제 링크 복사" title="숙제 링크 복사">
+            <span class="share-ico" aria-hidden="true">🔗</span>
+            <span class="share-lbl">복사</span>
+          </button>
+        </div>
       `).join("") + (b.video ? `
         <a class="modal-video-link" href="${b.video.url}" target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">🎬</span>
@@ -1760,6 +1947,96 @@
       });
     });
   })();
+</script>
+
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
+<script>
+/* ===== 숙제 링크(🔗) 복사 — 안내 문구 + ?solo=1 절대 URL (v35) ===== */
+(function () {
+  var SITE_BASE = "https://hongimath.github.io/sunoa-portal/";
+  var toastEl = document.getElementById("copyToast");
+  var toastTimer = null;
+  function soloUrl(site) {
+    var s = String(site || "");
+    while (s.slice(0, 2) === "./") s = s.slice(2);
+    if (s.charAt(0) === "/") s = s.slice(1);
+    var u = new URL(s, SITE_BASE);
+    u.searchParams.set("solo", "1");
+    return u.href;
+  }
+  function copyTextFor(btn) {
+    var row = btn.closest ? btn.closest(".act-row, .act-row-split") : null;
+    var nameEl = row ? row.querySelector(".act-name") : null;
+    var name = nameEl ? nameEl.textContent.trim() : "";
+    var book = btn.getAttribute("data-book") || "";
+    return "[수와 노는 아이] " + book + " · " + name + "\n오늘 연습 링크 👇\n" + soloUrl(btn.getAttribute("data-site"));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    ta.style.fontSize = "16px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function doCopy(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          function () { resolve(true); },
+          function () { resolve(legacyCopy(text)); }
+        );
+      } else {
+        resolve(legacyCopy(text));
+      }
+    });
+  }
+  function showToast(msg, isErr) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.toggle("err", !!isErr);
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+  function markBtn(btn, ok) {
+    var ico = btn.querySelector(".share-ico");
+    var lbl = btn.querySelector(".share-lbl");
+    btn.classList.toggle("copied", ok);
+    if (ico) ico.textContent = ok ? "✅" : "🔗";
+    if (lbl) lbl.textContent = ok ? "복사됨" : "복사";
+    clearTimeout(btn._shareTimer);
+    btn._shareTimer = setTimeout(function () {
+      btn.classList.remove("copied");
+      if (ico) ico.textContent = "🔗";
+      if (lbl) lbl.textContent = "복사";
+    }, 1800);
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest(".share-btn") : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var text = copyTextFor(btn);
+    doCopy(text).then(function (ok) {
+      markBtn(btn, ok);
+      if (ok) showToast("✅ 복사됐어요! 카톡에 붙여넣어 보내세요", false);
+      else showToast("복사가 안 됐어요. 길게 눌러 직접 복사해 주세요", true);
+    });
+  });
+})();
 </script>
 </body>
 </html>

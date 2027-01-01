@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<!-- SOLO-START (?solo=1 숙제 링크: 포털 나가기 제한) -->
+<script>(function(){var on=false;try{on=new URLSearchParams(location.search).get("solo")==="1";}catch(e){}if(!on)return;document.documentElement.classList.add("solo-mode");document.addEventListener("click",function(e){var t=e.target;var a=t&&t.closest?t.closest('.portal-back-btn,a[href="../"]'):null;if(a){e.preventDefault();e.stopPropagation();}},true);})();</script>
+<style>html.solo-mode .portal-topbar,html.solo-mode .portal-back-btn,html.solo-mode a[href="../"]{display:none !important;}</style>
+<!-- SOLO-END -->
 <title>6~10 저울산 · 방정식</title>
 <style>
   *, *::before, *::after {
