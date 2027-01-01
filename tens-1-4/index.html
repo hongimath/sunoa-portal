@@ -184,7 +184,7 @@
   /* ===== 탭1: 십모형 · 수 읽기 ===== */
   .t1-panel { flex-direction: row; gap: 12px; }
   .t1-left { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .t1-cap { font-size: clamp(11.5px, 1.5vw, 14px); font-weight: 800; color: #157A5A; text-align: center; width: 100%; margin: 0 auto; }
+  .t1-cap { font-size: clamp(11.5px, 1.5vw, 14px); font-weight: 800; color: #157A5A; text-align: center; width: auto; max-width: 100%; margin: 0 auto; }
   .t1-rods { flex: 0 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 6px; align-content: center; align-items: center; }
   .t1-rods[data-many="1"] { gap: 4px; }
   .rod-row { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
@@ -536,6 +536,35 @@
     .t4-panel.hint-on .eq-op, .t4-panel.hint-on .eq-eq { font-size: 43px; }
     .t4-panel.hint-on .eq-ans { height: 74px; min-width: 94px; font-size: 50px; }
     .qkey { min-height: 40px; padding: 3px 2px; }
+  }
+
+  /* ===== v9: 태블릿·전자칠판 가로(폭 900px+ · 높이 632px+) 탭1 모형·코인·읽기 카드 대폭 확대 ===== */
+  @media (min-width: 900px) and (min-height: 632px) and (orientation: landscape) {
+    :root { --rod-h: clamp(21px, 3.5dvh, 27px); --coin: clamp(52px, 7.8dvh, 58px); }
+    .t1-panel { gap: 10px; }
+    .t1-cap { font-size: 15px; }
+    .t1-rods { gap: 6px; }
+    .rod { max-width: 440px; gap: 2.5px; padding: 4px 0; }
+    .rod-cell { border-radius: 5px; }
+    .tok { font-size: 12px; padding: 1px 6px; }
+    .t1-bundle { font-size: 17px; padding: 4px 18px; }
+    /* 6~10개 2열: '톡!' 배지를 접어 막대·코인을 최대한 확대 */
+    .t1-rods[data-many="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+    .t1-rods[data-many="1"] .rod-row { gap: 5px; }
+    .t1-rods[data-many="1"] .rod { gap: 2px; max-width: none; }
+    .t1-rods[data-many="1"] .tok { display: none; }
+    /* 오른쪽 읽기 카드 확대 */
+    .t1-right { flex: 0 0 clamp(280px, 36%, 304px); padding: 14px 14px; gap: 11px; border-radius: 24px; }
+    .t1-num { font-size: clamp(76px, 11.5dvh, 90px); }
+    .t1-cards { gap: 9px; }
+    .read-card { border-radius: 16px; padding: 9px 5px 10px; gap: 3px; }
+    .read-card small { font-size: 13.5px; }
+    .read-card b { font-size: 34px; }
+    .read-card.long b { font-size: 24px; }
+    .t1-actions { gap: 9px; }
+    .listen-btn { font-size: 15px; padding: 10px 6px; }
+    .listen-btn.long-listen { font-size: 13px; }
+    .next-btn { font-size: 16px; padding: 10px 6px; }
   }
 
   /* ===== 폰 세로 ===== */
@@ -1066,7 +1095,7 @@
   var T1_NATIVE = ["열", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "아흔", "10개씩 묶음 열 개"];
   var T1_SINO = ["십", "이십", "삼십", "사십", "오십", "육십", "칠십", "팔십", "구십", "백"];
   var T1_COLORS = ["#F28C3B", "#5FBF4E", "#EF4E8C", "#3E9BE9", "#9B6BE0", "#17A8A0", "#E3B23C", "#F0644F", "#5B6FE0", "#7FB53A"];
-  var t1 = { idx: 0, opened: [], done: false, builtFor: -1, countShown: 0, countRaf: 0 };
+  var t1 = { idx: 0, opened: [], done: false, builtFor: -1, countShown: 0, countRaf: 0, capRaf: 0 };
 
   var t2 = { deck: [], idx: 0, cur: null, lock: false, hint: false };
   var t3 = { deck: [], idx: 0, cur: null, lock: false, hint: false };
@@ -1322,6 +1351,35 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     t1PaintRows();
+    t1AlignCapSoon();
+  }
+
+  /* v9: 탭1 캡션을 막대가 한 줄로 놓인 1열 모드에서는 첫 줄 10칸 막대(.rod) 자체의 가로 중심에 맞춰 왼쪽으로 정렬,
+     2열(6~10개)에서는 왼쪽 보드 정중앙 유지 */
+  function t1AlignCap() {
+    if (!t1Cap) return;
+    t1Cap.style.transform = "";
+    var rows = t1Rods.querySelectorAll(".rod-row");
+    if (!rows.length) return;
+    var rod0 = rows[0].querySelector(".rod");
+    if (!rod0) return;
+    var rr = rod0.getBoundingClientRect();
+    if (!rr.width) return;
+    if (rows.length > 1) {
+      var rod1 = rows[1].querySelector(".rod");
+      if (rod1) {
+        var r1 = rod1.getBoundingClientRect();
+        if (Math.abs((r1.left + r1.right) / 2 - (rr.left + rr.right) / 2) > 4) return; /* 2열 모드: 보드 정중앙 유지 */
+      }
+    }
+    var cr = t1Cap.getBoundingClientRect();
+    if (!cr.width) return;
+    var delta = (rr.left + rr.right) / 2 - (cr.left + cr.right) / 2;
+    t1Cap.style.transform = "translateX(" + delta.toFixed(2) + "px)";
+  }
+  function t1AlignCapSoon() {
+    if (t1.capRaf) cancelAnimationFrame(t1.capRaf);
+    t1.capRaf = requestAnimationFrame(function () { t1.capRaf = 0; t1AlignCap(); });
   }
 
   function t1CountTo(n) {
@@ -1879,6 +1937,15 @@
   });
 
   /* ================= 초기화 ================= */
+  window.addEventListener("resize", function () { if (st.tab === 1) t1AlignCapSoon(); });
+  window.addEventListener("orientationchange", function () { if (st.tab === 1) t1AlignCapSoon(); });
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(function () { if (st.tab === 1) t1AlignCapSoon(); }).observe(t1Rods); } catch (e) {}
+    try { new ResizeObserver(function () { if (st.tab === 1) t1AlignCapSoon(); }).observe(t1Cap); } catch (e) {}
+  }
+  if (document.fonts && document.fonts.ready) {
+    try { document.fonts.ready.then(function () { if (st.tab === 1) t1AlignCapSoon(); }); } catch (e) {}
+  }
   renderStars();
   updateSoundUI();
   applyTab(1, false);
