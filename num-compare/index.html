@@ -376,6 +376,12 @@
 
   /* ===== 탭3: 뺄셈식 만들기 ===== */
   .t3-panel { position: relative; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; }
+  /* v6: a < b(교차 화살표) 2단계 — 식 아래 안내가 한 줄로 줄어든 만큼 카드와 식 사이 간격을 넓혀
+     두 화살표가 글자(두 수의 차는?·[ ? ])를 가리지 않고 바깥쪽으로 비켜 지나갈 길을 만든다 */
+  .t3-panel.swap-on { gap: 46px; }
+  @media (min-width: 641px) and (orientation: portrait) {
+    .t3-panel.swap-on { gap: 56px; }
+  }
   .t3-card {
     width: 100%; background: #EAF4FF; border: 2.5px solid #9CC8F2; border-radius: 22px;
     padding: 12px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -393,13 +399,14 @@
   /* v2: `두 수의 차는?` 위 가운데 크게 + [?] 정중앙 대칭 */
   .t3-diffrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; z-index: 5; }
   .t3-diffrow.wrong { animation: shakeX 0.4s ease; }
-  .t3-difflabel { font-size: var(--q-fs); font-weight: 800; color: #234A6E; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.15; background: #EAF4FF; padding: 0 9px; border-radius: 10px; }
+  /* v6: 배경 박스·좌우 패딩 제거 — 화살표가 글자 상자를 가리지 않도록 폭을 글자에 딱 맞춘다 */
+  .t3-difflabel { font-size: var(--q-fs); font-weight: 800; color: #234A6E; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.15; }
   .t3-card .hint-pill { min-height: 34px; padding: 6px 14px; font-size: 12.5px; position: relative; z-index: 5; }
   /* v2: a < b 교차 화살표(패널 DOM 좌표 기반) + 안내 멘트 */
+  /* v6: 식 아래 한 줄로 이동 — 화살표 길을 비워 주고, 배경 박스 없이 코랄 글씨로 또렷하게 */
   .t3-swapmsg {
     position: relative; z-index: 5; font-size: var(--hint-fs); font-weight: 800; color: var(--coral-dark);
     text-align: center; line-height: 1.25; word-break: keep-all;
-    background: #FFF3F0; border: 1.5px solid #F6BFC6; border-radius: 999px; padding: 3px 12px; margin-bottom: 3px;
     animation: riseIn 0.3s ease both;
   }
   .t3-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 4; }
@@ -451,10 +458,12 @@
   @media (min-width: 641px) { .ch-hint-msg { font-size: 16px; } }
   .ch-rab { width: 100%; height: auto; display: block; overflow: visible; }
   .ch-rab .ch-arc, .ch-rab .ch-alabel { opacity: 0; }
-  .ch-rab .ch-arc.show, .ch-rab .ch-alabel.show { animation: archPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-box: fill-box; transform-origin: center bottom; }
-  .ch-rabbit { transition: transform 0.24s cubic-bezier(0.3, 0.6, 0.4, 1); }
-  .ch-rab-hop.hop { animation: chRabHop 0.26s ease; }
-  @keyframes chRabHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  /* v6: 분홍 호는 통째로 나타나지 않고, 토끼가 호를 타고 뛰는 동안 같은 t로 stroke-dashoffset이 1→0으로 그려진다 */
+  .ch-rab .ch-arc { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ch-rab .ch-arc.on { opacity: 1; }
+  .ch-rab .ch-alabel.show { animation: archPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-box: fill-box; transform-origin: center bottom; }
+  /* v6: 토끼는 rAF로 호 위를 매 프레임 직접 이동(전환 지연 없음) */
+  .ch-rabbit { transition: none; }
   .sh-grid { display: flex; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; max-width: 420px; }
   .sh-col { flex: 1 1 0; min-width: 0; max-width: var(--sh-star); display: flex; flex-direction: column; align-items: center; }
   .sh-star { display: block; width: 100%; aspect-ratio: 1; }
@@ -686,7 +695,9 @@
      a·b 숫자카드 · `두 수의 차는?` · `[ ? ]` · 뺄셈식 [ ? ] − [ ? ] = [ ? ]
      긴 가로(높이 ≥740px, 1024×768 등): 1.28~1.30배 */
   @media (min-width: 900px) and (orientation: landscape) and (min-height: 740px) {
-    .t3-panel { gap: 8px; }
+    /* v6: 카드와 식 사이 간격을 교차 화살표가 지나갈 길로 확보 (카드→식 한가운데서 두 화살표가 엇갈린다) */
+    .t3-panel { gap: 16px; }
+    .t3-panel.swap-on { gap: 44px; }
     .t3-card { padding: 8px 14px 8px; gap: 6px; }
     .t3-card .num-card { width: 108px; height: 108px; font-size: 60px; border-radius: 22px; }
     .t3-card .t3-rel { font-size: 67px; }
@@ -697,12 +708,13 @@
     .ph-slot { width: 86px; height: 86px; font-size: 44px; border-radius: 20px; }
     .t3-eqarea .ph-op { font-size: 62px; }
     .t3-eq .eq-big, .t3-eq .eq-op { font-size: 62px; }
-    .t3-swapmsg { margin-bottom: 1px; }
   }
 
   /* v5 #2: 짧은 태블릿 가로(높이 630~739px — 1024×640 포함) — a<b 2단계까지 넘침 0으로 맞춘 확대값 (1.26~1.27배) */
   @media (min-width: 900px) and (orientation: landscape) and (min-height: 630px) and (max-height: 739px) {
-    .t3-panel { gap: 6px; }
+    /* v6: 짧은 가로에서도 교차 화살표가 지날 틈을 확보 */
+    .t3-panel { gap: 20px; }
+    .t3-panel.swap-on { gap: 40px; }
     .t3-card { padding: 6px 12px 6px; gap: 4px; }
     .t3-card .num-card { width: 84px; height: 84px; font-size: 47px; border-radius: 18px; }
     .t3-card .t3-rel { font-size: 53px; }
@@ -718,7 +730,8 @@
   /* v5 #1·#2: 높이 630px 미만의 매우 낮은 태블릿 가로(1024×585 등) — 확대 전 크기를 유지하되 패딩·간격만 조여 한 화면에 맞춘다 */
   @media (min-width: 900px) and (orientation: landscape) and (max-height: 629px) {
     .t2-panel:not(.hint-on) { padding: 8px 24px; gap: 8px; }
-    .t3-panel { gap: 6px; }
+    .t3-panel { gap: 14px; }
+    .t3-panel.swap-on { gap: 38px; }
     .t3-card { padding: 6px 12px 6px; gap: 4px; }
     .t3-eqarea { padding: 4px 10px; }
   }
@@ -900,7 +913,6 @@
           <button class="hint-pill" id="t3HintBtn" type="button" aria-pressed="false">💡 부등호 힌트</button>
         </div>
         <div class="t3-eqarea" id="t3EqArea">
-          <div class="t3-swapmsg" id="t3SwapMsg" hidden>뺄셈은 큰 수에서 작은 수를 빼야 해요!</div>
           <div class="t3-ph" id="t3Ph" aria-hidden="true">
             <span class="ph-slot">?</span>
             <span class="ph-op">−</span>
@@ -915,6 +927,8 @@
             <span class="eq-op">=</span>
             <span class="eq-blank" id="t3Ec">?</span>
           </div>
+          <!-- v6: 교차 화살표가 식 앞자리·뒷자리까지 가려지지 않게 안내 멘트를 식 아래로 내리고 배경 박스 없이 코랄 글씨로 -->
+          <div class="t3-swapmsg" id="t3SwapMsg" hidden>뺄셈은 큰 수에서 작은 수를 빼야 해요!</div>
           <div class="t3-msg" id="t3Msg" hidden></div>
         </div>
         <svg class="t3-arrows" id="t3Arrows" aria-hidden="true" focusable="false" hidden>
@@ -1164,7 +1178,11 @@
   function clearHintTimers() {
     hintTimers.forEach(function (id) { clearTimeout(id); });
     hintTimers = [];
+    hintRafs.forEach(function (id) { cancelAnimationFrame(id); });
+    hintRafs = [];
   }
+  /* v6: 토끼 점프·호 그리기 rAF 예약 목록 (힌트 닫기·정답·문제 전환 시 clearHintTimers가 전부 취소) */
+  var hintRafs = [];
 
   /* ================= 공통 ================= */
   function renderStars() { starChip.textContent = "★ " + stars; }
@@ -2050,24 +2068,37 @@
   var t3SwapArrows = false;
   function t3ClearArrows() {
     t3SwapArrows = false;
+    t3Panel.classList.remove("swap-on");
     t3Arrows.setAttribute("hidden", "");
     t3Arrows.classList.remove("go");
     t3ArrowA.setAttribute("d", ""); t3ArrowB.setAttribute("d", "");
     t3SwapMsg.hidden = true;
   }
+  /* v6: 교차 화살표 — 카드에서 곧게 내려와 `두 수의 차는?`·`[ ? ]` 중앙 영역을 좌/우 바깥 여백으로 비켜 돌아
+     식의 앞자리(큰 수 → 코랄)와 뒷자리(작은 수 → 파랑)로 내려앉는다. 실측 DOM 좌표로 그려 리사이즈에도 안 깨짐 */
   function t3LayoutArrows() {
     if (!t3SwapArrows) return;
     var pr = t3Panel.getBoundingClientRect();
     if (pr.width < 10 || pr.height < 10) return;
     var rel = function (el) {
       var r = el.getBoundingClientRect();
-      return { cx: r.left - pr.left + r.width / 2, top: r.top - pr.top, bottom: r.bottom - pr.top };
+      return { t: r.top - pr.top, b: r.bottom - pr.top, w: r.width, cx: r.left - pr.left + r.width / 2 };
     };
-    var B = rel(t3B), A = rel(t3A), FE = rel(t3Ea), SE = rel(t3Eb);
-    var y0 = B.bottom - 2, y1 = FE.top - 4;
-    var dy = Math.max(24, y1 - y0), k = dy * 0.56;
-    t3ArrowA.setAttribute("d", "M" + round1(B.cx) + " " + round1(y0) + " C" + round1(B.cx) + " " + round1(y0 + k) + " " + round1(FE.cx) + " " + round1(y1 - k) + " " + round1(FE.cx) + " " + round1(y1));
-    t3ArrowB.setAttribute("d", "M" + round1(A.cx) + " " + round1(y0) + " C" + round1(A.cx) + " " + round1(y0 + k) + " " + round1(SE.cx) + " " + round1(y1 - k) + " " + round1(SE.cx) + " " + round1(y1));
+    var B = rel(t3B), A = rel(t3A), FE = rel(t3Ea), SE = rel(t3Eb), BL = rel(t3DiffBlank);
+    var y0 = B.b - 2, y1 = FE.t - 4;
+    var H = Math.max(40, y1 - y0);
+    var band = Math.max(10, y1 - BL.b);           /* [ ? ] 아래~식 숫자 위: 두 화살표가 엇갈리는 여유 띄 */
+    var cw = B.w;                                  /* 숫자카드 한 변 */
+    var a = Math.max(H * 0.30, H - band * 0.50);   /* 첫 제어점 높이: 바깥 여백을 따라 내려오는 길 */
+    var o = cw * 0.26;                             /* 바깥으로 살짝 부푸는 폭 */
+    var dxA = (B.cx - FE.cx) * 0.90, dyA = dxA * 0.30;
+    var dxB = (SE.cx - A.cx) * 0.90, dyB = dxB * 0.30;
+    t3ArrowA.setAttribute("d",
+      "M" + round1(B.cx) + " " + round1(y0) +
+      " C" + round1(B.cx + o) + " " + round1(y0 + a) + " " + round1(FE.cx + dxA) + " " + round1(y1 - dyA) + " " + round1(FE.cx) + " " + round1(y1));
+    t3ArrowB.setAttribute("d",
+      "M" + round1(A.cx) + " " + round1(y0) +
+      " C" + round1(A.cx - o) + " " + round1(y0 + a) + " " + round1(SE.cx - dxB) + " " + round1(y1 - dyB) + " " + round1(SE.cx) + " " + round1(y1));
   }
   function t3RenderQ() {
     clearTimers();
@@ -2119,14 +2150,15 @@
         t3Eq.className = "t3-eq";
         void t3Eq.offsetWidth;
         t3Eq.className = "t3-eq show";
-        t3Msg.hidden = false;
-        t3Msg.textContent = "이제 같은 답을 뺄셈식에도 넣어 보세요!";
-        t3Msg.className = "t3-msg";
         t3EqArea.classList.add("done");
         setPrompt("딩동댕! 뺄셈식에 같은 답을 한 번 더 넣어 보세요!", true);
         if (q.a < q.b) {
+          /* v6: a < b — 식 아래 코랄 한 줄(t3SwapMsg)만 두고 같은 뜻의 파란 안내 줄(t3Msg)은 숨긴다.
+             줄이 하나 준 만큼 카드↔식 간격(swap-on)을 넓혀 교차 화살표가 글자를 가리지 않고 지나간다. */
           t3SwapArrows = true;
           t3SwapMsg.hidden = false;
+          t3Msg.hidden = true;
+          t3Panel.classList.add("swap-on");
           t3Arrows.setAttribute("hidden", "");
           t3Arrows.classList.remove("go");
           later(function () {
@@ -2136,6 +2168,10 @@
             void t3Arrows.getBoundingClientRect();
             t3Arrows.classList.add("go");
           }, 640);
+        } else {
+          t3Msg.hidden = false;
+          t3Msg.textContent = "이제 같은 답을 뺄셈식에도 넣어 보세요!";
+          t3Msg.className = "t3-msg";
         }
         later(function () {
           if (st.tab !== 3 || st.mode !== "t3" || t3Cur !== q || t3Stage !== 2) return;
@@ -2162,6 +2198,9 @@
       addStar(); play("ding");
       t3Ec.textContent = String(n); t3Ec.className = "eq-blank filled";
       flashKey(n, "ok-flash", 420);
+      /* v6: a < b이면 코랄 멘트 자리를 같은 높이의 파란 성공 멘트로 바꿔 쓴다(높이 유지) */
+      if (q.a < q.b) t3SwapMsg.hidden = true;
+      t3Msg.hidden = false;
       t3Msg.textContent = "두 수의 차와 뺄셈의 답이 똑같아요!";
       t3Msg.className = "t3-msg ok";
       setPrompt("딩동댕! " + big + " − " + small + " = " + diff, true);
@@ -2330,7 +2369,8 @@
     }
     for (var k = 0; k < q.b; k++) {
       var xa = X(q.a - k), xb = X(q.a - k - 1), xm = round1((xa + xb) / 2);
-      s += '<path class="ch-arc" data-ak="' + k + '" d="M' + xa + ' ' + lineY + ' Q' + xm + ' ' + round1(lineY - 2 * archH) + ' ' + xb + ' ' + lineY + '" fill="none" stroke="#F25F74" stroke-width="' + round1(3.4 * kw) + '" stroke-linecap="round" marker-end="url(#chRabArr)"/>';
+      /* v6: pathLength=1 + dashoffset 1→0으로 호가 토끼 발밑을 실시간으로 따라 그려진다. 화살촉은 착지 순간에 붙인다 */
+      s += '<path class="ch-arc" data-ak="' + k + '" pathLength="1" d="M' + xa + ' ' + lineY + ' Q' + xm + ' ' + round1(lineY - 2 * archH) + ' ' + xb + ' ' + lineY + '" fill="none" stroke="#F25F74" stroke-width="' + round1(3.4 * kw) + '" stroke-linecap="round"/>';
       s += '<text class="ch-alabel" data-ak="' + k + '" x="' + xm + '" y="' + round1(lineY - archH - 3) + '" text-anchor="middle" font-size="' + Math.round(Math.max(11, R * 0.3)) + '" font-weight="800" fill="#C62F48" font-family="Pretendard, sans-serif">' + (k + 1) + '</text>';
     }
     var rabX = X(q.a) - R / 2, rabY = lineY - R + 1;
@@ -2338,26 +2378,44 @@
     chRabSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
     chRabSvg.innerHTML = s;
     chRabSvg.removeAttribute("hidden");
-    /* v3: 아치·번호도 650ms 간격 타이머로 한 칸씩 (힌트 끄기·정답 시 clearTimeout) */
+    /* v6: 650ms 간격 유지 — 각 스텝에서 토끼가 호 위를 rAF로 뛰고, 같은 t로 호가 발밑을 따라 그려진다 */
     for (var q0 = 0; q0 < q.b; q0++) {
       (function (kk) {
         laterHint(function () {
           if (chHintRun !== run || !chHintOn || st.tab !== 4 || chCur !== q) return;
-          $$('#chRabSvg .ch-arc[data-ak="' + kk + '"], #chRabSvg .ch-alabel[data-ak="' + kk + '"]').forEach(function (n) { n.classList.add("show"); });
+          var el = chRabSvg.querySelector("#chRabbit");
+          var arc = chRabSvg.querySelector('.ch-arc[data-ak="' + kk + '"]');
+          var lbl = chRabSvg.querySelector('.ch-alabel[data-ak="' + kk + '"]');
+          if (!el || !arc) return;
+          chRabbitHop(el, arc, lbl, X(q.a - kk), X(q.a - kk - 1), lineY, archH, R, run, q);
         }, kk * CH_RAB_STEP);
       })(q0);
     }
-    for (var j = 1; j <= q.b; j++) {
-      (function (kk) {
-        laterHint(function () {
-          if (chHintRun !== run || !chHintOn || st.tab !== 4 || chCur !== q) return;
-          var el = chRabSvg.querySelector("#chRabbit"), h = chRabSvg.querySelector("#chRabbitHop");
-          if (!el || !h) return;
-          el.style.transform = "translate(" + round1(X(q.a - kk) - R / 2) + "px," + round1(rabY) + "px)";
-          h.classList.remove("hop"); void h.getBoundingClientRect(); h.classList.add("hop");
-        }, kk * CH_RAB_STEP - 40);
-      })(j);
+  }
+  /* v6: 토끼를 실제 2차 베지어 호 위에서 rAF로 이동 + 같은 t로 분홍 호 stroke-dashoffset 1→0.
+     착지(t=1) 순간 화살촉·번호(톡!) 표시. 힌트 닫기·정답·문제 전환 시 clearHintTimers가 rAF까지 전부 취소 */
+  var CH_HOP_MS = 400;
+  function chRabbitHop(rabEl, arcEl, lblEl, xa, xb, lineY, archH, R, run, q) {
+    var xm = (xa + xb) / 2, ctrlY = lineY - 2 * archH;
+    var t0 = 0;
+    arcEl.classList.add("on");
+    function frame(ts) {
+      if (chHintRun !== run || !chHintOn || st.tab !== 4 || chCur !== q || !chRabSvg.contains(arcEl)) return;
+      if (!t0) t0 = ts;
+      var lin = Math.min(1, (ts - t0) / CH_HOP_MS);
+      var t = 0.5 - 0.5 * Math.cos(Math.PI * lin);   /* 부드러운 출발·착지 */
+      var u = 1 - t;
+      var bx = u * u * xa + 2 * u * t * xm + t * t * xb;
+      var by = u * u * lineY + 2 * u * t * ctrlY + t * t * lineY;
+      rabEl.style.transform = "translate(" + round1(bx - R / 2) + "px," + round1(by - R + 1) + "px)";
+      arcEl.style.strokeDashoffset = (1 - t).toFixed(4);
+      if (lin < 1) { hintRafs.push(requestAnimationFrame(frame)); return; }
+      arcEl.style.strokeDashoffset = "0";
+      arcEl.setAttribute("marker-end", "url(#chRabArr)");
+      arcEl.classList.add("done");
+      if (lblEl) lblEl.classList.add("show");
     }
+    hintRafs.push(requestAnimationFrame(frame));
   }
   chHintBtn.addEventListener("click", function () {
     if (st.tab !== 4 || st.mode !== "practice") return;
