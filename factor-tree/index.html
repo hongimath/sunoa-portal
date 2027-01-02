@@ -50,6 +50,7 @@
     --purple-ink: #6D49B3;
     --purple-soft: #F5F0FF;
     --purple-line: #C9B6EE;
+    --purple-edge: #8B67D1;
     --key-h: clamp(40px, 5.4dvh, 50px);
   }
 
@@ -163,7 +164,9 @@
     display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
     border: 1.5px dashed var(--amber-line); background: var(--amber-soft); border-radius: 12px;
     padding: 3px 8px; min-height: 32px; max-width: 100%; overflow: hidden;
+    animation: basketIn 0.28s ease;
   }
+  @keyframes basketIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   .b-label { font-size: 10.5px; font-weight: 800; color: var(--amber-ink); white-space: nowrap; flex-shrink: 0; }
   .b-list { display: flex; align-items: center; gap: 4px; flex-shrink: 1; min-width: 0; }
   .b-empty { font-size: 10.5px; font-weight: 700; color: #C0A96F; white-space: nowrap; }
@@ -237,15 +240,18 @@
   .eq-note { font-size: 11px; font-weight: 700; color: #A8917B; white-space: nowrap; margin-left: 4px; }
 
   .slot {
-    width: clamp(32px, 4.4vw, 52px); height: clamp(32px, 4.4vw, 52px);
+    width: clamp(46px, 6.3vw, 64px); height: clamp(46px, 6.3vw, 64px);
     display: inline-flex; align-items: center; justify-content: center;
-    border: 2px dashed var(--amber-line); border-radius: 10px; background: #fff;
-    font-size: clamp(15px, 2.2vw, 25px); font-weight: 800; color: #A98644; line-height: 1;
+    border: 2.5px dashed var(--amber-line); border-radius: clamp(11px, 1.4vw, 16px); background: #fff;
+    font-size: clamp(22px, 3.2vw, 33px); font-weight: 800; color: #A98644; line-height: 1;
     flex-shrink: 0; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease;
   }
   .slot.filled { border-style: solid; border-color: var(--line); color: var(--ink); }
   .slot.on { border-style: solid; border-color: var(--green); color: var(--ink); box-shadow: 0 0 0 3px rgba(15, 154, 110, 0.15); }
-  .slot.ok { background: var(--green-soft); border-color: var(--green); color: #12734F; box-shadow: 0 0 0 3px rgba(15, 154, 110, 0.18); }
+  .slot.ok { background: var(--purple-soft); border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box:not(.amber) .slot.on { border-color: var(--purple-edge); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box.amber .slot.on, .ask-chip .slot.on { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217, 162, 27, 0.18); }
+  .ans-box.amber .slot.ok, .ask-chip .slot.ok { background: #FFF3D6; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3px rgba(217, 162, 27, 0.18); }
   .slot.bad { background: #FDECEC; border-color: #E88C8C; color: #C24B4B; }
   .slot.shake { animation: shakeX 0.42s ease; }
 
@@ -258,38 +264,46 @@
   .eq-fsl.ok { background: var(--green-soft); border: 2px solid var(--green); color: #12734F; }
 
   /* ===== 탭2·3 ===== */
-  .facts { display: flex; flex-direction: column; gap: clamp(4px, 1vh, 10px); flex-shrink: 0; align-items: center; }
-  .fact-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; justify-content: center; min-width: 0; }
-  .f-num { font-size: clamp(17px, 2.4vw, 25px); font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-  .f-op { font-size: clamp(12px, 1.5vw, 15px); font-weight: 800; color: #B9945C; }
+  .facts { display: flex; flex-direction: column; gap: clamp(6px, 1.6vh, 14px); flex-shrink: 0; align-items: center; }
+  .fact-row { display: flex; align-items: center; gap: clamp(4px, 1.2vw, 8px); flex-wrap: nowrap; justify-content: center; min-width: 0; }
+  .f-num { font-size: clamp(25px, 3.5vw, 36px); font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.1; }
+  .f-op { font-size: clamp(18px, 2.2vw, 22px); font-weight: 800; color: #B9945C; }
   .fb {
-    position: relative; width: clamp(26px, 3.5vw, 36px); height: clamp(26px, 3.5vw, 36px);
-    border-radius: 50%; flex-shrink: 0; margin-top: 4px;
-    background: var(--coral-soft); border: 2px solid var(--coral); color: var(--coral-ink);
+    position: relative; width: clamp(38px, 5.1vw, 52px); height: clamp(38px, 5.1vw, 52px);
+    border-radius: 50%; flex-shrink: 0; margin-top: 6px;
+    background: var(--coral-soft); border: 2.5px solid var(--coral); color: var(--coral-ink);
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(13px, 1.85vw, 20px); font-weight: 800; line-height: 1;
+    font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; line-height: 1;
     transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .fb .stem { position: absolute; left: 50%; top: -7px; width: 13px; height: 9px; transform: translateX(-50%); }
-  .fb.pair { background: #E6F8F0; border-color: var(--green); color: #12734F; box-shadow: 0 0 0 3px rgba(15, 154, 110, 0.2); }
-  .fb.rest { background: #FFF6DE; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3px rgba(217, 162, 27, 0.18); }
+  .fb .stem { position: absolute; left: 50%; top: -25%; width: 46%; height: auto; aspect-ratio: 22 / 14; transform: translateX(-50%); }
+  .fb.pair { background: var(--purple-soft); border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3.5px rgba(139, 103, 209, 0.24); }
+  .fb.rest { background: #FFF6DE; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3.5px rgba(217, 162, 27, 0.2); }
 
-  .ans-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; min-width: 0; }
+  .ans-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.2vh, 10px); min-height: 0; min-width: 0; width: 100%; }
   .ans-box {
-    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap;
-    border: 2px solid var(--green-line); background: var(--green-soft); border-radius: 14px;
-    padding: 7px 12px; min-height: 54px; max-width: 100%; min-width: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1vw, 9px); flex-wrap: nowrap;
+    border: 2.5px solid var(--purple-edge); background: var(--purple-soft); border-radius: clamp(14px, 1.8vw, 20px);
+    padding: clamp(8px, 1.2vw, 12px) clamp(10px, 1.5vw, 18px); min-height: clamp(78px, 9.4vw, 96px); max-width: 100%; min-width: 0;
   }
   .ans-box.amber { border-color: var(--amber-line); background: var(--amber-soft); }
-  .ans-label { font-size: clamp(13px, 1.75vw, 19px); font-weight: 800; color: #0D6B4E; white-space: nowrap; flex-shrink: 0; }
-  .ans-box.amber .ans-label { color: var(--amber-ink); }
+  .ans-label { font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; color: var(--purple-ink); white-space: nowrap; flex-shrink: 0; line-height: 1.15; }
+  .ans-box.amber .ans-label, .ask-chip .ans-label { color: var(--amber-ink); }
+  .ans-box .eq-op { font-size: clamp(20px, 2.9vw, 30px); color: #7B62B0; }
+  .ans-box.amber .eq-op, .ask-chip .eq-op { color: #B9945C; }
   .grp {
-    display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px;
-    font-size: clamp(13px, 1.85vw, 20px); font-weight: 800; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 10px;
+    font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
   }
-  .grp.g-common { background: #DDF3E9; color: #0D6B4E; }
+  .grp.g-common { background: #E8DEFF; color: var(--purple-ink); }
   .grp.g-rest { background: #FFEEC6; color: var(--amber-ink); }
-  .ask-unit { font-size: clamp(14px, 2vw, 22px); font-weight: 800; color: var(--muted); }
+  .ask-unit { font-size: clamp(20px, 2.9vw, 30px); font-weight: 800; color: var(--muted); }
+  .ask-chip { display: inline-flex; align-items: center; gap: clamp(3px, 0.8vw, 6px); padding: 4px clamp(6px, 1vw, 10px); border-radius: 12px; background: #FFF6DE; border: 2px solid var(--amber-line); flex-shrink: 0; white-space: nowrap; }
+  .ask-chip .ask-unit { color: var(--amber-ink); }
+  .ask-paren { font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; color: var(--amber-ink); line-height: 1; }
+  .t3-row { flex-wrap: wrap; row-gap: 6px; }
+  .t3-final { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1vw, 10px); flex-wrap: nowrap; max-width: 100%; min-width: 0; }
+  .t3-final .ans-box { flex-shrink: 0; }
 
   /* ===== 답 숫자판 ===== */
   .pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; flex-shrink: 0; }
@@ -376,16 +390,21 @@
     .fruit { width: 50px; height: 50px; font-size: 21px; }
   }
   @media (min-width: 700px) and (orientation: portrait) {
-    .f-num { font-size: 31px; }
-    .f-op { font-size: 19px; }
-    .fb { width: 44px; height: 44px; font-size: 23px; margin-top: 5px; }
-    .fb .stem { width: 17px; height: 11px; top: -9px; }
-    .slot { width: 64px; height: 64px; font-size: 30px; border-radius: 14px; }
-    .ans-box { min-height: 72px; padding: 10px 18px; gap: 9px; border-radius: 18px; }
-    .ans-label { font-size: 22px; }
-    .grp { font-size: 23px; padding: 3px 10px; }
-    .ask-unit { font-size: 24px; }
-    .fact-row { gap: 7px; }
+    .f-num { font-size: 44px; }
+    .f-op { font-size: 27px; }
+    .fb { width: 62px; height: 62px; font-size: 33px; margin-top: 7px; border-width: 3px; }
+    .slot { width: 90px; height: 90px; font-size: 46px; border-radius: 20px; border-width: 3px; }
+    .ans-box { min-height: 112px; padding: 15px 22px; gap: 10px; border-radius: 22px; }
+    .ans-label { font-size: 32px; }
+    .ans-box .eq-op { font-size: 23px; }
+    .grp { font-size: 33px; padding: 3px 10px; }
+    .ask-unit { font-size: 34px; }
+    .ask-paren { font-size: 33px; }
+    .fact-row { gap: 9px; }
+    .facts { gap: 14px; }
+  }
+  @media (max-width: 860px) {
+    .t3-final { flex-direction: column; gap: 6px; }
   }
   @media (max-width: 560px) {
     .card-head { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 0; }
@@ -903,7 +922,10 @@
   }
 
   function t1RenderBasket() {
+    var show = t1.step >= 4;
+    t1BasketEl.hidden = !show;
     t1BasketEl.innerHTML = "";
+    if (!show) return;
     t1BasketEl.appendChild(el("span", "b-label", "모은 열매"));
     var list = el("span", "b-list");
     t1BasketEl.appendChild(list);
@@ -1064,6 +1086,7 @@
     renderSteps(1, 3, false);
     t1EqPlaceholder();
     t1RenderTree();
+    t1RenderBasket();
     padDetach();
     var leaves = t1Leaves();
     var unmarked = leaves.some(function (n) { return isPrime(n.val) && !n.fruit; });
@@ -1391,7 +1414,6 @@
     t2.cur.common.forEach(function (v, i) {
       if (i) box.appendChild(el("span", "eq-op", "×"));
       var f = el("span", "ans-label", String(v));
-      f.style.color = "#0D6B4E";
       box.appendChild(f);
     });
     box.appendChild(el("span", "eq-op", "="));
@@ -1468,6 +1490,7 @@
       pad.lock = true;
       sortSlots(slots);
       play("ding");
+      markPairs(t3Facts, t3.cur, "gcd");
       setPrompt("딩동댕! 이제 공통이 아닌 수를 찾아보세요.", "ok");
       later(function () { t3Enter3(); }, 800);
     } else {
@@ -1478,10 +1501,17 @@
     t3.stage = 3;
     renderSteps(3, 3, false);
     setPrompt("공통이 아닌 남은 수는 몇 개인가요?");
-    var box = ansBox(t3Ans, "공통이 아닌 수", true);
+    t3Ans.innerHTML = "";
+    var row = el("div", "ans-box t3-row");
+    row.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
+    row.appendChild(el("span", "eq-op", "×"));
+    var ask = el("span", "ask-chip");
+    ask.appendChild(el("span", "ans-label", "남은 수"));
     var s = mkSlot(1);
-    box.appendChild(s);
-    box.appendChild(el("span", "ask-unit", "개"));
+    ask.appendChild(s);
+    ask.appendChild(el("span", "ask-unit", "개"));
+    row.appendChild(ask);
+    t3Ans.appendChild(row);
     padAttach([s], t3CheckCount2);
   }
   function t3CheckCount2() {
@@ -1501,14 +1531,22 @@
     t3.stage = 4;
     renderSteps(3, 4, false);
     setPrompt("공통이 아닌 수를 작은 수부터 넣어 보세요!");
-    var box = ansBox(t3Ans, "(공통 아닌 수) =", true);
+    t3Ans.innerHTML = "";
+    var row = el("div", "ans-box t3-row");
+    row.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
+    row.appendChild(el("span", "eq-op", "×"));
+    var ask = el("span", "ask-chip");
+    ask.appendChild(el("span", "ask-paren", "("));
     var slots = [];
     t3.cur.rest.forEach(function (_, i) {
-      if (i) box.appendChild(el("span", "eq-op", "×"));
+      if (i) ask.appendChild(el("span", "eq-op", "×"));
       var s = mkSlot(1);
       slots.push(s);
-      box.appendChild(s);
+      ask.appendChild(s);
     });
+    ask.appendChild(el("span", "ask-paren", ")"));
+    row.appendChild(ask);
+    t3Ans.appendChild(row);
     padAttach(slots, function () { t3CheckRest(slots); });
   }
   function t3CheckRest(slots) {
@@ -1530,25 +1568,17 @@
     renderSteps(3, 5, false);
     setPrompt("곱을 계산해 보세요!");
     t3Ans.innerHTML = "";
-    var lbl = el("div", "ans-label");
-    lbl.textContent = "최소공배수 =";
-    lbl.style.fontSize = "12.5px";
-    lbl.style.marginTop = "2px";
-    t3Ans.appendChild(lbl);
-    var box = el("div", "ans-box");
-    box.style.flexWrap = "wrap";
-    function group(cls, arr) {
-      var g = el("span", "grp " + cls);
-      g.textContent = "(" + arr.join(" × ") + ")";
-      return g;
-    }
-    box.appendChild(group("g-common", t3.cur.common));
+    var fin = el("div", "t3-final");
+    fin.appendChild(el("div", "ans-label", "최소공배수 ="));
+    var box = el("div", "ans-box t3-row");
+    box.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
     box.appendChild(el("span", "eq-op", "×"));
-    box.appendChild(group("g-rest", t3.cur.rest));
+    box.appendChild(el("span", "grp g-rest", "(" + t3.cur.rest.join(" × ") + ")"));
     box.appendChild(el("span", "eq-op", "="));
     var s = mkSlot(3);
     box.appendChild(s);
-    t3Ans.appendChild(box);
+    fin.appendChild(box);
+    t3Ans.appendChild(fin);
     padAttach([s], function () { t3CheckProduct(s); });
   }
   function t3CheckProduct(s) {
