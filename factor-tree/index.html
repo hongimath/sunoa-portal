@@ -51,6 +51,18 @@
     --purple-soft: #F5F0FF;
     --purple-line: #C9B6EE;
     --purple-edge: #8B67D1;
+    /* v3: 중립 바깥 박스 · 먹색 문구/기호 · 민트 정답 */
+    --ink-strong: #2D2926;
+    --op-ink: #7D7366;
+    --box-line: #E2D9C8;
+    --slot-line: #9C9283;
+    --slot-focus: #4A443C;
+    --mint: #2EAD7E;
+    --mint-soft: #ECFAF4;
+    --mint-ink: #1E805C;
+    --rest-soft: #FFF7E0;
+    --rest-edge: #E2A425;
+    --rest-ink: #9A6200;
     --key-h: clamp(40px, 5.4dvh, 50px);
   }
 
@@ -248,11 +260,18 @@
   }
   .slot.filled { border-style: solid; border-color: var(--line); color: var(--ink); }
   .slot.on { border-style: solid; border-color: var(--green); color: var(--ink); box-shadow: 0 0 0 3px rgba(15, 154, 110, 0.15); }
-  .slot.ok { background: var(--purple-soft); border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
-  .ans-box:not(.amber) .slot.on { border-color: var(--purple-edge); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
-  .ans-box.amber .slot.on, .ask-chip .slot.on { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217, 162, 27, 0.18); }
-  .ans-box.amber .slot.ok, .ask-chip .slot.ok { background: #FFF3D6; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3px rgba(217, 162, 27, 0.18); }
   .slot.bad { background: #FDECEC; border-color: #E88C8C; color: #C24B4B; }
+  /* v3: 2·3단계 입력칸 — 빈칸 중립 테두리 → 포커스 먹색 → 정답 민트그린 (역할 알약 안의 수 칸만 그 역할 색으로 완성) */
+  .ans-box .slot { border: 2.5px dashed var(--slot-line); background: #fff; color: #8E8475; }
+  .ans-box .slot.filled { border-style: solid; border-color: var(--slot-line); color: var(--ink-strong); }
+  .ans-box .slot.on { border-style: solid; border-color: var(--slot-focus); color: var(--ink-strong); box-shadow: 0 0 0 3px rgba(74, 68, 60, 0.13); }
+  .ans-box .slot.ok { background: var(--mint-soft); border-color: var(--mint); color: var(--mint-ink); box-shadow: 0 0 0 3px rgba(46, 173, 126, 0.18); }
+  .ans-box .grp.g-common .slot { border-color: var(--purple-edge); }
+  .ans-box .grp.g-common .slot.on { border-color: var(--purple-edge); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box .grp.g-common .slot.ok { background: #E4D7FF; border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box .grp.g-rest .slot { border-color: var(--rest-edge); }
+  .ans-box .grp.g-rest .slot.on { border-color: var(--rest-edge); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
+  .ans-box .grp.g-rest .slot.ok { background: #FFE4A8; border-color: var(--rest-edge); color: var(--rest-ink); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
   .slot.shake { animation: shakeX 0.42s ease; }
 
   .eq-fsl {
@@ -281,26 +300,34 @@
   .fb.rest { background: #FFF6DE; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3.5px rgba(217, 162, 27, 0.2); }
 
   .ans-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.2vh, 10px); min-height: 0; min-width: 0; width: 100%; }
+  /* v3: 바깥 식/입력 박스는 중립 화이트 · 문구/바깥 기호는 진한 먹색 · 알약(수 묶음)만 열매 역할 색 */
   .ans-box {
     display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1vw, 9px); flex-wrap: nowrap;
-    border: 2.5px solid var(--purple-edge); background: var(--purple-soft); border-radius: clamp(14px, 1.8vw, 20px);
-    padding: clamp(8px, 1.2vw, 12px) clamp(10px, 1.5vw, 18px); min-height: clamp(78px, 9.4vw, 96px); max-width: 100%; min-width: 0;
+    border: 2px solid var(--box-line); background: #FFFFFF; border-radius: clamp(14px, 1.8vw, 20px);
+    padding: clamp(8px, 1.2vw, 12px) clamp(8px, 1.3vw, 16px); min-height: clamp(78px, 9.4vw, 96px); max-width: 100%; min-width: 0;
+    box-shadow: 0 2px 0 rgba(226, 217, 200, 0.5);
   }
-  .ans-box.amber { border-color: var(--amber-line); background: var(--amber-soft); }
-  .ans-label { font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; color: var(--purple-ink); white-space: nowrap; flex-shrink: 0; line-height: 1.15; }
-  .ans-box.amber .ans-label, .ask-chip .ans-label { color: var(--amber-ink); }
-  .ans-box .eq-op { font-size: clamp(20px, 2.9vw, 30px); color: #7B62B0; }
-  .ans-box.amber .eq-op, .ask-chip .eq-op { color: #B9945C; }
+  .ans-label { font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; color: var(--ink-strong); white-space: nowrap; flex-shrink: 0; line-height: 1.15; }
+  .ans-box .eq-op { font-size: clamp(20px, 2.9vw, 30px); color: var(--op-ink); }
+  /* 역할 알약: 공통인 수 = 보라 / 남은 수 = 앰버 (위 약수열매 색과 1:1) */
   .grp {
-    display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: clamp(3px, 0.6vw, 5px); padding: 2px clamp(6px, 0.9vw, 10px); border-radius: 12px;
+    border: 2px solid transparent;
     font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
   }
-  .grp.g-common { background: #E8DEFF; color: var(--purple-ink); }
-  .grp.g-rest { background: #FFEEC6; color: var(--amber-ink); }
-  .ask-unit { font-size: clamp(20px, 2.9vw, 30px); font-weight: 800; color: var(--muted); }
-  .ask-chip { display: inline-flex; align-items: center; gap: clamp(3px, 0.8vw, 6px); padding: 4px clamp(6px, 1vw, 10px); border-radius: 12px; background: #FFF6DE; border: 2px solid var(--amber-line); flex-shrink: 0; white-space: nowrap; }
-  .ask-chip .ask-unit { color: var(--amber-ink); }
-  .ask-paren { font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; color: var(--amber-ink); line-height: 1; }
+  .grp.g-common { background: var(--purple-soft); border-color: var(--purple-edge); color: var(--purple-ink); }
+  .grp.g-rest { background: var(--rest-soft); border-color: var(--rest-edge); color: var(--rest-ink); }
+  .grp .eq-op { color: inherit; }
+  .grp .ask-paren { color: inherit; }
+  .role-chip {
+    display: inline-flex; align-items: center; padding: 2px clamp(7px, 1vw, 11px); border-radius: 12px;
+    border: 2px solid var(--purple-edge); background: var(--purple-soft); color: var(--purple-ink);
+    font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.15;
+  }
+  .ask-unit { font-size: clamp(20px, 2.9vw, 30px); font-weight: 800; color: var(--ink-strong); }
+  .ask-chip { display: inline-flex; align-items: center; gap: clamp(3px, 0.8vw, 6px); padding: 2px clamp(6px, 0.9vw, 10px); border-radius: 12px; background: var(--rest-soft); border: 2px solid var(--rest-edge); flex-shrink: 0; white-space: nowrap; }
+  .ask-chip .ans-label, .ask-chip .ask-unit { color: var(--rest-ink); }
+  .ask-paren { font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; color: var(--rest-ink); line-height: 1; }
   .t3-row { flex-wrap: wrap; row-gap: 6px; }
   .t3-final { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1vw, 10px); flex-wrap: nowrap; max-width: 100%; min-width: 0; }
   .t3-final .ans-box { flex-shrink: 0; }
@@ -396,6 +423,7 @@
     .slot { width: 90px; height: 90px; font-size: 46px; border-radius: 20px; border-width: 3px; }
     .ans-box { min-height: 112px; padding: 15px 22px; gap: 10px; border-radius: 22px; }
     .ans-label { font-size: 32px; }
+    .role-chip { font-size: 32px; padding: 3px 12px; }
     .ans-box .eq-op { font-size: 23px; }
     .grp { font-size: 33px; padding: 3px 10px; }
     .ask-unit { font-size: 34px; }
@@ -1338,12 +1366,16 @@
     t3Enter1();
   }
 
-  function ansBox(host, label, amber) {
+  function ansBox(host, label) {
     host.innerHTML = "";
-    var box = el("div", "ans-box" + (amber ? " amber" : ""));
+    var box = el("div", "ans-box");
     if (label) box.appendChild(el("span", "ans-label", label));
     host.appendChild(box);
     return box;
+  }
+  /* v3: 역할 알약 (공통 = 보라 / 남은 수 = 앰버) */
+  function rolePill(text, rest) {
+    return el("span", "grp " + (rest ? "g-rest" : "g-common"), text);
   }
   function mkSlot(max) {
     var s = el("span", "slot", "?");
@@ -1357,7 +1389,8 @@
     renderSteps(2, 1, false);
     setPrompt("공통된 수는 모두 몇 개인가요?");
     t2.stage = 1;
-    var box = ansBox(t2Ans, "공통된 수");
+    var box = ansBox(t2Ans, null);
+    box.appendChild(el("span", "role-chip", "공통된 수"));
     var s = mkSlot(1);
     box.appendChild(s);
     box.appendChild(el("span", "ask-unit", "개"));
@@ -1382,13 +1415,15 @@
     renderSteps(2, 2, false);
     setPrompt("공통인 수를 작은 수부터 넣어 보세요!");
     var box = ansBox(t2Ans, "최대공약수 =");
+    var pill = rolePill(null, false);
     var slots = [];
     t2.cur.common.forEach(function (_, i) {
-      if (i) box.appendChild(el("span", "eq-op", "×"));
+      if (i) pill.appendChild(el("span", "eq-op", "×"));
       var s = mkSlot(1);
       slots.push(s);
-      box.appendChild(s);
+      pill.appendChild(s);
     });
+    box.appendChild(pill);
     padAttach(slots, function () { t2CheckGroup(slots); });
   }
   function t2CheckGroup(slots) {
@@ -1411,11 +1446,12 @@
     renderSteps(2, 3, false);
     setPrompt("곱을 계산해 보세요!");
     var box = ansBox(t2Ans, "최대공약수 =");
+    var pill = rolePill(null, false);
     t2.cur.common.forEach(function (v, i) {
-      if (i) box.appendChild(el("span", "eq-op", "×"));
-      var f = el("span", "ans-label", String(v));
-      box.appendChild(f);
+      if (i) pill.appendChild(el("span", "eq-op", "×"));
+      pill.appendChild(el("span", "g-num", String(v)));
     });
+    box.appendChild(pill);
     box.appendChild(el("span", "eq-op", "="));
     var s = mkSlot(3);
     box.appendChild(s);
@@ -1450,7 +1486,8 @@
     renderSteps(3, 1, false);
     setPrompt("공통인 수는 몇 개인가요?");
     t3.stage = 1;
-    var box = ansBox(t3Ans, "공통인 수");
+    var box = ansBox(t3Ans, null);
+    box.appendChild(el("span", "role-chip", "공통인 수"));
     var s = mkSlot(1);
     box.appendChild(s);
     box.appendChild(el("span", "ask-unit", "개"));
@@ -1474,13 +1511,15 @@
     renderSteps(3, 2, false);
     setPrompt("공통인 수를 작은 수부터 넣어 보세요!");
     var box = ansBox(t3Ans, "(공통) =");
+    var pill = rolePill(null, false);
     var slots = [];
     t3.cur.common.forEach(function (_, i) {
-      if (i) box.appendChild(el("span", "eq-op", "×"));
+      if (i) pill.appendChild(el("span", "eq-op", "×"));
       var s = mkSlot(1);
       slots.push(s);
-      box.appendChild(s);
+      pill.appendChild(s);
     });
+    box.appendChild(pill);
     padAttach(slots, function () { t3CheckCommon(slots); });
   }
   function t3CheckCommon(slots) {
@@ -1503,7 +1542,7 @@
     setPrompt("공통이 아닌 남은 수는 몇 개인가요?");
     t3Ans.innerHTML = "";
     var row = el("div", "ans-box t3-row");
-    row.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
+    row.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
     row.appendChild(el("span", "eq-op", "×"));
     var ask = el("span", "ask-chip");
     ask.appendChild(el("span", "ans-label", "남은 수"));
@@ -1533,9 +1572,9 @@
     setPrompt("공통이 아닌 수를 작은 수부터 넣어 보세요!");
     t3Ans.innerHTML = "";
     var row = el("div", "ans-box t3-row");
-    row.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
+    row.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
     row.appendChild(el("span", "eq-op", "×"));
-    var ask = el("span", "ask-chip");
+    var ask = rolePill(null, true);
     ask.appendChild(el("span", "ask-paren", "("));
     var slots = [];
     t3.cur.rest.forEach(function (_, i) {
@@ -1571,9 +1610,9 @@
     var fin = el("div", "t3-final");
     fin.appendChild(el("div", "ans-label", "최소공배수 ="));
     var box = el("div", "ans-box t3-row");
-    box.appendChild(el("span", "grp g-common", "(" + t3.cur.common.join(" × ") + ")"));
+    box.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
     box.appendChild(el("span", "eq-op", "×"));
-    box.appendChild(el("span", "grp g-rest", "(" + t3.cur.rest.join(" × ") + ")"));
+    box.appendChild(rolePill("(" + t3.cur.rest.join(" × ") + ")", true));
     box.appendChild(el("span", "eq-op", "="));
     var s = mkSlot(3);
     box.appendChild(s);
