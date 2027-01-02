@@ -405,6 +405,10 @@
   .act-link.tens .act-num { background: #F9848F; color: #FFFFFF; }
   .act-link.tens .act-go { color: #C9405C; }
   .act-link.tens .act-sub { word-break: keep-all; }
+  .act-link.twodigit { border-color: #C7E6D8; background: #F4FBF8; }
+  .act-link.twodigit .act-num { background: #2BA57A; color: #FFFFFF; }
+  .act-link.twodigit .act-go { color: #1F7A5A; }
+  .act-link.twodigit .act-sub { word-break: keep-all; }
 
   /* Common Math Manipulatives */
   .common-tool-card {
@@ -594,9 +598,20 @@
   .tool-badge.ten { background: #FFF2E0; color: #B86200; }
   .tool-badge.tetra { background: #EDF3FF; color: #2D5BB8; }
   .tool-card > div { min-width: 0; }
-  .tool-title { font-weight: 700; font-size: 15px; }
-  .tool-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tool-title { font-weight: 700; font-size: 15px; word-break: keep-all; }
+  .tool-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
   .tool-arrow { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .tool-badge.factor { background: #E7F5E2; color: #3F7A33; }
+  .tool-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .tool-row .tool-card { flex: 1 1 auto; min-width: 0; }
+  @media (min-width: 600px) {
+    .tool-row.wide { grid-column: 1 / -1; }
+  }
 
   /* Build Log / Story Timeline */
   .story-box {
@@ -1009,11 +1024,11 @@
           <div class="metric-lbl">표지·교재 연결</div>
         </div>
         <div class="metric">
-          <div class="metric-val live">17개</div>
+          <div class="metric-val live">18개</div>
           <div class="metric-lbl">연결된 웹 활동</div>
         </div>
         <div class="metric">
-          <div class="metric-val">21개</div>
+          <div class="metric-val">23개</div>
           <div class="metric-lbl">전체 제작 미니앱</div>
         </div>
       </div>
@@ -1377,7 +1392,7 @@
 
       <div class="featured-card leaf">
         <button class="feat-cover-btn" type="button" data-open-book="1-4" aria-label="1-4호 상세 보기">
-          <span class="cover-live-badge leaf">활동 1개</span>
+          <span class="cover-live-badge leaf">활동 2개</span>
           <img src="cover_1_4.jpg?v=1" alt="수와 노는 아이 1-4호 표지" />
         </button>
 
@@ -1401,6 +1416,21 @@
                 <span class="act-go">열기 ▶</span>
               </a>
               <button class="share-btn" type="button" data-book="1-4호" data-site="tens-1-4/?v=10" aria-label="몇십 (10묶음 수) 숙제 링크 복사" title="숙제 링크 복사">
+                <span class="share-ico" aria-hidden="true">🔗</span>
+                <span class="share-lbl">복사</span>
+              </button>
+            </div>
+
+            <div class="act-row">
+              <a class="act-link twodigit" href="two-digit-1-4/?v=4">
+                <span class="act-num">2</span>
+                <span class="act-meta">
+                  <div class="act-name">두 자리 수 (11~99)</div>
+                  <div class="act-sub">수모형 → 수 · 묶음과 낱개 · 가로 덧셈 · 수직선 찾기</div>
+                </span>
+                <span class="act-go">열기 ▶</span>
+              </a>
+              <button class="share-btn" type="button" data-book="1-4호" data-site="two-digit-1-4/?v=4" aria-label="두 자리 수 (11~99) 숙제 링크 복사" title="숙제 링크 복사">
                 <span class="share-ico" aria-hidden="true">🔗</span>
                 <span class="share-lbl">복사</span>
               </button>
@@ -1468,23 +1498,50 @@
       </div>
 
       <div class="tool-grid">
-        <a class="tool-card" href="make-ten/">
-          <span class="tool-badge ten">연산 교구</span>
-          <div>
-            <div class="tool-title">10 만들어 더하기</div>
-            <div class="tool-desc">원목 텐프레임 구슬판 · 가르기 도전 · 10문제 퀴즈</div>
-          </div>
-          <span class="tool-arrow">열기 ▶</span>
-        </a>
+        <div class="tool-row">
+          <a class="tool-card" href="make-ten/">
+            <span class="tool-badge ten">연산 교구</span>
+            <div>
+              <div class="tool-title">10 만들어 더하기</div>
+              <div class="tool-desc">원목 텐프레임 구슬판 · 가르기 도전 · 10문제 퀴즈</div>
+            </div>
+            <span class="tool-arrow">열기 ▶</span>
+          </a>
+          <button class="share-btn" type="button" data-book="함께 만든 웹 교구" data-site="make-ten/" aria-label="10 만들어 더하기 숙제 링크 복사" title="숙제 링크 복사">
+            <span class="share-ico" aria-hidden="true">🔗</span>
+            <span class="share-lbl">복사</span>
+          </button>
+        </div>
 
-        <a class="tool-card" href="tetrabolo/">
-          <span class="tool-badge tetra">도형 탐구</span>
-          <div>
-            <div class="tool-title">테트라볼로 14조각</div>
-            <div class="tool-desc">4가지 기본형 탐구 · 그림자 찾기 · 다각형 퍼즐</div>
-          </div>
-          <span class="tool-arrow">열기 ▶</span>
-        </a>
+        <div class="tool-row">
+          <a class="tool-card" href="tetrabolo/">
+            <span class="tool-badge tetra">도형 탐구</span>
+            <div>
+              <div class="tool-title">테트라볼로 14조각</div>
+              <div class="tool-desc">4가지 기본형 탐구 · 그림자 찾기 · 다각형 퍼즐</div>
+            </div>
+            <span class="tool-arrow">열기 ▶</span>
+          </a>
+          <button class="share-btn" type="button" data-book="함께 만든 웹 교구" data-site="tetrabolo/" aria-label="테트라볼로 14조각 숙제 링크 복사" title="숙제 링크 복사">
+            <span class="share-ico" aria-hidden="true">🔗</span>
+            <span class="share-lbl">복사</span>
+          </button>
+        </div>
+
+        <div class="tool-row wide">
+          <a class="tool-card" href="factor-tree/?v=6">
+            <span class="tool-badge factor">약수·배수</span>
+            <div>
+              <div class="tool-title">초등 소인수분해 · 약수열매 맺기</div>
+              <div class="tool-desc">루원홍이수학 교구 · 약수열매 맺기 · 최대공약수 · 최소공배수</div>
+            </div>
+            <span class="tool-arrow">열기 ▶</span>
+          </a>
+          <button class="share-btn" type="button" data-prefix="루원홍이수학" data-name="초등 소인수분해 · 약수열매 맺기" data-site="factor-tree/?v=6" aria-label="초등 소인수분해 · 약수열매 맺기 숙제 링크 복사" title="숙제 링크 복사">
+            <span class="share-ico" aria-hidden="true">🔗</span>
+            <span class="share-lbl">복사</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1713,6 +1770,13 @@
               sub: "10묶음 수 · 모으기 · 가르기 · 덧뺄셈",
               url: "tens-1-4/?v=10",
               site: "tens-1-4/?v=10"
+            },
+            {
+              cls: "twodigit", num: "2",
+              name: "두 자리 수 (11~99)",
+              sub: "수모형 → 수 · 묶음과 낱개 · 가로 덧셈 · 수직선 찾기",
+              url: "two-digit-1-4/?v=4",
+              site: "two-digit-1-4/?v=4"
             }
           ]
         });
@@ -2097,11 +2161,16 @@
     return u.href;
   }
   function copyTextFor(btn) {
-    var row = btn.closest ? btn.closest(".act-row, .act-row-split") : null;
-    var nameEl = row ? row.querySelector(".act-name") : null;
-    var name = nameEl ? nameEl.textContent.trim() : "";
+    var name = btn.getAttribute("data-name") || "";
+    if (!name) {
+      var row = btn.closest ? btn.closest(".act-row, .act-row-split, .tool-row") : null;
+      var nameEl = row ? row.querySelector(".act-name, .tool-title") : null;
+      name = nameEl ? nameEl.textContent.trim() : "";
+    }
     var book = btn.getAttribute("data-book") || "";
-    return "[수와 노는 아이] " + book + " · " + name + "\n오늘 연습 링크 👇\n" + soloUrl(btn.getAttribute("data-site"));
+    var prefix = btn.getAttribute("data-prefix") || "수와 노는 아이";
+    var head = book ? book + " · " + name : name;
+    return "[" + prefix + "] " + head + "\n오늘 연습 링크 👇\n" + soloUrl(btn.getAttribute("data-site"));
   }
   function legacyCopy(text) {
     var ta = document.createElement("textarea");
