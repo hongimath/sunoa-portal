@@ -166,22 +166,51 @@
   .boardpop { animation: boardPop 0.32s ease; }
   @keyframes boardPop { from { opacity: 0.4; } to { opacity: 1; } }
 
-  /* ===== 탭1 상단 줄 / 바구니 ===== */
-  .t1-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; min-width: 0; }
+  /* ===== 탭1 상단 줄 (범례만) ===== */
+  .t1-top { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; }
   .legend { display: none; align-items: center; gap: 10px; min-width: 0; }
   .legend .lg { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 11px; font-weight: 700; color: #5E6E5C; }
   .lg .d-fruit { width: 15px; height: 15px; border-radius: 50%; background: var(--coral-soft); border: 2px solid var(--coral); flex-shrink: 0; }
   .lg .d-branch { width: 15px; height: 15px; border-radius: 5px; background: #fff; border: 2px solid var(--branch-line); flex-shrink: 0; }
-  .basket {
-    display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
-    border: 1.5px dashed var(--amber-line); background: var(--amber-soft); border-radius: 12px;
-    padding: 3px 8px; min-height: 32px; max-width: 100%; overflow: hidden;
-    animation: basketIn 0.28s ease;
+
+  /* ===== v4: 나무 바로 아래 · 곱셈식 바로 위 중앙 심플 바구니 =====
+     크림/샌드 사다리꼴 오픈 바구니 · 상단 둥근 띠(림) 안에 "모은 열매" · 은은한 결 패턴.
+     모든 치수가 em이라 --k(크기) · --bk0(기본 크기) · --w(열매 수에 맞춘 폭)만 바꾸면 통째로 부드럽게 조절된다. */
+  .t1-basket-zone {
+    --bk0: 10px; --k: 1; --fd: 3.8em; --fg: 1.7em;
+    flex-shrink: 0; align-self: center; max-width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 0.55em;
+    font-size: calc(var(--k) * var(--bk0));
+    transition: font-size 0.42s cubic-bezier(0.34, 1.18, 0.64, 1);
+    will-change: font-size;
   }
-  @keyframes basketIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-  .b-label { font-size: 10.5px; font-weight: 800; color: var(--amber-ink); white-space: nowrap; flex-shrink: 0; }
-  .b-list { display: flex; align-items: center; gap: 4px; flex-shrink: 1; min-width: 0; }
-  .b-empty { font-size: 10.5px; font-weight: 700; color: #C0A96F; white-space: nowrap; }
+  .t1-basket-zone.n5 { --fd: 3.5em; --fg: 1.4em; }
+  .t1-basket-zone.bk-enter { animation: bkIn 0.34s cubic-bezier(0.34, 1.3, 0.64, 1); }
+  @keyframes bkIn { from { opacity: 0; transform: translateY(-8px) scale(0.9); } to { opacity: 1; transform: none; } }
+  .bk {
+    position: relative; flex-shrink: 0; width: calc(var(--w, 28) * 1em); height: 8.5em;
+    transition: width 0.3s ease;
+  }
+  .bk-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+  .bk-rim { position: absolute; left: 0; right: 0; top: 0; height: 2.2em; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .bk-label { font-size: 1.22em; font-weight: 800; color: #7A4F22; letter-spacing: 0.01em; line-height: 1; }
+  .bk-fruits { position: absolute; left: 0; right: 0; top: 2.2em; bottom: 0; display: flex; align-items: center; justify-content: center; gap: var(--fg); }
+  .bk-fruit {
+    position: relative; flex-shrink: 0; width: var(--fd); height: var(--fd); border-radius: 50%;
+    background: #FFF1F4; border: 0.22em solid var(--coral); color: var(--coral-ink);
+    display: flex; align-items: center; justify-content: center; line-height: 1; letter-spacing: -0.02em;
+    box-shadow: 0 0.12em 0 rgba(228, 110, 126, 0.22);
+    transition: opacity 0.22s ease, transform 0.12s ease;
+    animation: bkFruitIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes bkFruitIn { 0% { transform: scale(0.4); opacity: 0.3; } 62% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  .bk-fruit .bk-n { font-size: 1.85em; font-weight: 800; line-height: 1; }
+  .bk-fruit .stem { position: absolute; left: 50%; top: -1.02em; width: 2.3em; height: 1.46em; transform: translateX(-50%); }
+  .bk-fruit.tap { cursor: pointer; }
+  .bk-fruit.tap:active { transform: translateY(0.16em); }
+  .bk-fruit.used { opacity: 0.32; }
+  .bk-arrow { display: block; flex-shrink: 0; width: 1.2em; height: 0.97em; }
+  .bk-arrow path { fill: #C59862; }
 
   /* ===== 나무 ===== */
   .tree-wrap { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
@@ -227,18 +256,6 @@
     66% { transform: translateX(-3px); }
     84% { transform: translateX(3px); }
   }
-
-  /* 미니 열매 (바구니 · 식) */
-  .mf {
-    position: relative; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-    background: var(--coral-soft); border: 2px solid var(--coral); color: var(--coral-ink);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 800; line-height: 1; margin-top: 3px;
-  }
-  .mf .stem { position: absolute; left: 50%; top: -7px; width: 12px; height: 8px; transform: translateX(-50%); }
-  .mf.used { opacity: 0.34; }
-  .mf.tap { cursor: pointer; }
-  .mf.tap:active { transform: translateY(2px); }
 
   /* ===== 식 줄 ===== */
   .eqbar {
@@ -406,6 +423,30 @@
   @media (min-width: 560px) {
     .legend { display: flex; }
   }
+  @media (max-width: 559px) {
+    .t1-top { display: none; }
+  }
+  /* 태블릿 세로처럼 넉넉한 화면: 바구니 기본 크기를 키움 */
+  @media (min-width: 560px) and (min-height: 900px) {
+    .t1-basket-zone { --bk0: 12.5px; }
+  }
+  /* 태블릿 가로처럼 높이가 짧은 화면: 나무와 바구니가 함께 들어갈 높이를 확보하도록 여백 압축 */
+  @media (min-width: 700px) and (max-height: 800px) {
+    .app { padding: 4px 10px 2px; gap: 4px; }
+    .main-card { padding: 5px 9px; gap: 4px; }
+    .card-head { min-height: 24px; }
+    .steps .step { min-height: 22px; padding: 2px 6px; }
+    .panel { padding: 4px 8px; gap: 3px; }
+    .eqbar { min-height: 40px; padding: 3px 8px; }
+    .eq-fsl { width: clamp(28px, 3.1vw, 32px); height: clamp(28px, 3.1vw, 32px); font-size: clamp(14px, 1.7vw, 17px); }
+    .eq-num { font-size: clamp(17px, 2.2vw, 24px); }
+    .eq-q { font-size: clamp(16px, 2vw, 21px); }
+    .legend .lg { font-size: 10.5px; }
+  }
+  /* 아주 낮은 가로 화면(1024×640 등): 범례 줄까지 접어 나무·바구니에 자리를 준다 */
+  @media (min-width: 700px) and (max-height: 700px) {
+    .t1-top { display: none; }
+  }
   @media (min-width: 700px) {
     .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .step, .step:nth-child(4), .step:nth-child(5) { grid-column: auto; }
@@ -486,10 +527,17 @@
             <span class="lg"><span class="d-fruit"></span>열매 · 약수가 2개뿐인 수</span>
             <span class="lg"><span class="d-branch"></span>가지 · 열매를 맺지 못한 수</span>
           </div>
-          <div class="basket" id="t1Basket"></div>
         </div>
         <div class="tree-wrap" id="t1TreeWrap">
           <div class="tree-stage" id="t1Stage"></div>
+        </div>
+        <div class="t1-basket-zone" id="t1Basket" hidden>
+          <div class="bk" id="t1BasketBox">
+            <svg class="bk-svg" id="t1BasketSvg" viewBox="0 0 280 85" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="bk-rim"><span class="bk-label">모은 열매</span></div>
+            <div class="bk-fruits" id="t1BasketFruits"></div>
+          </div>
+          <svg class="bk-arrow" viewBox="0 0 24 19" aria-hidden="true"><path d="M1.5 1.5h21L12 18.2z"/></svg>
         </div>
         <div class="eqbar" id="t1Eq"></div>
       </div>
@@ -670,6 +718,7 @@
   var soundBtn = $("#soundBtn");
   var board1 = $("#board1"), board2 = $("#board2"), board3 = $("#board3");
   var t1Stage = $("#t1Stage"), t1Wrap = $("#t1TreeWrap"), t1Eq = $("#t1Eq"), t1BasketEl = $("#t1Basket");
+  var t1BkBox = $("#t1BasketBox"), t1BkSvg = $("#t1BasketSvg"), t1BkList = $("#t1BasketFruits");
   var t2Facts = $("#t2Facts"), t2Ans = $("#t2Ans");
   var t3Facts = $("#t3Facts"), t3Ans = $("#t3Ans");
   var celebOverlay = $("#celebOverlay"), celebTrophy = $("#celebTrophy"), celebRibbon = $("#celebRibbon");
@@ -949,21 +998,86 @@
     t1Stage.style.transform = "translate(-50%, -50%) scale(" + s.toFixed(3) + ")";
   }
 
+  /* v4: 중앙 심플 바구니 — 열매 수에 맞춘 폭(u 단위, 10u = 1em@기본) */
+  var t1BkSvgW = 0;
+  function t1BasketWidth(n) {
+    if (n <= 1) return 17;
+    if (n === 2) return 20;
+    if (n === 3) return 24.5;
+    if (n === 4) return 28;
+    if (n === 5) return 30;
+    return Math.min(34, 30 + (n - 5) * 2);
+  }
+  /* 바구니 그림: 상단 둥근 띠(림 #EED4AA/#BA8950) + 사다리꼴 몸통(#F8EBD4/#C59862) + 은은한 가로·세로 결 */
+  function t1BasketSvg(W) {
+    var H = 85, rimH = 22, ty = 20, rin = W * 0.0223, bin = W * 0.0768, br = 7;
+    var L0 = rin, R0 = W - rin, L1 = bin, R1 = W - bin;
+    var p = function (v) { return v.toFixed(1); };
+    var d = "M" + p(L0) + " " + ty + "L" + p(L1) + " " + (H - br) +
+      "Q" + p(L1) + " " + H + " " + p(L1 + br) + " " + H +
+      "L" + p(R1 - br) + " " + H + "Q" + p(R1) + " " + H + " " + p(R1) + " " + (H - br) +
+      "L" + p(R0) + " " + ty + "Z";
+    var s = '<defs><clipPath id="bkClip"><path d="' + d + '"/></clipPath></defs>';
+    s += '<path d="' + d + '" fill="#F8EBD4"/>';
+    s += '<g clip-path="url(#bkClip)">';
+    for (var y = 32; y < H; y += 14) s += '<rect x="0" y="' + y + '" width="' + p(W) + '" height="6.2" fill="#C59862" opacity="0.12"/>';
+    var cols = Math.max(4, Math.round((R0 - L0) / 29.7));
+    for (var i = 1; i < cols; i++) {
+      var f = i / cols;
+      s += '<line x1="' + p(L0 + (R0 - L0) * f) + '" y1="' + ty + '" x2="' + p(L1 + (R1 - L1) * f) + '" y2="' + H +
+        '" stroke="#C59862" stroke-width="1.8" opacity="0.2"/>';
+    }
+    s += '</g>';
+    s += '<path d="' + d + '" fill="none" stroke="#C59862" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<rect x="1.2" y="1.2" width="' + p(W - 2.4) + '" height="' + p(rimH - 2.4) + '" rx="' + p((rimH - 2.4) / 2) +
+      '" fill="#EED4AA" stroke="#BA8950" stroke-width="2.4"/>';
+    return s;
+  }
+  /* ④: 빈 바구니는 아담하게(0.58) 시작해 열매가 담길수록 1.0까지 커짐 · ⑤·완료: 풀 사이즈 */
+  function t1BasketScale(n, k) {
+    if (t1.step >= 5) return 1;
+    var f = n > 0 ? Math.min(1, k / n) : 0;
+    return 0.58 + 0.42 * f;
+  }
   function t1RenderBasket() {
     var show = t1.step >= 4;
-    t1BasketEl.hidden = !show;
-    t1BasketEl.innerHTML = "";
-    if (!show) return;
-    t1BasketEl.appendChild(el("span", "b-label", "모은 열매"));
-    var list = el("span", "b-list");
-    t1BasketEl.appendChild(list);
-    if (!t1.collected.length) { list.appendChild(el("span", "b-empty", "아직 없어요")); return; }
-    t1.collected.forEach(function (n, i) {
-      var m = el("span", "mf" + (n.used ? " used" : "") + (t1.step === 5 ? " tap" : ""));
-      m.innerHTML = stemSvg() + n.val;
-      m.setAttribute("data-i", String(i));
-      list.appendChild(m);
-    });
+    if (!show) {
+      t1BasketEl.hidden = true;
+      t1BasketEl.classList.remove("bk-enter");
+      if (t1BkList.children.length) t1BkList.innerHTML = "";
+      return;
+    }
+    var n = Math.max(1, t1Leaves().length);
+    var W = t1BasketWidth(n);
+    var U = W * 10;
+    if (t1BkSvgW !== U) {
+      t1BkSvgW = U;
+      t1BkSvg.setAttribute("viewBox", "0 0 " + U + " 85");
+      t1BkSvg.innerHTML = t1BasketSvg(U);
+      t1BkBox.style.setProperty("--w", String(W));
+    }
+    t1BasketEl.classList.toggle("n5", n >= 5);
+    t1BasketEl.style.setProperty("--k", t1BasketScale(n, t1.collected.length).toFixed(3));
+    if (t1BasketEl.hidden) {
+      t1BasketEl.hidden = false;
+      t1BasketEl.classList.remove("bk-enter");
+      void t1BasketEl.offsetWidth;
+      t1BasketEl.classList.add("bk-enter");
+    }
+    var cur = t1BkList.children.length;
+    for (var i = cur; i < t1.collected.length; i++) {
+      var f = el("span", "bk-fruit");
+      f.setAttribute("data-i", String(i));
+      f.innerHTML = stemSvg() + '<span class="bk-n">' + t1.collected[i].val + "</span>";
+      t1BkList.appendChild(f);
+    }
+    for (var j = 0; j < t1BkList.children.length; j++) {
+      var fj = t1BkList.children[j];
+      var nj = t1.collected[j];
+      var used = !!(nj && nj.used);
+      fj.classList.toggle("used", used);
+      fj.classList.toggle("tap", t1.step === 5 && !used);
+    }
   }
 
   function t1EqPlaceholder() {
@@ -1281,7 +1395,7 @@
     t1TapNode(t.getAttribute("data-id"));
   });
   t1BasketEl.addEventListener("click", function (e) {
-    var m = e.target && e.target.closest ? e.target.closest(".mf") : null;
+    var m = e.target && e.target.closest ? e.target.closest(".bk-fruit") : null;
     if (!m) return;
     t1TapBasket(Number(m.getAttribute("data-i")));
   });
@@ -1759,7 +1873,8 @@
     t1: t1, t2: t2, t3: t3, pairInfo: pairInfo,
     decks: { t1: T1_DECK, t2: T2_DECK, t3: T3_DECK },
     primeFactors: primeFactors, isPrime: isPrime,
-    tapNode: t1TapNode, tapBasket: t1TapBasket, padPress: padPress
+    tapNode: t1TapNode, tapBasket: t1TapBasket, padPress: padPress,
+    basketWidth: t1BasketWidth, basketScale: t1BasketScale, basketRender: t1RenderBasket
   };
 })();
 </script>
