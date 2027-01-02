@@ -340,6 +340,27 @@
   .eq-slot.ten.kept { border-color: var(--tens-line); background: var(--tens-soft); color: var(--tens-ink); box-shadow: 0 0 0 4px var(--purple-glow); }
   .eq-slot.one.kept { border-color: var(--leaf-line); background: var(--leaf-soft); color: var(--leaf); box-shadow: 0 0 0 4px rgba(46, 155, 95, 0.14); }
 
+  /* ===== v6: 도전! 10문제 — 자릿값 색 힌트 OFF(전부 중립 먹색 #2D2926) + 코랄-핑크 한 덩어리 박스 =====
+     확정 시안 work/two-digit-1-4-v6-mockup/tab3-challenge-coral-onebox.png 그대로:
+     테두리 #E06460 · 배경 #FFF4F3 · 바깥 글로우 #FDE4E3 · 글자 #D9534F (한 덩어리 박스에 [ ? ] → [ 5 ] → [ 55 ]) */
+  .eq-n.neu { color: #2D2926; }
+  .eq-op.neu, .eq-eq.neu { color: #2D2926; }
+  .eq-n.neu .dt, .eq-n.neu .do { color: #2D2926; }
+  .eq-slot.ch-one {
+    border-color: #E06460; background: #FFF4F3; color: #D9534F;
+    box-shadow: 0 0 0 4px #FDE4E3;
+    min-width: 2.6em; padding: 0 0.08em; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .eq-slot.ch-one.active { border-color: #E06460; background: #FFF4F3; color: #D9534F; animation: glowCoral 1.1s ease-in-out infinite; }
+  .eq-slot.ch-one.filled { border-color: #E06460; background: #FFF4F3; color: #D9534F; animation: none; }
+  .eq-slot.ch-one.correct { border-color: #E06460; background: #FFF4F3; color: #D9534F; box-shadow: 0 0 0 4px #FDE4E3; }
+  .eq-slot.ch-one.wrong { border-color: #E88C8C; background: #FDECEC; color: #C24B4B; box-shadow: 0 0 0 4px #FBE0E0; animation: none; }
+  .eq-slot.ch-one.wrong.shake { animation: shakeX 0.36s ease; }
+  @keyframes glowCoral {
+    0%, 100% { box-shadow: 0 0 0 4px #FDE4E3; }
+    50% { box-shadow: 0 0 0 8px #FBD9D7; }
+  }
+
   /* ===== 10 동전 · 1 동전 힌트 ===== */
   .hgroup { --hcgap: 6px; --hvgap: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hvgap) 0; min-width: 0; }
   .hgroup .hrow { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 0 var(--hcgap); min-width: 0; }
@@ -1663,6 +1684,31 @@
     return c.a + " + " + c.b + " = " + c.n;
   }
   function t3RenderEq(c) {
+    /* v6: 도전! 10문제 — 자릿값 색 힌트 없이 숫자·기호 전부 중립 먹색(.neu) + 코랄-핑크 한 덩어리 박스 하나(.ch-one) */
+    if (t3.mode === "challenge") {
+      var ch = "";
+      if (c.type === "B") {
+        ch += '<span class="eq-slot ch-one active" id="eqSlot0">?</span>';
+        ch += '<span class="eq-eq neu">=</span>';
+        ch += '<span class="eq-n neu">' + c.a + "</span>";
+        ch += '<span class="eq-op neu">+</span>';
+        ch += '<span class="eq-n neu">' + c.b + "</span>";
+      } else if (c.type === "C") {
+        ch += '<span class="eq-n neu">' + c.a + "</span>";
+        ch += '<span class="eq-op neu">+</span>';
+        ch += '<span class="eq-slot ch-one active" id="eqSlot0">?</span>';
+        ch += '<span class="eq-eq neu">=</span>';
+        ch += '<span class="eq-n res neu"><span class="dt">' + c.tens + '</span><span class="do">' + c.ones + "</span></span>";
+      } else {
+        ch += '<span class="eq-n neu">' + c.a + "</span>";
+        ch += '<span class="eq-op neu">+</span>';
+        ch += '<span class="eq-n neu">' + c.b + "</span>";
+        ch += '<span class="eq-eq neu">=</span>';
+        ch += '<span class="eq-slot ch-one active" id="eqSlot0">?</span>';
+      }
+      t3Eq.innerHTML = ch;
+      return;
+    }
     var s0cls = c.type === "C" ? "one" : "ten";
     var h = "";
     if (c.type === "B") {
@@ -1725,7 +1771,65 @@
   }
   function t3Need(cur) { return cur.type === "C" ? 1 : 2; }
   function t3SlotKind(cur, i) { return (cur.type === "C" || i === 1) ? "one" : "ten"; }
+  /* v6: 도전! 10문제 — 코랄 한 덩어리 박스에 한 자리씩 입력. 2자리 답은 첫 숫자에 [ 5 ], 둘째 숫자에 [ 55 ] 즉시 판정 / 1자리 답(C)은 한 번에 판정 */
+  function t3ChAnswer(d) {
+    if (st.tab !== 3 || !t3.cur || t3.lock || t3.done) return;
+    var cur = t3.cur;
+    var need = t3Need(cur);
+    var idx = -1;
+    for (var i = 0; i < need; i++) if (t3.entered[i] === null || t3.entered[i] === undefined) { idx = i; break; }
+    if (idx < 0) return; /* 오답 표시 중에는 입력 잠금 */
+    t3.answered = true;
+    t3.entered[idx] = d;
+    var box = document.getElementById("eqSlot0");
+    if (box) {
+      box.textContent = t3.entered.slice(0, idx + 1).join("");
+      box.className = "eq-slot ch-one active";
+    }
+    if (idx < need - 1) { play("tap"); return; }
+    t3ChJudge();
+  }
+  function t3ChJudge() {
+    var cur = t3.cur;
+    var exp = cur.type === "C" ? [cur.ones] : [cur.tens, cur.ones];
+    var ok = true;
+    for (var i = 0; i < exp.length; i++) if (t3.entered[i] !== exp[i]) ok = false;
+    var box = document.getElementById("eqSlot0");
+    if (!box) return;
+    if (ok) {
+      t3.lock = true;
+      box.textContent = exp.join("");
+      box.className = "eq-slot ch-one correct";
+      restartClass(box, "pop", 400);
+      flashKey(pad, t3.entered[t3.entered.length - 1], "correct");
+      setPrompt("딩동댕! " + t3EqText(cur), "ok");
+      play("ding");
+      addStar();
+      later(function () {
+        if (st.tab !== 3) return;
+        if (t3.idx >= 9) { t3.done = true; openCeleb("t3challenge"); return; }
+        t3.idx += 1;
+        t3.answered = false;
+        t3Render();
+      }, 1500);
+    } else {
+      box.className = "eq-slot ch-one wrong";
+      restartClass(box, "shake", 380);
+      for (var w = 0; w < exp.length; w++) flashKey(pad, t3.entered[w], "wrong", 420);
+      play("wrong");
+      setPrompt("땡! 다시 골라 보세요.", "bad");
+      later(function () {
+        if (st.tab !== 3 || t3.lock || t3.done) return;
+        var need = t3Need(cur);
+        for (var q = 0; q < need; q++) t3.entered[q] = null;
+        if (box) { box.textContent = "?"; box.className = "eq-slot ch-one active"; }
+        clearPad();
+        setPrompt(T3_PROMPT, "");
+      }, 950);
+    }
+  }
   function t3Answer(d) {
+    if (t3.mode === "challenge") { t3ChAnswer(d); return; }
     if (st.tab !== 3 || !t3.cur || t3.lock || t3.done) return;
     var cur = t3.cur;
     var need = t3Need(cur);
