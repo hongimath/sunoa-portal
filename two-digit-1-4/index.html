@@ -75,11 +75,8 @@
     --coral-soft: #FFF1F3;
     /* v3 탭4 눈금 화살표: 차분한 진한 슬레이트 (숫자 코랄과 구분) */
     --nl-arrow-ink: #475569;
-    /* 탭1 수모형 */
-    --t1cell: clamp(16px, 2.3vw, 23px);
-    --t1gap: 3px;
-    --t1colgap: clamp(4px, 0.7vw, 7px);
-    --rodgap: clamp(5px, 0.7vw, 8px);
+    /* 탭1 수모형 (v5 입체 쌓기나무: 99 = 9묶음 + 5|4 낱개까지 한 줄에 들어가는 크기) */
+    --t1cell: clamp(14px, 2.2vw, 23px);
     /* 탭4 수직선 */
     --nl-blue: #2B6CB0;
     --nl-blue-dark: #1F4F86;
@@ -248,15 +245,21 @@
     gap: clamp(16px, 2.4vw, 30px);
   }
   .t1-part { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
-  .t1-stack { height: calc(var(--t1cell) * 10 + var(--t1gap) * 9); display: flex; align-items: flex-end; justify-content: center; }
-  .t1-rods { display: flex; gap: var(--rodgap); align-items: flex-start; }
-  .t1-units { display: flex; flex-direction: column; gap: 0; align-items: center; }
-  /* v3: 낱개 6~9개는 왼쪽 열 5개 | 오른쪽 열 1~4개 (옆 줄 두 열, 밑단 정렬) */
-  .t1-units.split { flex-direction: row; align-items: flex-end; gap: 0 var(--t1colgap); }
-  .t1-ug { display: flex; flex-direction: column; gap: 0; align-items: center; }
-  .blk { width: var(--t1cell); height: var(--t1cell); border-radius: 4px; display: block; flex: 0 0 auto; }
-  .blk.ten { background: var(--block-ten); box-shadow: inset 0 -2px 0 rgba(70, 40, 140, 0.22); }
-  .blk.one { background: var(--block-one); box-shadow: inset 0 -2px 0 rgba(20, 90, 40, 0.20); }
+  /* v5: 입체 쌓기나무(Isometric 3D) SVG 수모형 — 10칸 막대 높이 = (10*32 + 깊이 9 + 테두리 2.6) / 32 = 10.3625칸 */
+  .t1-stack { height: calc(var(--t1cell) * 10.3625); display: flex; align-items: flex-end; justify-content: center; }
+  .t1-rods, .t1-units { display: flex; align-items: flex-end; justify-content: center; }
+  /* v5 시안 3단 명암: 십모형 1칸과 낱개 1칸은 같은 정사각형(s=32 단위)·같은 깊이(dx 12, dy 9) */
+  .iso-block { display: block; flex: 0 0 auto; width: calc(var(--t1cell) * var(--bw) / 32); height: calc(var(--t1cell) * var(--bh) / 32); }
+  .iso-block .f { stroke-width: 2.6; stroke-linejoin: round; }
+  .iso-block .ln { fill: none; stroke-width: 2.6; stroke-linecap: butt; }
+  .iso-block.ten .front { fill: #9E80E0; stroke: #4E3886; }
+  .iso-block.ten .top { fill: #C2ADF0; stroke: #4E3886; }
+  .iso-block.ten .side { fill: #765ABA; stroke: #4E3886; }
+  .iso-block.ten .ln { stroke: #4E3886; }
+  .iso-block.one .front { fill: #64C68A; stroke: #266642; }
+  .iso-block.one .top { fill: #9CE2B6; stroke: #266642; }
+  .iso-block.one .side { fill: #3E9862; stroke: #266642; }
+  .iso-block.one .ln { stroke: #266642; }
   .t1-cap { font-size: clamp(10.5px, 1.3vw, 13.5px); font-weight: 800; white-space: nowrap; line-height: 1.2; width: 0; display: inline-flex; justify-content: center; overflow: visible; }
   .t1-cap.ten { color: var(--purple-dark); }
   .t1-cap.one { color: var(--leaf-dark); }
@@ -623,10 +626,7 @@
   /* ===== 태블릿 세로(768×1024 등) 큼직하게 ===== */
   @media (min-width: 641px) and (min-height: 820px) {
     :root {
-      --t1cell: clamp(22px, 3.45vw, 30px);
-      --t1gap: 3px;
-      --t1colgap: 5px;
-      --rodgap: 7px;
+      --t1cell: clamp(16px, 2.45vw, 22px);
       --nl-bw: 104px;
       --nl-bh: 76px;
       --nl-bf: 40px;
@@ -656,13 +656,15 @@
     .nl-num { font-size: clamp(54px, 6.6vw, 72px); min-width: clamp(140px, 16vw, 200px); padding: 3px 24px; border-radius: 22px; }
     .nl-guide { font-size: 15px; padding: 6px 18px; }
   }
+  /* v5: 좁은 세로 태블릿(641~756px)은 오른쪽 숫자 카드와 한 줄에 놓이면 99 입체 수모형이 넘치므로 칸을 줄임 */
+  @media (min-width: 641px) and (max-width: 756px) and (min-height: 820px) and (orientation: portrait) {
+    :root { --t1cell: clamp(12px, 1.95vw, 19px); }
+  }
 
   /* ===== 태블릿·전자칠판 가로 큼직하게 ===== */
   @media (min-width: 900px) and (min-height: 632px) and (orientation: landscape) {
     :root {
       --t1cell: clamp(19px, 3.5dvh, 24px);
-      --t1gap: 3px;
-      --rodgap: 8px;
     }
     .t2-num { font-size: clamp(60px, 9dvh, 78px); min-width: 180px; }
     .t2-lbl, .t2-ea { font-size: 26px; }
@@ -714,9 +716,9 @@
     .panel { padding: 8px 8px; border-radius: 18px; }
 
     /* 탭1 폰: 모형 위 → 화살표 → 숫자 카드 아래 */
-    :root { --t1cell: clamp(16px, 5.25vw, 21px); --t1gap: 2px; --rodgap: 4px; }
+    :root { --t1cell: clamp(12px, 4vw, 19px); }
     .t1-panel { flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-    .t1-model { flex: 0 0 auto; width: 100%; padding: 8px 10px; gap: 20px; }
+    .t1-model { flex: 0 0 auto; width: 100%; padding: 8px 6px; gap: 18px; }
     .t1-arrow { transform: rotate(90deg); width: 24px; margin: -2px 0; }
     .t1-right { flex: 0 0 auto; width: 100%; padding: 8px 10px; gap: 6px; }
     .t1-slot, .t2-slot { width: 58px; height: 58px; font-size: 32px; border-radius: 16px; }
@@ -760,6 +762,14 @@
     .leave-title { font-size: 20px; }
     .leave-desc { font-size: 14px; }
     .btn { font-size: 14.5px; padding: 10px 10px; }
+  }
+  /* v5: 아주 좁은 폰(320px 등)에서도 99 입체 수모형이 카드 안에 들어가게 */
+  @media (max-width: 340px) {
+    :root { --t1cell: clamp(11px, 3.8vw, 19px); }
+  }
+  /* v5: 641~700px 폭(낮은 높이 포함)에서는 오른쪽 숫자 카드와 한 줄에 놓인 99 입체 수모형이 넘치지 않게 */
+  @media (min-width: 641px) and (max-width: 700px) {
+    :root { --t1cell: clamp(12px, 1.95vw, 23px); }
   }
 </style>
 <!-- P-ONLY-START -->
@@ -1348,28 +1358,70 @@
     t1Tens.className = "t1-slot ten active";
     t1Ones.className = "t1-slot one";
   }
-  function t1BuildModel(cur) {
-    var h = "";
-    for (var r = 0; r < cur.tens; r++) {
-      var cells = "";
-      for (var c = 0; c < 10; c++) cells += '<i class="blk ten"></i>';
-      h += '<div class="rod">' + cells + "</div>";
+  /* ===== v5: 입체 쌓기나무(Isometric 3D) SVG 수모형 =====
+     확정 시안 work/two-digit-1-4-v5-mockup/iso-3d-58-sample.png 그대로:
+     · 앞면·윗면·옆면 3단 명암 + 얇고 또렷한 테두리
+     · 보라(10개씩 묶음) 앞 #9E80E0 / 위 #C2ADF0 / 옆 #765ABA / 테두리 #4E3886
+     · 초록(낱개)       앞 #64C68A / 위 #9CE2B6 / 옆 #3E9862 / 테두리 #266642
+     · 십모형 1칸과 낱개 1칸은 같은 정사각형 s(32 단위)와 같은 깊이(dx 12, dy 9) */
+  var ISO = { s: 32, dx: 12, dy: 9, sw: 2.6, gapRod: 10, gapCol: 4 };
+  var ISO_BOX = ISO.s + ISO.dx + ISO.sw;        /* 46.6 — 기둥 1개 상자 폭(테두리 포함) */
+  var ISO_PITCH_ROD = ISO_BOX + ISO.gapRod;     /* 56.6 — 묶음 막대 사이 간격 */
+  var ISO_PITCH_COL = ISO_BOX + ISO.gapCol;     /* 50.6 — 낱개 옆 줄 두 열 사이 간격 */
+  var ISO_ROD_H = 10 * ISO.s + ISO.dy + ISO.sw; /* 331.6 — 10칸 막대 높이 */
+  function isoN(v) { return Math.round(v * 100) / 100; }
+  function isoPts(pts) {
+    var o = "";
+    for (var i = 0; i < pts.length; i++) o += (i ? " " : "") + isoN(pts[i][0]) + "," + isoN(pts[i][1]);
+    return o;
+  }
+  /* 기둥 1개: front 왼쪽 위 (x, y0), n칸 — front·top·side 3면 + 칸 구분선. 밑단은 y0 + n*s */
+  function isoColumn(n, x, y0) {
+    if (n <= 0) return "";
+    var S = ISO.s, dx = ISO.dx, dy = ISO.dy, h = y0 + n * S;
+    var side = isoPts([[x + S, y0], [x + S + dx, y0 - dy], [x + S + dx, h - dy], [x + S, h]]);
+    var top = isoPts([[x, y0], [x + dx, y0 - dy], [x + S + dx, y0 - dy], [x + S, y0]]);
+    var d = "";
+    for (var k = 1; k < n; k++) {
+      d += "M" + isoN(x) + " " + isoN(y0 + k * S) + "H" + isoN(x + S);
+      d += "M" + isoN(x + S) + " " + isoN(y0 + k * S) + "L" + isoN(x + S + dx) + " " + isoN(y0 + k * S - dy);
     }
-    t1Rods.innerHTML = h;
-    var u = "", k;
+    return '<g class="iso-col">' +
+      '<polygon class="f side" points="' + side + '"/>' +
+      '<polygon class="f top" points="' + top + '"/>' +
+      '<rect class="f front" x="' + isoN(x) + '" y="' + isoN(y0) + '" width="' + S + '" height="' + isoN(n * S) + '"/>' +
+      (d ? '<path class="ln" d="' + d + '"/>' : "") +
+      "</g>";
+  }
+  /* 기둥 여러 개를 담은 SVG 1장 — viewBox 단위는 s=32 기준, CSS가 --t1cell로 비율 확대.
+     모든 기둥은 밑단(y = maxN*s)에 맞춰 정렬한다. */
+  function isoBlock(kind, cols, maxN) {
+    var pad = ISO.sw / 2, inner = "", right = 0, base = maxN * ISO.s;
+    for (var i = 0; i < cols.length; i++) {
+      inner += isoColumn(cols[i].n, cols[i].x, base - cols[i].n * ISO.s);
+      right = Math.max(right, cols[i].x + ISO.s + ISO.dx + pad);
+    }
+    var w = right + pad;
+    var h = maxN * ISO.s + ISO.dy + ISO.sw;
+    return '<svg class="iso-block ' + kind + '" viewBox="' + isoN(-pad) + " " + isoN(-ISO.dy - pad) + " " + isoN(w) + " " + isoN(h) +
+      '" style="--bw:' + isoN(w) + ";--bh:" + isoN(h) + '" aria-hidden="true" focusable="false">' + inner + "</svg>";
+  }
+  function t1BuildModel(cur) {
+    var cols = [], i;
+    for (i = 0; i < cur.tens; i++) cols.push({ n: 10, x: i * ISO_PITCH_ROD });
+    t1Rods.innerHTML = cur.tens > 0 ? isoBlock("ten", cols, 10) : "";
+    /* v3: 낱개 6~9개는 왼쪽 열 5개 | 오른쪽 열 1~4개 (옆 줄 두 열, 밑단 정렬) */
+    var u = [], mx;
     if (cur.ones >= 6) {
-      /* v3: 낱개 6~9개는 왼쪽 열 5개 | 오른쪽 열 1~4개 (옆 줄 두 열, 밑단 정렬) */
-      u += '<div class="t1-ug five">';
-      for (k = 0; k < 5; k++) u += '<i class="blk one"></i>';
-      u += '</div><div class="t1-ug rest">';
-      for (k = 0; k < cur.ones - 5; k++) u += '<i class="blk one"></i>';
-      u += "</div>";
+      u.push({ n: 5, x: 0 }, { n: cur.ones - 5, x: ISO_PITCH_COL });
+      mx = 5;
       t1Units.className = "t1-units split";
     } else {
-      for (k = 0; k < cur.ones; k++) u += '<i class="blk one"></i>';
+      u.push({ n: cur.ones, x: 0 });
+      mx = cur.ones;
       t1Units.className = "t1-units";
     }
-    t1Units.innerHTML = u;
+    t1Units.innerHTML = cur.ones > 0 ? isoBlock("one", u, mx) : "";
     t1Rods.setAttribute("data-n", String(cur.tens));
     t1Units.setAttribute("data-n", String(cur.ones));
   }
