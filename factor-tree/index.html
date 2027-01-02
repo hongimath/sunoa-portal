@@ -1366,12 +1366,6 @@
       slots.push(s);
       box.appendChild(s);
     });
-    if (slots.length === 1) {
-      box.appendChild(el("span", "eq-op", "="));
-      var eq = el("span", "eq-q", String(t2.cur.gcd));
-      eq.style.color = "#0D6B4E";
-      box.appendChild(eq);
-    }
     padAttach(slots, function () { t2CheckGroup(slots); });
   }
   function t2CheckGroup(slots) {
@@ -1383,12 +1377,8 @@
       sortSlots(slots);
       play("ding");
       markPairs(t2Facts, t2.cur, "gcd");
-      if (t2.cur.common.length === 1) {
-        t2Finish();
-      } else {
-        setPrompt("딩동댕! 이제 곱을 계산해 보세요.", "ok");
-        later(function () { t2Enter3(); }, 900);
-      }
+      setPrompt("딩동댕! 이제 곱을 계산해 보세요.", "ok");
+      later(function () { t2Enter3(); }, 900);
     } else {
       shakeAndResetSlots(slots, "공통인 수를 다시 찾아볼까요?");
     }
