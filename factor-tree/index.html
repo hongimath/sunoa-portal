@@ -8,9 +8,13 @@
 <style>html.solo-mode .portal-topbar,html.solo-mode .portal-back-btn,html.solo-mode a[href="../"]{display:none !important;}</style>
 <!-- SOLO-END -->
 <title>약수열매 맺기</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
+  /* 정식 Pretendard (SIL OFL 1.1) · 이 화면에 쓰인 글자만 담은 서브셋 */
+  @font-face { font-family: Pretendard; font-weight: 400; font-style: normal; font-display: swap; src: url("pretendard-400.woff2") format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 600; font-style: normal; font-display: swap; src: url("pretendard-600.woff2") format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 700; font-style: normal; font-display: swap; src: url("pretendard-700.woff2") format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 800; font-style: normal; font-display: swap; src: url("pretendard-800.woff2") format("woff2"); }
+
   *, *::before, *::after {
     box-sizing: border-box;
     font-synthesis: none;
@@ -229,14 +233,14 @@
   }
   .eq-num { font-size: clamp(17px, 2.4vw, 26px); font-weight: 800; color: var(--ink); flex-shrink: 0; }
   .eq-op { font-size: clamp(13px, 1.95vw, 20px); font-weight: 800; color: #B9945C; flex-shrink: 0; }
-  .eq-q { font-size: clamp(17px, 2.2vw, 23px); font-weight: 800; color: #C7A96A; }
+  .eq-q { font-size: clamp(17px, 2.2vw, 23px); font-weight: 800; color: #A98644; }
   .eq-note { font-size: 11px; font-weight: 700; color: #A8917B; white-space: nowrap; margin-left: 4px; }
 
   .slot {
     width: clamp(32px, 4.4vw, 52px); height: clamp(32px, 4.4vw, 52px);
     display: inline-flex; align-items: center; justify-content: center;
     border: 2px dashed var(--amber-line); border-radius: 10px; background: #fff;
-    font-size: clamp(15px, 2.2vw, 25px); font-weight: 800; color: #C7A96A; line-height: 1;
+    font-size: clamp(15px, 2.2vw, 25px); font-weight: 800; color: #A98644; line-height: 1;
     flex-shrink: 0; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease;
   }
   .slot.filled { border-style: solid; border-color: var(--line); color: var(--ink); }
@@ -248,7 +252,7 @@
   .eq-fsl {
     width: clamp(30px, 3.8vw, 40px); height: clamp(30px, 3.8vw, 40px); border-radius: 9px;
     display: inline-flex; align-items: center; justify-content: center;
-    border: 2px dashed var(--amber-line); background: #fff; color: #C7A96A;
+    border: 2px dashed var(--amber-line); background: #fff; color: #A98644;
     font-size: clamp(14px, 1.8vw, 19px); font-weight: 800; line-height: 1; flex-shrink: 0;
   }
   .eq-fsl.ok { background: var(--green-soft); border: 2px solid var(--green); color: #12734F; }
