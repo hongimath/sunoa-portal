@@ -234,6 +234,9 @@
   .t1-slot.wrong, .t2-slot.wrong { border-color: #E88C8C; background: #FDECEC; color: #C24B4B; animation: none; }
   .t1-slot.ten.correct, .t2-slot.ten.correct { border-color: var(--tens-line); background: var(--tens-soft); color: var(--tens-ink); box-shadow: 0 0 0 4px var(--purple-glow); }
   .t1-slot.one.correct, .t2-slot.one.correct { border-color: var(--leaf-line); background: var(--leaf-soft); color: var(--leaf); box-shadow: 0 0 0 4px rgba(46, 155, 95, 0.14); }
+  /* v4: 오답이어도 맞힌 칸은 자릿값 색 그대로 고정 유지(.kept) — 틀린 칸만 비워 다시 받음 */
+  .t1-slot.ten.kept, .t2-slot.ten.kept { border-color: var(--tens-line); background: var(--tens-soft); color: var(--tens-ink); box-shadow: 0 0 0 4px var(--purple-glow); }
+  .t1-slot.one.kept, .t2-slot.one.kept { border-color: var(--leaf-line); background: var(--leaf-soft); color: var(--leaf); box-shadow: 0 0 0 4px rgba(46, 155, 95, 0.14); }
   .t1-slot.pop, .t2-slot.pop, .eq-slot.pop { animation: numPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .t1-slot.shake, .t2-slot.shake, .eq-slot.shake, .num-box.shake { animation: shakeX 0.36s ease; }
 
@@ -325,9 +328,14 @@
   .eq-slot.active.one { border-color: var(--leaf); background: #fff; animation: glowGreen 1.1s ease-in-out infinite; }
   .eq-slot.filled { background: #fff; animation: none; }
   .eq-slot.wrong { border-color: #E88C8C; background: #FDECEC; color: #C24B4B; animation: none; }
+  /* v4: 탭3 빨강 칸도 탭1·2처럼 흔들림(shake) 동작 (.eq-slot.wrong의 animation:none 덮어쓰기 방지) */
+  .eq-slot.wrong.shake { animation: shakeX 0.36s ease; }
   /* v3: 정답 후에도 자릿값 색 유지 (십=보라 / 일=초록) */
   .eq-slot.ten.correct { border-color: var(--tens-line); background: var(--tens-soft); color: var(--tens-ink); box-shadow: 0 0 0 4px var(--purple-glow); }
   .eq-slot.one.correct { border-color: var(--leaf-line); background: var(--leaf-soft); color: var(--leaf); box-shadow: 0 0 0 4px rgba(46, 155, 95, 0.14); }
+  /* v4: 오답이어도 맞힌 칸은 자릿값 색 그대로 고정 유지(.kept) */
+  .eq-slot.ten.kept { border-color: var(--tens-line); background: var(--tens-soft); color: var(--tens-ink); box-shadow: 0 0 0 4px var(--purple-glow); }
+  .eq-slot.one.kept { border-color: var(--leaf-line); background: var(--leaf-soft); color: var(--leaf); box-shadow: 0 0 0 4px rgba(46, 155, 95, 0.14); }
 
   /* ===== 10 동전 · 1 동전 힌트 ===== */
   .hgroup { --hcgap: 6px; --hvgap: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hvgap) 0; min-width: 0; }
@@ -1391,14 +1399,25 @@
       t1.entered.tens = d;
       t1Tens.textContent = String(d);
       t1Tens.className = "t1-slot ten filled";
-      t1Ones.className = "t1-slot one active";
       play("tap");
     } else if (t1.entered.ones === null) {
       t1.entered.ones = d;
       t1Ones.textContent = String(d);
       t1Ones.className = "t1-slot one filled";
-      t1Judge();
+    } else {
+      return; /* v4: 오답 표시 중에는 입력 잠금 */
     }
+    /* v4: 비어 있는 첫 칸으로 포커스(활성 링) 이동 */
+    if (t1.entered.tens === null) t1Tens.className = "t1-slot ten active";
+    else if (t1.entered.ones === null) t1Ones.className = "t1-slot one active";
+    if (t1.entered.tens !== null && t1.entered.ones !== null) t1Judge();
+  }
+  /* v4: 오답 시 맞힌 칸은 자릿값 색 그대로 고정(.kept), 틀린 칸만 [ ? ]로 비우고 그 칸을 활성으로 */
+  function t1WrongReset(tensOk, onesOk) {
+    if (!tensOk) { t1.entered.tens = null; t1Tens.textContent = "?"; }
+    if (!onesOk) { t1.entered.ones = null; t1Ones.textContent = "?"; }
+    t1Tens.className = "t1-slot ten" + (tensOk ? " kept" : "") + (t1.entered.tens === null ? " active" : "");
+    t1Ones.className = "t1-slot one" + (onesOk ? " kept" : "") + (t1.entered.tens !== null && t1.entered.ones === null ? " active" : "");
   }
   function t1Judge() {
     var cur = t1.cur;
@@ -1423,22 +1442,31 @@
       }, 1500);
     } else {
       if (!tensOk) {
-        t1Tens.classList.remove("active", "filled");
+        t1Tens.classList.remove("active", "filled", "kept");
         t1Tens.classList.add("wrong");
         restartClass(t1Tens, "shake", 380);
         flashKey(pad, t1.entered.tens, "wrong", 420);
       }
       if (!onesOk) {
+        t1Ones.classList.remove("active", "filled", "kept");
         t1Ones.classList.add("wrong");
         restartClass(t1Ones, "shake", 380);
         flashKey(pad, t1.entered.ones, "wrong", 420);
       }
-      if (tensOk) flashKey(pad, t1.entered.tens, "correct", 420);
+      /* v4: 맞힌 칸은 빨강 대신 자릿값 색 그대로 고정 유지 */
+      if (tensOk) {
+        t1Tens.className = "t1-slot ten kept";
+        flashKey(pad, t1.entered.tens, "correct", 420);
+      }
+      if (onesOk) {
+        t1Ones.className = "t1-slot one kept";
+        flashKey(pad, t1.entered.ones, "correct", 420);
+      }
       play("wrong");
       setPrompt("땡! 모형을 다시 세어 볼까요?", "bad");
       later(function () {
         if (st.tab !== 1 || t1.lock) return;
-        t1ResetSlots();
+        t1WrongReset(tensOk, onesOk);
         clearPad();
         setPrompt(T1_PROMPT, "");
       }, 950);
@@ -1484,14 +1512,25 @@
       t2.entered.tens = d;
       t2Tens.textContent = String(d);
       t2Tens.className = "t2-slot ten filled";
-      t2Ones.className = "t2-slot one active";
       play("tap");
     } else if (t2.entered.ones === null) {
       t2.entered.ones = d;
       t2Ones.textContent = String(d);
       t2Ones.className = "t2-slot one filled";
-      t2Judge();
+    } else {
+      return; /* v4: 오답 표시 중에는 입력 잠금 */
     }
+    /* v4: 비어 있는 첫 칸으로 포커스(활성 링) 이동 */
+    if (t2.entered.tens === null) t2Tens.className = "t2-slot ten active";
+    else if (t2.entered.ones === null) t2Ones.className = "t2-slot one active";
+    if (t2.entered.tens !== null && t2.entered.ones !== null) t2Judge();
+  }
+  /* v4: 오답 시 맞힌 칸은 자릿값 색 그대로 고정(.kept), 틀린 칸만 [ ? ]로 비우고 그 칸을 활성으로 */
+  function t2WrongReset(tensOk, onesOk) {
+    if (!tensOk) { t2.entered.tens = null; t2Tens.textContent = "?"; }
+    if (!onesOk) { t2.entered.ones = null; t2Ones.textContent = "?"; }
+    t2Tens.className = "t2-slot ten" + (tensOk ? " kept" : "") + (t2.entered.tens === null ? " active" : "");
+    t2Ones.className = "t2-slot one" + (onesOk ? " kept" : "") + (t2.entered.tens !== null && t2.entered.ones === null ? " active" : "");
   }
   function t2Judge() {
     var cur = t2.cur;
@@ -1514,22 +1553,31 @@
       }, 1500);
     } else {
       if (!tensOk) {
-        t2Tens.classList.remove("active", "filled");
+        t2Tens.classList.remove("active", "filled", "kept");
         t2Tens.classList.add("wrong");
         restartClass(t2Tens, "shake", 380);
         flashKey(pad, t2.entered.tens, "wrong", 420);
       }
       if (!onesOk) {
+        t2Ones.classList.remove("active", "filled", "kept");
         t2Ones.classList.add("wrong");
         restartClass(t2Ones, "shake", 380);
         flashKey(pad, t2.entered.ones, "wrong", 420);
       }
-      if (tensOk) flashKey(pad, t2.entered.tens, "correct", 420);
+      /* v4: 맞힌 칸은 빨강 대신 자릿값 색 그대로 고정 유지 */
+      if (tensOk) {
+        t2Tens.className = "t2-slot ten kept";
+        flashKey(pad, t2.entered.tens, "correct", 420);
+      }
+      if (onesOk) {
+        t2Ones.className = "t2-slot one kept";
+        flashKey(pad, t2.entered.ones, "correct", 420);
+      }
       play("wrong");
       setPrompt("땡! 다시 세어 볼까요?", "bad");
       later(function () {
         if (st.tab !== 2 || t2.lock) return;
-        t2ResetSlots();
+        t2WrongReset(tensOk, onesOk);
         clearPad();
         setPrompt(T2_PROMPT, "");
       }, 950);
@@ -1609,7 +1657,7 @@
     clearTimers();
     t3.cur = t3.deck[t3.idx];
     t3.lock = false;
-    t3.entered = [];
+    t3.entered = t3Need(t3.cur) === 1 ? [null] : [null, null];
     t3ResetHint();
     var isCh = t3.mode === "challenge";
     progChip.textContent = (isCh ? "도전 " : "연습 ") + (t3.idx + 1) + " / 10";
@@ -1623,26 +1671,52 @@
     t3HintA.innerHTML = coinRow(cur.tens, "a", "10");
     t3HintB.innerHTML = coinRow(cur.ones, "b", "1");
   }
+  function t3Need(cur) { return cur.type === "C" ? 1 : 2; }
+  function t3SlotKind(cur, i) { return (cur.type === "C" || i === 1) ? "one" : "ten"; }
   function t3Answer(d) {
     if (st.tab !== 3 || !t3.cur || t3.lock || t3.done) return;
+    var cur = t3.cur;
+    var need = t3Need(cur);
+    var idx = -1;
+    for (var i = 0; i < need; i++) if (t3.entered[i] === null || t3.entered[i] === undefined) { idx = i; break; }
+    if (idx < 0) return; /* v4: 오답 표시 중에는 입력 잠금 */
     t3.answered = true;
-    var need = t3.cur.type === "C" ? 1 : 2;
-    if (t3.entered.length >= need) return;
-    t3.entered.push(d);
-    var slot = document.getElementById("eqSlot" + (t3.entered.length - 1));
+    t3.entered[idx] = d;
+    var slot = document.getElementById("eqSlot" + idx);
     if (slot) {
       slot.textContent = String(d);
-      slot.classList.remove("active");
+      slot.classList.remove("active", "wrong", "kept");
       slot.classList.add("filled");
       restartClass(slot, "pop", 300);
     }
-    if (t3.entered.length < need) {
-      var nx = document.getElementById("eqSlot" + t3.entered.length);
+    var nxt = -1;
+    for (var j = 0; j < need; j++) if (t3.entered[j] === null || t3.entered[j] === undefined) { nxt = j; break; }
+    if (nxt >= 0) {
+      var nx = document.getElementById("eqSlot" + nxt);
       if (nx) nx.classList.add("active");
       play("tap");
       return;
     }
     t3Judge();
+  }
+  /* v4: 오답 시 맞힌 칸은 자릿값 색 그대로 고정(.kept), 틀린 칸만 [ ? ]로 비우고 첫 빈칸을 활성으로 */
+  function t3WrongReset(cur, exp) {
+    for (var q = 0; q < exp.length; q++) {
+      var s = document.getElementById("eqSlot" + q);
+      var good = t3.entered[q] === exp[q];
+      if (!good) t3.entered[q] = null;
+      if (s) {
+        if (!good) s.textContent = "?";
+        s.className = "eq-slot " + t3SlotKind(cur, q) + (good ? " kept" : "");
+      }
+    }
+    for (var r = 0; r < exp.length; r++) {
+      if (t3.entered[r] === null) {
+        var a = document.getElementById("eqSlot" + r);
+        if (a) a.classList.add("active");
+        break;
+      }
+    }
   }
   function t3Judge() {
     var cur = t3.cur;
@@ -1655,7 +1729,7 @@
       t3.lock = true;
       slots.forEach(function (s) {
         if (!s) return;
-        s.classList.remove("filled", "active");
+        s.classList.remove("filled", "active", "kept");
         s.classList.add("correct");
         restartClass(s, "pop", 400);
       });
@@ -1673,25 +1747,24 @@
     } else {
       for (var w = 0; w < exp.length; w++) {
         if (t3.entered[w] !== exp[w] && slots[w]) {
-          slots[w].classList.remove("active");
+          slots[w].classList.remove("active", "filled", "kept");
           slots[w].classList.add("wrong");
           restartClass(slots[w], "shake", 380);
           flashKey(pad, t3.entered[w], "wrong", 420);
+        }
+      }
+      /* v4: 맞힌 칸은 빨강 대신 자릿값 색 그대로 고정 유지 */
+      for (var c = 0; c < exp.length; c++) {
+        if (t3.entered[c] === exp[c] && slots[c]) {
+          slots[c].className = "eq-slot " + t3SlotKind(cur, c) + " kept";
+          flashKey(pad, t3.entered[c], "correct", 420);
         }
       }
       play("wrong");
       setPrompt("땡! 다시 골라 보세요.", "bad");
       later(function () {
         if (st.tab !== 3 || t3.lock || t3.done) return;
-        t3.entered = [];
-        for (var q = 0; q < exp.length; q++) {
-          var s = document.getElementById("eqSlot" + q);
-          if (!s) continue;
-          s.textContent = "?";
-          s.className = "eq-slot " + (q === 0 ? (cur.type === "C" ? "one" : "ten") : "one");
-        }
-        var s0 = document.getElementById("eqSlot0");
-        if (s0) s0.classList.add("active");
+        t3WrongReset(cur, exp);
         clearPad();
         setPrompt(T3_PROMPT, "");
       }, 950);
@@ -2032,9 +2105,10 @@
     var n = Number(k.getAttribute("data-n"));
     if (st.tab === 4) t4Answer(n);
   });
-  // 탭1: 십의 자리만 채운 상태에서 그 칸을 다시 누르면 지우고 다시 입력
+  // 탭1: 십의 자리만 채운 상태에서 그 칸을 다시 누르면 지우고 다시 입력 (v4: 맞힌 칸으로 고정된 .kept는 지우지 않음)
   t1Tens.addEventListener("click", function () {
     if (st.tab !== 1 || !t1.cur || t1.lock) return;
+    if (t1Tens.classList.contains("kept")) return;
     if (t1.entered.tens !== null && t1.entered.ones === null) {
       t1ResetSlots();
       clearPad();
