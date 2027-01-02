@@ -283,12 +283,15 @@
   .ans-box .slot.filled { border-style: solid; border-color: var(--slot-line); color: var(--ink-strong); }
   .ans-box .slot.on { border-style: solid; border-color: var(--slot-focus); color: var(--ink-strong); box-shadow: 0 0 0 3px rgba(74, 68, 60, 0.13); }
   .ans-box .slot.ok { background: var(--mint-soft); border-color: var(--mint); color: var(--mint-ink); box-shadow: 0 0 0 3px rgba(46, 173, 126, 0.18); }
-  .ans-box .grp.g-common .slot { border-color: var(--purple-edge); }
-  .ans-box .grp.g-common .slot.on { border-color: var(--purple-edge); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
-  .ans-box .grp.g-common .slot.ok { background: #E4D7FF; border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
-  .ans-box .grp.g-rest .slot { border-color: var(--rest-edge); }
-  .ans-box .grp.g-rest .slot.on { border-color: var(--rest-edge); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
-  .ans-box .grp.g-rest .slot.ok { background: #FFE4A8; border-color: var(--rest-edge); color: var(--rest-ink); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
+  /* v5: 역할별 빈칸 색 (공통된 약수 = 보라 / 공통이 아닌 약수 = 앰버) — 묶음 알약 없이 칸 하나하나에 역할 색 */
+  .ans-box .slot.s-c { border-color: var(--purple-edge); }
+  .ans-box .slot.s-c.filled { border-color: var(--purple-edge); color: var(--purple-ink); }
+  .ans-box .slot.s-c.on { border-color: var(--purple-edge); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box .slot.s-c.ok { background: #E4D7FF; border-color: var(--purple-edge); color: var(--purple-ink); box-shadow: 0 0 0 3px rgba(139, 103, 209, 0.18); }
+  .ans-box .slot.s-r { border-color: var(--rest-edge); }
+  .ans-box .slot.s-r.filled { border-color: var(--rest-edge); color: var(--amber-ink); }
+  .ans-box .slot.s-r.on { border-color: var(--rest-edge); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
+  .ans-box .slot.s-r.ok { background: #FFE4A8; border-color: var(--rest-edge); color: var(--amber-ink); box-shadow: 0 0 0 3px rgba(226, 164, 37, 0.2); }
   .slot.shake { animation: shakeX 0.42s ease; }
 
   .eq-fsl {
@@ -317,37 +320,29 @@
   .fb.rest { background: #FFF6DE; border-color: var(--amber); color: var(--amber-ink); box-shadow: 0 0 0 3.5px rgba(217, 162, 27, 0.2); }
 
   .ans-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.2vh, 10px); min-height: 0; min-width: 0; width: 100%; }
-  /* v3: 바깥 식/입력 박스는 중립 화이트 · 문구/바깥 기호는 진한 먹색 · 알약(수 묶음)만 열매 역할 색 */
+  /* v5: 괄호·묶음 알약 제거 — 문구·×·= 는 진한 먹색(#2D2926), 개별 숫자(수 칸)만 위 약수열매 색과 1:1 (공통 = 보라 / 공통이 아닌 약수 = 앰버) */
   .ans-box {
-    display: flex; align-items: center; justify-content: center; gap: clamp(5px, 1vw, 9px); flex-wrap: nowrap;
-    border: 2px solid var(--box-line); background: #FFFFFF; border-radius: clamp(14px, 1.8vw, 20px);
-    padding: clamp(8px, 1.2vw, 12px) clamp(8px, 1.3vw, 16px); min-height: clamp(78px, 9.4vw, 96px); max-width: 100%; min-width: 0;
+    display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap;
+    border: 2px solid var(--box-line); background: #FFFFFF; border-radius: 16px;
+    padding: 8px 10px; min-height: 86px; max-width: 100%; min-width: 0;
     box-shadow: 0 2px 0 rgba(226, 217, 200, 0.5);
   }
-  .ans-label { font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; color: var(--ink-strong); white-space: nowrap; flex-shrink: 0; line-height: 1.15; }
-  .ans-box .eq-op { font-size: clamp(20px, 2.9vw, 30px); color: var(--op-ink); }
-  /* 역할 알약: 공통인 수 = 보라 / 남은 수 = 앰버 (위 약수열매 색과 1:1) */
-  .grp {
-    display: inline-flex; align-items: center; gap: clamp(3px, 0.6vw, 5px); padding: 2px clamp(6px, 0.9vw, 10px); border-radius: 12px;
-    border: 2px solid transparent;
-    font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
-  }
-  .grp.g-common { background: var(--purple-soft); border-color: var(--purple-edge); color: var(--purple-ink); }
-  .grp.g-rest { background: var(--rest-soft); border-color: var(--rest-edge); color: var(--rest-ink); }
-  .grp .eq-op { color: inherit; }
-  .grp .ask-paren { color: inherit; }
+  /* 폰처럼 좁은 화면에서 한 줄이 넘치면 문구(최대공약수 = · 최소공배수 =)만 윗줄로 내려 나머지를 한 줄로 유지 */
+  .ans-box.wrap { flex-wrap: wrap; row-gap: 5px; }
+  .ans-box.wrap > .ans-label { flex: 1 1 100%; text-align: center; }
+  .ans-label { font-size: 21px; font-weight: 800; color: var(--ink-strong); white-space: nowrap; flex-shrink: 0; line-height: 1.15; }
+  .ans-box .eq-op { font-size: 24px; color: var(--ink-strong); }
+  .num { font-size: 24px; font-weight: 800; line-height: 1; flex-shrink: 0; letter-spacing: -0.02em; }
+  .num.c { color: var(--purple-ink); }
+  .num.r { color: var(--amber-ink); }
   .role-chip {
-    display: inline-flex; align-items: center; padding: 2px clamp(7px, 1vw, 11px); border-radius: 12px;
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 12px;
     border: 2px solid var(--purple-edge); background: var(--purple-soft); color: var(--purple-ink);
-    font-size: clamp(19px, 2.55vw, 26px); font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.15;
+    font-size: 21px; font-weight: 800; white-space: nowrap; flex-shrink: 0; line-height: 1.15;
   }
-  .ask-unit { font-size: clamp(20px, 2.9vw, 30px); font-weight: 800; color: var(--ink-strong); }
-  .ask-chip { display: inline-flex; align-items: center; gap: clamp(3px, 0.8vw, 6px); padding: 2px clamp(6px, 0.9vw, 10px); border-radius: 12px; background: var(--rest-soft); border: 2px solid var(--rest-edge); flex-shrink: 0; white-space: nowrap; }
-  .ask-chip .ans-label, .ask-chip .ask-unit { color: var(--rest-ink); }
-  .ask-paren { font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; color: var(--rest-ink); line-height: 1; }
-  .t3-row { flex-wrap: wrap; row-gap: 6px; }
-  .t3-final { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1vw, 10px); flex-wrap: nowrap; max-width: 100%; min-width: 0; }
-  .t3-final .ans-box { flex-shrink: 0; }
+  .ask-unit { font-size: 22px; font-weight: 800; color: var(--ink-strong); }
+  .ask-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 12px; background: var(--rest-soft); border: 2px solid var(--rest-edge); flex-shrink: 0; white-space: nowrap; }
+  .ask-chip .ans-label, .ask-chip .ask-unit { color: var(--amber-ink); }
 
   /* ===== 답 숫자판 ===== */
   .pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; flex-shrink: 0; }
@@ -419,9 +414,55 @@
   @keyframes popBounce { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
   @keyframes trophyWiggle { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.08); } }
 
+  /* ===== v5: 문제 하나 완성 축하 카드 (빵빠레 + 꽃가루 · 자동 넘김 없음) ===== */
+  .win-overlay {
+    position: fixed; inset: 0; z-index: 998;
+    background: rgba(36, 32, 27, 0.5);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden;
+  }
+  .win-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  .win-card {
+    position: relative; z-index: 2; width: 100%; max-width: 560px;
+    background: #fff; border: 4px solid var(--plate-line); border-radius: 24px;
+    padding: 14px 12px 16px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.24);
+    animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .win-top { font-size: 36px; line-height: 1; display: inline-block; animation: trophyWiggle 1.1s ease-in-out infinite; }
+  .win-title { margin: 4px 0 8px; font-size: 24px; font-weight: 800; color: var(--ok-ink); letter-spacing: -0.02em; line-height: 1.2; }
+  .win-eq { display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; margin: 2px 0 8px; min-width: 0; }
+  .win-num { font-size: 24px; font-weight: 800; color: var(--ink-strong); line-height: 1; flex-shrink: 0; }
+  .win-op { font-size: 22px; font-weight: 800; color: var(--ink-strong); line-height: 1; flex-shrink: 0; }
+  .win-f {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    min-width: 32px; height: 32px; padding: 0 3px; border-radius: 9px;
+    background: var(--mint-soft); border: 2px solid var(--mint); color: var(--mint-ink);
+    font-size: 20px; font-weight: 800; line-height: 1;
+  }
+  .win-sub { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+  .win-next { display: block; width: 100%; max-width: 320px; margin: 0 auto; min-height: 50px; font-size: 17px; font-weight: 800; }
+  .win-overlay .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .win-overlay .cf { position: absolute; top: -26px; opacity: 0; border-radius: 2px; animation: cfFall 1.9s ease-in forwards; }
+  .win-overlay .cf.round { border-radius: 50%; }
+  @keyframes cfFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--dx, 0px), 108vh, 0) rotate(var(--rot, 540deg)); opacity: 0.9; }
+  }
+
   /* ===== 넓은 화면 ===== */
   @media (min-width: 560px) {
     .legend { display: flex; }
+    .win-card { max-width: 720px; padding: 22px 22px 20px; border-radius: 30px; }
+    .win-top { font-size: 44px; }
+    .win-title { font-size: 28px; margin: 6px 0 10px; }
+    .win-eq { gap: 8px; margin: 2px 0 10px; }
+    .win-num { font-size: 36px; }
+    .win-op { font-size: 32px; }
+    .win-f { min-width: 46px; height: 46px; padding: 0 5px; font-size: 26px; border-radius: 12px; border-width: 2.5px; }
+    .win-sub { font-size: 15px; margin-bottom: 16px; }
+    .win-next { max-width: 360px; min-height: 54px; font-size: 18px; }
   }
   @media (max-width: 559px) {
     .t1-top { display: none; }
@@ -462,18 +503,15 @@
     .f-op { font-size: 27px; }
     .fb { width: 62px; height: 62px; font-size: 33px; margin-top: 7px; border-width: 3px; }
     .slot { width: 90px; height: 90px; font-size: 46px; border-radius: 20px; border-width: 3px; }
-    .ans-box { min-height: 112px; padding: 15px 22px; gap: 10px; border-radius: 22px; }
-    .ans-label { font-size: 32px; }
-    .role-chip { font-size: 32px; padding: 3px 12px; }
-    .ans-box .eq-op { font-size: 23px; }
-    .grp { font-size: 33px; padding: 3px 10px; }
-    .ask-unit { font-size: 34px; }
-    .ask-paren { font-size: 33px; }
+    .ans-box { min-height: 118px; padding: 14px 18px; gap: 8px; border-radius: 22px; }
+    .ans-label { font-size: 36px; }
+    .ans-box .eq-op { font-size: 34px; }
+    .num { font-size: 38px; }
+    .role-chip { font-size: 34px; padding: 3px 13px; }
+    .ask-unit { font-size: 36px; }
+    .ask-chip { gap: 6px; padding: 3px 10px; }
     .fact-row { gap: 9px; }
     .facts { gap: 14px; }
-  }
-  @media (max-width: 860px) {
-    .t3-final { flex-direction: column; gap: 6px; }
   }
   @media (max-width: 560px) {
     .card-head { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 0; }
@@ -491,6 +529,49 @@
     .main-card { padding: 6px 7px; border-radius: 18px; }
     .panel { padding: 6px 7px; }
     .tab { font-size: 12.5px; padding: 6px 2px; }
+  }
+
+  /* ===== v5: 태블릿 가로(1024×640 · 1024×768) — 바구니·곱셈식 시원하게 확대 ===== */
+  @media (min-width: 900px) and (max-height: 800px) {
+    .t1-basket-zone { --bk0: 13.6px; }
+    .eqbar { min-height: 58px; padding: 5px 12px; gap: 8px; border-radius: 15px; }
+    .eq-fsl { width: 44px; height: 44px; font-size: 24px; border-radius: 12px; border-width: 2.5px; }
+    .eq-num { font-size: 32px; }
+    .eq-op { font-size: 28px; }
+    .eq-q { font-size: 28px; }
+    .eq-note { font-size: 14px; }
+    .ans-box { min-height: 108px; padding: 10px 18px; gap: 9px; border-radius: 22px; }
+    .ans-label { font-size: 38px; }
+    .ans-box .eq-op { font-size: 40px; }
+    .num { font-size: 40px; }
+    .ans-box .slot { width: 92px; height: 92px; font-size: 46px; border-radius: 20px; border-width: 3px; }
+    .role-chip { font-size: 34px; padding: 3px 13px; }
+    .ask-unit { font-size: 36px; }
+    .ask-chip { gap: 6px; padding: 3px 10px; }
+    .win-card { max-width: 760px; padding: 16px 24px 18px; }
+    .win-top { font-size: 40px; }
+    .win-title { font-size: 32px; margin: 4px 0 8px; }
+    .win-eq { gap: 10px; }
+    .win-num { font-size: 46px; }
+    .win-op { font-size: 38px; }
+    .win-f { min-width: 54px; height: 54px; padding: 0 6px; font-size: 32px; border-radius: 14px; border-width: 2.5px; }
+    .win-sub { margin-bottom: 12px; }
+    .win-next { min-height: 52px; }
+  }
+  @media (min-width: 900px) and (min-height: 701px) and (max-height: 800px) {
+    .t1-basket-zone { --bk0: 14.2px; }
+  }
+  /* v5: 아주 낮은 태블릿 가로(1024×640) — 키운 바구니·곱셈식과 나무가 위아래 균형을 이루도록 상단 여백 압축 */
+  @media (min-width: 900px) and (max-height: 700px) {
+    .app { padding: 2px 10px 0; gap: 3px; }
+    .badge { font-size: 11.5px; padding: 4px 10px; }
+    .title { font-size: 18px; }
+    .sound-btn { font-size: 11.5px; min-height: 28px; padding: 4px 10px; }
+    .tab { min-height: 38px; padding: 5px 4px; }
+    .main-card { padding: 4px 9px; gap: 3px; }
+    .card-head { min-height: 22px; }
+    .steps .step { min-height: 20px; padding: 1px 6px; }
+    .acad-wm { padding-top: 0; font-size: 10px; }
   }
 </style>
 </head>
@@ -602,6 +683,18 @@
       <button class="btn btn-mint" id="celebMainBtn" type="button">다음 ▶</button>
     </div>
   </div>
+</div>
+
+<!-- v5: 문제 하나 완성 축하 카드 (빵빠레 + 꽃가루 · '다음 문제'를 직접 눌러야 넘어감) -->
+<div class="win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="win-card">
+    <div class="win-top" aria-hidden="true">🎉</div>
+    <h2 class="win-title" id="winTitle">성공했어요!</h2>
+    <div class="win-eq" id="winEq"></div>
+    <p class="win-sub" id="winSub">여러 수의 곱으로 정확하게 나타냈어요!</p>
+    <button class="btn btn-mint win-next" id="winNextBtn" type="button">다음 문제 ▶</button>
+  </div>
+  <div class="confetti" id="winConfetti" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -756,8 +849,8 @@
   /* ================= 단계 바 / 프롬프트 ================= */
   var STEPS = {
     1: ["① 가지 뻗기", "② 열매 맺기", "③ 가지 뻗기 반복", "④ 열매 모으기", "⑤ 곱으로 나타내기"],
-    2: ["① 공통 개수", "② 공통인 수", "③ 곱 계산"],
-    3: ["① 공통 개수", "② 공통인 수", "③ 남은 개수", "④ 남은 수", "⑤ 곱 계산"]
+    2: ["① 공통 개수", "② 공통된 약수", "③ 곱 계산"],
+    3: ["① 공통 개수", "② 공통된 약수", "③ 남은 개수", "④ 남은 약수", "⑤ 곱 계산"]
   };
   function renderSteps(tab, cur, doneAll) {
     var labels = STEPS[tab];
@@ -885,7 +978,8 @@
   var t1 = {
     idx: 0, cur: 0, root: null, nodes: {}, seq: 0,
     step: 1, sel: null, target: 0, collected: [], fillIdx: 0,
-    lock: false, started: false, done: false, W: 0, H: 0, eqSlots: [], eqVals: [], nudge: null
+    lock: false, started: false, done: false, W: 0, H: 0, eqSlots: [], eqVals: [], nudge: null,
+    deck: [], last: null
   };
 
   function t1NewNode(val, parent) {
@@ -906,7 +1000,8 @@
 
   function t1Start() {
     clearTimers();
-    t1.cur = T1_DECK[t1.idx % T1_DECK.length];
+    hideWin();
+    t1.cur = t1.deck[t1.idx % t1.deck.length];
     t1.root = t1NewNode(t1.cur, null);
     t1.step = 1;
     t1.sel = null;
@@ -916,7 +1011,7 @@
     t1.done = false;
     t1.started = true;
     renderSteps(1, 1, false);
-    progChip.textContent = "연습 " + (t1.idx + 1) + " / " + T1_DECK.length;
+    progChip.textContent = "연습 " + (t1.idx + 1) + " / " + t1.deck.length;
     t1Sync();
     t1Enter1();
   }
@@ -1368,11 +1463,8 @@
       var expr = sorted.map(function (s) { return s.textContent; }).join(" × ");
       setPrompt(String(t1.cur) + " = " + expr + " 딩동댕!", "ok");
       t1.done = true;
-      later(function () {
-        t1.idx++;
-        if (t1.idx >= T1_DECK.length) { openCeleb("t1"); }
-        else { t1Start(); }
-      }, 1700);
+      /* v5: 자동 넘김 금지 — 빵빠레·꽃가루와 함께 축하 카드를 띄우고 '다음 문제'(마지막 문제면 '결과 보기')를 눌러야 넘어간다 */
+      later(function () { openWin(); }, 420);
     } else {
       play("wrong");
       setPrompt("열매를 다시 한 번 모아 볼까요?", "bad");
@@ -1388,6 +1480,55 @@
       }, 700);
     }
   }
+
+  /* ===== v5: 문제 완성 축하 카드 (빵빠레 + 꽃가루, 자동 넘김 없음) ===== */
+  var winOverlay = $("#winOverlay"), winEq = $("#winEq"), winNextBtn = $("#winNextBtn"), winConfetti = $("#winConfetti");
+  function hideWin() { if (winOverlay) winOverlay.classList.remove("show"); }
+  function winConfettiBurst() {
+    if (!winConfetti) return;
+    winConfetti.innerHTML = "";
+    var cols = ["#E46E7E", "#F0B429", "#2EAD7E", "#6D49B3", "#4B9FE1", "#F9848F"];
+    for (var i = 0; i < 54; i++) {
+      var d = document.createElement("span");
+      var round = i % 3 === 0;
+      d.className = "cf" + (round ? " round" : "");
+      var sz = 7 + Math.floor(Math.random() * 6);
+      d.style.left = (Math.random() * 100).toFixed(1) + "%";
+      d.style.width = sz + "px";
+      d.style.height = (round ? sz : sz + 4) + "px";
+      d.style.background = cols[i % cols.length];
+      d.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 180) + "px");
+      d.style.setProperty("--rot", Math.round(360 + Math.random() * 540) + "deg");
+      d.style.animationDelay = (Math.random() * 0.3).toFixed(2) + "s";
+      d.style.animationDuration = (1.5 + Math.random() * 0.7).toFixed(2) + "s";
+      winConfetti.appendChild(d);
+    }
+    later(function () { if (winConfetti) winConfetti.innerHTML = ""; }, 2900);
+  }
+  function openWin() {
+    if (!winOverlay) return;
+    winEq.innerHTML = "";
+    winEq.appendChild(el("span", "win-num", String(t1.cur)));
+    winEq.appendChild(el("span", "win-op", "="));
+    t1.eqSlots.forEach(function (s, i) {
+      if (i) winEq.appendChild(el("span", "win-op", "×"));
+      winEq.appendChild(el("span", "win-f", String(s.textContent)));
+    });
+    var isLast = t1.idx >= t1.deck.length - 1;
+    winNextBtn.textContent = isLast ? "결과 보기" : "다음 문제 ▶";
+    winOverlay.classList.add("show");
+    winConfettiBurst();
+    play("fanfare");
+    try { winNextBtn.focus(); } catch (e) {}
+  }
+  winNextBtn.addEventListener("click", function () {
+    if (!winOverlay.classList.contains("show")) return;
+    winOverlay.classList.remove("show");
+    play("tap");
+    t1.idx++;
+    if (t1.idx >= t1.deck.length) { openCeleb("t1"); }
+    else { t1Start(); }
+  });
 
   t1Stage.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest(".tnode") : null;
@@ -1414,8 +1555,42 @@
     return { a: a, b: b, fa: fa, fb: fb, common: common, rest: rest, gcd: prod(common), lcm: prod(common) * prod(rest) };
   }
 
-  var t2 = { deck: T2_DECK, idx: 0, cur: null, stage: 1, lock: false, done: false, started: false, pairs: [] };
-  var t3 = { deck: T3_DECK, idx: 0, cur: null, stage: 1, lock: false, done: false, started: false, pairs: [] };
+  var t2 = { deck: [], last: null, idx: 0, cur: null, stage: 1, lock: false, done: false, started: false, pairs: [] };
+  var t3 = { deck: [], last: null, idx: 0, cur: null, stage: 1, lock: false, done: false, started: false, pairs: [] };
+
+  /* ===== v5: Fisher-Yates 랜덤 셔플 =====
+     탭 진입·재시작·다시 도전 때마다 새 순서. 한 덱 안 중복 0건, 직전 덱 마지막 문제와 새 덱 첫 문제는 연속 중복 금지. */
+  function shuffleArr(srcArr) {
+    var a = srcArr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function sameItem(x, y) {
+    if (x == null || y == null) return false;
+    if (Array.isArray(x) && Array.isArray(y)) {
+      if (x.length !== y.length) return false;
+      for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+      return true;
+    }
+    return x === y;
+  }
+  function nextShuffledDeck(master, prevLast) {
+    var d = shuffleArr(master);
+    if (prevLast != null && sameItem(d[0], prevLast)) {
+      for (var k = 1; k < d.length; k++) {
+        if (!sameItem(d[k], prevLast)) { var tmp = d[0]; d[0] = d[k]; d[k] = tmp; break; }
+      }
+    }
+    return d;
+  }
+  function beginRun(tab) {
+    if (tab === 1) { t1.deck = nextShuffledDeck(T1_DECK, t1.last); t1.last = t1.deck[t1.deck.length - 1]; t1.idx = 0; }
+    else if (tab === 2) { t2.deck = nextShuffledDeck(T2_DECK, t2.last); t2.last = t2.deck[t2.deck.length - 1]; t2.idx = 0; }
+    else { t3.deck = nextShuffledDeck(T3_DECK, t3.last); t3.last = t3.deck[t3.deck.length - 1]; t3.idx = 0; }
+  }
 
   function renderFacts(host, info, tab) {
     host.innerHTML = "";
@@ -1487,28 +1662,41 @@
     host.appendChild(box);
     return box;
   }
-  /* v3: 역할 알약 (공통 = 보라 / 남은 수 = 앰버) */
-  function rolePill(text, rest) {
-    return el("span", "grp " + (rest ? "g-rest" : "g-common"), text);
-  }
+  /* v5: 괄호·묶음 알약 없이 — 문구·×·= 는 먹색, 개별 숫자(수 칸)만 역할 색으로 쭉 나열 */
+  function eqOp(text) { return el("span", "eq-op", text); }
+  function roleNum(v, rest) { return el("span", "num " + (rest ? "r" : "c"), String(v)); }
   function mkSlot(max) {
     var s = el("span", "slot", "?");
     s.setAttribute("data-max", String(max));
     s.dataset.val = "";
     return s;
   }
+  function roleSlot(max, rest) { var s = mkSlot(max); s.classList.add(rest ? "s-r" : "s-c"); return s; }
+  /* 좁은 화면에서 식 한 줄이 넘치면 문구(최대공약수 = · 최소공배수 = 등)만 윗줄로 내려 나머지를 한 줄로 유지 */
+  function fitAnsBox(box) {
+    if (!box) return;
+    box.classList.remove("wrap");
+    var cs = getComputedStyle(box);
+    var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+    var kids = Array.prototype.slice.call(box.children);
+    var need = gap * Math.max(0, kids.length - 1);
+    kids.forEach(function (k) { need += k.getBoundingClientRect().width; });
+    if (need > avail + 0.5) box.classList.add("wrap");
+  }
 
   /* ---- 탭 2 ---- */
   function t2Enter1() {
     renderSteps(2, 1, false);
-    setPrompt("공통된 수는 모두 몇 개인가요?");
+    setPrompt("공통된 약수는 모두 몇 개인가요?");
     t2.stage = 1;
     var box = ansBox(t2Ans, null);
-    box.appendChild(el("span", "role-chip", "공통된 수"));
+    box.appendChild(el("span", "role-chip", "공통된 약수"));
     var s = mkSlot(1);
     box.appendChild(s);
     box.appendChild(el("span", "ask-unit", "개"));
     padAttach([s], t2CheckCount);
+    fitAnsBox(box);
   }
   function t2CheckCount() {
     var s = pad.slots[0];
@@ -1518,7 +1706,7 @@
       pad.lock = true;
       s.classList.add("ok");
       play("ding");
-      setPrompt("딩동댕! 이제 공통인 수를 골라 보세요.", "ok");
+      setPrompt("딩동댕! 이제 공통된 약수를 골라 보세요.", "ok");
       later(function () { t2Enter2(); }, 800);
     } else {
       shakeAndResetSlots([s], "다시 한 번 두 식을 나란히 살펴볼까요?");
@@ -1527,18 +1715,17 @@
   function t2Enter2() {
     t2.stage = 2;
     renderSteps(2, 2, false);
-    setPrompt("공통인 수를 작은 수부터 넣어 보세요!");
+    setPrompt("공통된 약수를 작은 수부터 넣어 보세요!");
     var box = ansBox(t2Ans, "최대공약수 =");
-    var pill = rolePill(null, false);
     var slots = [];
     t2.cur.common.forEach(function (_, i) {
-      if (i) pill.appendChild(el("span", "eq-op", "×"));
-      var s = mkSlot(1);
+      if (i) box.appendChild(eqOp("×"));
+      var s = roleSlot(1, false);
       slots.push(s);
-      pill.appendChild(s);
+      box.appendChild(s);
     });
-    box.appendChild(pill);
     padAttach(slots, function () { t2CheckGroup(slots); });
+    fitAnsBox(box);
   }
   function t2CheckGroup(slots) {
     var raw = slots.map(function (s) { return s.dataset.val; });
@@ -1552,7 +1739,7 @@
       setPrompt("딩동댕! 이제 곱을 계산해 보세요.", "ok");
       later(function () { t2Enter3(); }, 900);
     } else {
-      shakeAndResetSlots(slots, "공통인 수를 다시 찾아볼까요?");
+      shakeAndResetSlots(slots, "공통된 약수를 다시 찾아볼까요?");
     }
   }
   function t2Enter3() {
@@ -1560,16 +1747,15 @@
     renderSteps(2, 3, false);
     setPrompt("곱을 계산해 보세요!");
     var box = ansBox(t2Ans, "최대공약수 =");
-    var pill = rolePill(null, false);
     t2.cur.common.forEach(function (v, i) {
-      if (i) pill.appendChild(el("span", "eq-op", "×"));
-      pill.appendChild(el("span", "g-num", String(v)));
+      if (i) box.appendChild(eqOp("×"));
+      box.appendChild(roleNum(v, false));
     });
-    box.appendChild(pill);
-    box.appendChild(el("span", "eq-op", "="));
+    box.appendChild(eqOp("="));
     var s = mkSlot(3);
     box.appendChild(s);
     padAttach([s], function () { t2CheckProduct(s); });
+    fitAnsBox(box);
   }
   function t2CheckProduct(s) {
     if (!s.dataset.val) return;
@@ -1598,14 +1784,15 @@
   /* ---- 탭 3 ---- */
   function t3Enter1() {
     renderSteps(3, 1, false);
-    setPrompt("공통인 수는 몇 개인가요?");
+    setPrompt("공통된 약수는 모두 몇 개인가요?");
     t3.stage = 1;
     var box = ansBox(t3Ans, null);
-    box.appendChild(el("span", "role-chip", "공통인 수"));
+    box.appendChild(el("span", "role-chip", "공통된 약수"));
     var s = mkSlot(1);
     box.appendChild(s);
     box.appendChild(el("span", "ask-unit", "개"));
     padAttach([s], t3CheckCount1);
+    fitAnsBox(box);
   }
   function t3CheckCount1() {
     var s = pad.slots[0];
@@ -1614,27 +1801,26 @@
       pad.lock = true;
       s.classList.add("ok");
       play("ding");
-      setPrompt("딩동댕! 공통인 수를 골라 보세요.", "ok");
+      setPrompt("딩동댕! 이제 공통된 약수를 골라 보세요.", "ok");
       later(function () { t3Enter2(); }, 750);
     } else {
-      shakeAndResetSlots([s], "두 식에서 함께 있는 수를 다시 찾아볼까요?");
+      shakeAndResetSlots([s], "두 식에서 함께 있는 약수를 다시 찾아볼까요?");
     }
   }
   function t3Enter2() {
     t3.stage = 2;
     renderSteps(3, 2, false);
-    setPrompt("공통인 수를 작은 수부터 넣어 보세요!");
-    var box = ansBox(t3Ans, "(공통) =");
-    var pill = rolePill(null, false);
+    setPrompt("공통된 약수를 작은 수부터 넣어 보세요!");
+    var box = ansBox(t3Ans, "공통된 약수 =");
     var slots = [];
     t3.cur.common.forEach(function (_, i) {
-      if (i) pill.appendChild(el("span", "eq-op", "×"));
-      var s = mkSlot(1);
+      if (i) box.appendChild(eqOp("×"));
+      var s = roleSlot(1, false);
       slots.push(s);
-      pill.appendChild(s);
+      box.appendChild(s);
     });
-    box.appendChild(pill);
     padAttach(slots, function () { t3CheckCommon(slots); });
+    fitAnsBox(box);
   }
   function t3CheckCommon(slots) {
     var vals = slots.map(function (s) { return s.dataset.val ? Number(s.dataset.val) : null; });
@@ -1644,28 +1830,30 @@
       sortSlots(slots);
       play("ding");
       markPairs(t3Facts, t3.cur, "gcd");
-      setPrompt("딩동댕! 이제 공통이 아닌 수를 찾아보세요.", "ok");
+      setPrompt("딩동댕! 이제 공통이 아닌 약수를 찾아보세요.", "ok");
       later(function () { t3Enter3(); }, 800);
     } else {
-      shakeAndResetSlots(slots, "공통인 수를 다시 찾아볼까요?");
+      shakeAndResetSlots(slots, "공통된 약수를 다시 찾아볼까요?");
     }
   }
   function t3Enter3() {
     t3.stage = 3;
     renderSteps(3, 3, false);
-    setPrompt("공통이 아닌 남은 수는 몇 개인가요?");
-    t3Ans.innerHTML = "";
-    var row = el("div", "ans-box t3-row");
-    row.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
-    row.appendChild(el("span", "eq-op", "×"));
+    setPrompt("공통이 아닌 약수는 모두 몇 개인가요?");
+    var box = ansBox(t3Ans, null);
+    t3.cur.common.forEach(function (v, i) {
+      if (i) box.appendChild(eqOp("×"));
+      box.appendChild(roleNum(v, false));
+    });
+    box.appendChild(eqOp("×"));
     var ask = el("span", "ask-chip");
-    ask.appendChild(el("span", "ans-label", "남은 수"));
+    ask.appendChild(el("span", "ans-label", "남은 약수"));
     var s = mkSlot(1);
     ask.appendChild(s);
     ask.appendChild(el("span", "ask-unit", "개"));
-    row.appendChild(ask);
-    t3Ans.appendChild(row);
+    box.appendChild(ask);
     padAttach([s], t3CheckCount2);
+    fitAnsBox(box);
   }
   function t3CheckCount2() {
     var s = pad.slots[0];
@@ -1674,33 +1862,31 @@
       pad.lock = true;
       s.classList.add("ok");
       play("ding");
-      setPrompt("딩동댕! 남은 수를 골라 보세요.", "ok");
+      setPrompt("딩동댕! 남은 약수를 골라 보세요.", "ok");
       later(function () { t3Enter4(); }, 750);
     } else {
-      shakeAndResetSlots([s], "공통이 아닌 수를 다시 세어 볼까요?");
+      shakeAndResetSlots([s], "공통이 아닌 약수를 다시 세어 볼까요?");
     }
   }
   function t3Enter4() {
     t3.stage = 4;
     renderSteps(3, 4, false);
-    setPrompt("공통이 아닌 수를 작은 수부터 넣어 보세요!");
-    t3Ans.innerHTML = "";
-    var row = el("div", "ans-box t3-row");
-    row.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
-    row.appendChild(el("span", "eq-op", "×"));
-    var ask = rolePill(null, true);
-    ask.appendChild(el("span", "ask-paren", "("));
+    setPrompt("공통이 아닌 약수를 작은 수부터 넣어 보세요!");
+    var box = ansBox(t3Ans, null);
+    t3.cur.common.forEach(function (v, i) {
+      if (i) box.appendChild(eqOp("×"));
+      box.appendChild(roleNum(v, false));
+    });
+    box.appendChild(eqOp("×"));
     var slots = [];
     t3.cur.rest.forEach(function (_, i) {
-      if (i) ask.appendChild(el("span", "eq-op", "×"));
-      var s = mkSlot(1);
+      if (i) box.appendChild(eqOp("×"));
+      var s = roleSlot(1, true);
       slots.push(s);
-      ask.appendChild(s);
+      box.appendChild(s);
     });
-    ask.appendChild(el("span", "ask-paren", ")"));
-    row.appendChild(ask);
-    t3Ans.appendChild(row);
     padAttach(slots, function () { t3CheckRest(slots); });
+    fitAnsBox(box);
   }
   function t3CheckRest(slots) {
     var vals = slots.map(function (s) { return s.dataset.val ? Number(s.dataset.val) : null; });
@@ -1713,26 +1899,26 @@
       setPrompt("딩동댕! 이제 곱을 계산해 보세요.", "ok");
       later(function () { t3Enter5(); }, 900);
     } else {
-      shakeAndResetSlots(slots, "공통이 아닌 수를 다시 찾아볼까요?");
+      shakeAndResetSlots(slots, "공통이 아닌 약수를 다시 찾아볼까요?");
     }
   }
   function t3Enter5() {
     t3.stage = 5;
     renderSteps(3, 5, false);
     setPrompt("곱을 계산해 보세요!");
-    t3Ans.innerHTML = "";
-    var fin = el("div", "t3-final");
-    fin.appendChild(el("div", "ans-label", "최소공배수 ="));
-    var box = el("div", "ans-box t3-row");
-    box.appendChild(rolePill("(" + t3.cur.common.join(" × ") + ")", false));
-    box.appendChild(el("span", "eq-op", "×"));
-    box.appendChild(rolePill("(" + t3.cur.rest.join(" × ") + ")", true));
-    box.appendChild(el("span", "eq-op", "="));
+    var box = ansBox(t3Ans, "최소공배수 =");
+    var list = [];
+    t3.cur.common.forEach(function (v) { list.push({ v: v, rest: false }); });
+    t3.cur.rest.forEach(function (v) { list.push({ v: v, rest: true }); });
+    list.forEach(function (o, i) {
+      if (i) box.appendChild(eqOp("×"));
+      box.appendChild(roleNum(o.v, o.rest));
+    });
+    box.appendChild(eqOp("="));
     var s = mkSlot(3);
     box.appendChild(s);
-    fin.appendChild(box);
-    t3Ans.appendChild(fin);
     padAttach([s], function () { t3CheckProduct(s); });
+    fitAnsBox(box);
   }
   function t3CheckProduct(s) {
     if (!s.dataset.val) return;
@@ -1764,6 +1950,7 @@
   var stTab = 1, leaveAction = null;
   function guardNeeded() {
     if (celebOverlay.classList.contains("show")) return false;
+    if (winOverlay && winOverlay.classList.contains("show")) return false;
     if (stTab === 1) return !t1.done && (t1.step > 1 || t1.idx > 0);
     if (stTab === 2) return !t2.done && (t2.stage > 1 || t2.idx > 0);
     if (stTab === 3) return !t3.done && (t3.stage > 1 || t3.idx > 0);
@@ -1800,6 +1987,8 @@
     board2.hidden = tab !== 2;
     board3.hidden = tab !== 3;
     padDetach();
+    hideWin();
+    beginRun(tab);
     if (tab === 1) t1Start();
     else if (tab === 2) t2Start();
     else t3Start();
@@ -1827,29 +2016,29 @@
       celebSub.innerHTML = "수를 약수가 2개뿐인 수의 곱으로<br>모두 나타냈어요!";
       celebMainBtn.textContent = "2. 최대공약수 ▶";
       celebAltBtn.textContent = "다시 하기";
-      celebMain = function () { t1.idx = 0; applyTab(2); };
-      celebAlt = function () { t1.idx = 0; applyTab(1); };
-      celebClose = function () { t1.idx = 0; t1Start(); };
+      celebMain = function () { applyTab(2); };
+      celebAlt = function () { applyTab(1); };
+      celebClose = function () { applyTab(1); };
     } else if (kind === "t2") {
       celebTrophy.textContent = "🏆";
       celebRibbon.textContent = "🎉 연습 10 / 10 완성!";
       celebTitle.textContent = "최대공약수 달인!";
-      celebSub.innerHTML = "공통인 수를 찾아<br>최대공약수를 모두 구했어요!";
+      celebSub.innerHTML = "공통된 약수를 찾아<br>최대공약수를 모두 구했어요!";
       celebMainBtn.textContent = "3. 최소공배수 ▶";
       celebAltBtn.textContent = "다시 하기";
-      celebMain = function () { t2.idx = 0; applyTab(3); };
-      celebAlt = function () { t2.idx = 0; applyTab(2); };
-      celebClose = function () { t2.idx = 0; t2Start(); };
+      celebMain = function () { applyTab(3); };
+      celebAlt = function () { applyTab(2); };
+      celebClose = function () { applyTab(2); };
     } else {
       celebTrophy.textContent = "🏆";
       celebRibbon.textContent = "🎉 연습 10 / 10 완성!";
       celebTitle.textContent = "최소공배수 달인!";
-      celebSub.innerHTML = "공통인 수와 남은 수를 모두 찾아<br>최소공배수를 구했어요!";
+      celebSub.innerHTML = "공통된 약수와 남은 약수를 모두 찾아<br>최소공배수를 구했어요!";
       celebMainBtn.textContent = "한 번 더 하기";
       celebAltBtn.textContent = "1. 약수열매 맺기 ▶";
-      celebMain = function () { t3.idx = 0; applyTab(3); };
-      celebAlt = function () { t3.idx = 0; applyTab(1); };
-      celebClose = function () { t3.idx = 0; t3Start(); };
+      celebMain = function () { applyTab(3); };
+      celebAlt = function () { applyTab(1); };
+      celebClose = function () { applyTab(3); };
     }
     celebOverlay.classList.add("show");
     play("fanfare");
@@ -1862,7 +2051,11 @@
   /* =========================================================
      시작
      ========================================================= */
-  window.addEventListener("resize", function () { if (stTab === 1) t1Fit(); });
+  window.addEventListener("resize", function () {
+    if (stTab === 1) t1Fit();
+    else if (stTab === 2) fitAnsBox(t2Ans.querySelector(".ans-box"));
+    else if (stTab === 3) fitAnsBox(t3Ans.querySelector(".ans-box"));
+  });
   if (window.ResizeObserver) {
     try { new ResizeObserver(function () { if (stTab === 1) t1Fit(); }).observe(t1Wrap); } catch (e) {}
   }
@@ -1874,7 +2067,9 @@
     decks: { t1: T1_DECK, t2: T2_DECK, t3: T3_DECK },
     primeFactors: primeFactors, isPrime: isPrime,
     tapNode: t1TapNode, tapBasket: t1TapBasket, padPress: padPress,
-    basketWidth: t1BasketWidth, basketScale: t1BasketScale, basketRender: t1RenderBasket
+    basketWidth: t1BasketWidth, basketScale: t1BasketScale, basketRender: t1RenderBasket,
+    shuffleArr: shuffleArr, sameItem: sameItem, nextShuffledDeck: nextShuffledDeck, beginRun: beginRun, fitAnsBox: fitAnsBox,
+    t1Start: t1Start, t2Start: t2Start, t3Start: t3Start, applyTab: applyTab, openCeleb: openCeleb
   };
 })();
 </script>
