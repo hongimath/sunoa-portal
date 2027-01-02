@@ -91,11 +91,18 @@
   /* ===== 상단 바 ===== */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; min-width: 0; }
   .title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  /* v6: 학원명 배지 — 흰 바탕 + 중립 테두리, 루원홍이수학 공식 색(검정·#C42482·#2A8981·검정) */
   .badge {
-    background: var(--green-soft); color: #0E7A5A; font-weight: 800; font-size: 12.5px;
-    padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--green-line);
+    background: #FFFFFF; color: #000000; font-weight: 800; font-size: 12.5px;
+    padding: 5px 11px; border-radius: 999px; border: 1.5px solid #E2D9C8;
     flex-shrink: 0; white-space: nowrap;
+    display: inline-flex; align-items: center;
   }
+  .bn { white-space: nowrap; }
+  .bn-rw { color: #000000; }
+  .bn-hong { color: #C42482; }
+  .bn-i { color: #2A8981; }
+  .bn-math { color: #000000; }
   .title { font-size: clamp(15px, 1.9vw, 20px); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
   .title .t-short { display: none; }
   .sound-btn {
@@ -361,9 +368,10 @@
   .acad-wm {
     margin-top: auto; flex-shrink: 0; padding-top: 2px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 10.5px; font-weight: 600; color: #A99C8B; letter-spacing: 0.01em;
-    pointer-events: none; user-select: none; opacity: 0.9;
+    font-size: 10.5px; font-weight: 600; color: #8A7C69; letter-spacing: 0.01em;
+    pointer-events: none; user-select: none;
   }
+  .acad-wm .bn { font-weight: 700; }
 
   /* ===== 모달 ===== */
   .celeb-overlay, .leave-overlay {
@@ -579,7 +587,7 @@
 <div class="app">
   <header class="topbar">
     <div class="title-wrap">
-      <span class="badge">루원홍이수학</span>
+      <span class="badge" aria-label="루원홍이수학"><span class="bn bn-rw">루원</span><span class="bn bn-hong">홍</span><span class="bn bn-i">이</span><span class="bn bn-math">수학</span></span>
       <h1 class="title"><span class="t-full">초등 소인수분해 · 약수열매 맺기</span><span class="t-short">약수열매 맺기</span></h1>
     </div>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 소리 ON</button>
@@ -655,7 +663,7 @@
     </div>
   </main>
 
-  <footer class="acad-wm" aria-label="루원홍이수학">루원홍이수학 · 약수열매 맺기</footer>
+  <footer class="acad-wm" aria-label="루원홍이수학 · 약수열매 맺기"><span class="bn bn-rw">루원</span><span class="bn bn-hong">홍</span><span class="bn bn-i">이</span><span class="bn bn-math">수학</span><span class="wm-sub"> · 약수열매 맺기</span></footer>
 </div>
 
 <!-- 진행 중 이탈 확인 모달 -->
